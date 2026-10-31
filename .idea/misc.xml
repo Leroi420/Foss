@@ -143,6 +143,9 @@
     </option>
   </component>
   <component name="EntryPointsManager">
+    <list size="1">
+      <item index="0" class="java.lang.String" itemvalue="android.webkit.JavascriptInterface" />
+    </list>
     <pattern value="de.baumann.browser.browser.WebAppInterface" method="processBlob" />
   </component>
   <component name="ExternalStorageConfigurationManager" enabled="true" />

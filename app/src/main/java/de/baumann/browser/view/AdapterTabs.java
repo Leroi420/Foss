@@ -15,7 +15,8 @@ import de.baumann.browser.R;
 import de.baumann.browser.browser.AlbumController;
 import de.baumann.browser.browser.BrowserContainer;
 import de.baumann.browser.browser.BrowserController;
-import de.baumann.browser.unit.HelperUnit;
+import de.baumann.browser.database.FaviconHelper;
+import de.baumann.browser.unit.HelperUtils;
 
 public class AdapterTabs {
 
@@ -37,14 +38,18 @@ public class AdapterTabs {
     View getAlbumView() {
         return albumView;
     }
-    public Object getUrl() {
+
+    // OPTIMIERT: Gibt jetzt direkt einen String statt eines Object zurück
+    public String getUrl() {
         return albumUrl.getText().toString();
     }
 
     void setAlbumTitle(String title, String url) {
         albumTitle.setText(title);
         albumUrl.setText(url);
-        HelperUnit.setHighLightedText(context, albumUrl, url, HelperUnit.domain(url));
+        HelperUtils.setHighlightedText(context, albumUrl, HelperUtils.domain(url), url);
+        // NEU: Lädt das Favicon für den Tab parallel im Hintergrund über deine schnelle Methode
+        FaviconHelper.setFavicon(context, albumView, url, R.id.icon_start, R.drawable.icon_image_broken);
     }
 
     void setBrowserController(BrowserController browserController) {
@@ -57,7 +62,7 @@ public class AdapterTabs {
         albumCardView = albumView.findViewById(R.id.item_CardViewItem);
         albumTitle = albumView.findViewById(R.id.titleView);
         albumUrl = albumView.findViewById(R.id.dateView);
-        ImageView albumClose = albumView.findViewById(R.id.iconView);
+        ImageView albumClose = albumView.findViewById(R.id.icon_end);
         albumClose.setImageResource(R.drawable.icon_tab_remove);
         albumClose.setVisibility(View.VISIBLE);
         albumClose.setOnClickListener(view -> {
@@ -77,7 +82,6 @@ public class AdapterTabs {
         TypedValue typedValue = new TypedValue();
         context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorPrimaryInverse, typedValue, true);
         int color = typedValue.data;
-        context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorSurface, typedValue, true);
         albumCardView.setCardBackgroundColor(color);
         albumTitle.setTypeface(null, Typeface.BOLD);
         albumView.setOnClickListener(view -> {

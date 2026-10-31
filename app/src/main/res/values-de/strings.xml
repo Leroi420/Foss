@@ -77,7 +77,7 @@
     <string name="setting_title_data">Sicherung</string>
     <string name="setting_filter">Lesezeichen-Filter</string>
     <string name="setting_title_fav">Startseite</string>
-    <string name="setting_title_searchEngine">Nutzerdefinierte Suchmaschine</string>
+    <string name="setting_title_searchEngine">Eigene Suchmaschine</string>
     <string name="setting_title_userAgent">Eigener Useragent</string>
     <string name="setting_title_fingerPrint">Fingerabdruck-Schutz</string>
     <string name="setting_theme">Stil</string>

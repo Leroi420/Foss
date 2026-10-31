@@ -24,17 +24,23 @@ class RecordHelper extends SQLiteOpenHelper {
         database.execSQL(RecordUnit.CREATE_STANDARD);
     }
 
-    // UPGRADE ATTENTION!!!
     @Override
     public void onUpgrade(SQLiteDatabase database, int oldVersion, int newVersion) {
-        switch (oldVersion) {
-            case 1:
-                database.execSQL(RecordUnit.CREATE_BOOKMARK);
-            case 2:
-                database.execSQL(RecordUnit.CREATE_STANDARD);
-            case 3:
-                // database.execSQL(RecordUnit.CREATE_TAB);
-                // we want all updates, so no break statement here...
+        int upgradeTo = oldVersion + 1;
+        while (upgradeTo <= newVersion) {
+            switch (upgradeTo) {
+                case 2:
+                    database.execSQL(RecordUnit.CREATE_BOOKMARK);
+                    break;
+                case 3:
+                    database.execSQL(RecordUnit.CREATE_STANDARD);
+                    break;
+                case 4:
+                    // Aktuell in Version 4 nichts zu tun, da die Tabellen
+                    // vermutlich schon in v1 existierten oder oben abgefangen wurden.
+                    break;
+            }
+            upgradeTo++;
         }
     }
 }

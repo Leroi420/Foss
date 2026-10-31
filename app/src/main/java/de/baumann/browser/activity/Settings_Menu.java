@@ -20,7 +20,7 @@ import java.util.Objects;
 
 import de.baumann.browser.R;
 import de.baumann.browser.unit.BrowserUnit;
-import de.baumann.browser.unit.HelperUnit;
+import de.baumann.browser.unit.HelperUtils;
 import de.baumann.browser.view.AdapterSettingsMenu;
 import de.baumann.browser.view.MenuItem;
 
@@ -36,7 +36,7 @@ public class Settings_Menu extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        HelperUnit.initTheme(this);
+        HelperUtils.initTheme(this);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_settings_menu);
 

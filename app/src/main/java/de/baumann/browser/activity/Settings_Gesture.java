@@ -14,14 +14,14 @@ import java.util.Objects;
 import de.baumann.browser.R;
 import de.baumann.browser.fragment.Fragment_settings_Gesture;
 import de.baumann.browser.unit.BrowserUnit;
-import de.baumann.browser.unit.HelperUnit;
+import de.baumann.browser.unit.HelperUtils;
 
 public class Settings_Gesture extends AppCompatActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        HelperUnit.initTheme(this);
+        HelperUtils.initTheme(this);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_settings);
         Toolbar toolbar = findViewById(R.id.toolbar);

@@ -21,7 +21,7 @@ import java.util.Objects;
 
 import de.baumann.browser.unit.BrowserUnit;
 import de.baumann.browser.unit.DeleteUtils;
-import de.baumann.browser.unit.HelperUnit;
+import de.baumann.browser.unit.HelperUtils;
 
 public class Settings_Clear extends AppCompatActivity {
 
@@ -32,7 +32,7 @@ public class Settings_Clear extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        HelperUnit.initTheme(this);
+        HelperUtils.initTheme(this);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_settings_clear);
 
@@ -54,7 +54,7 @@ public class Settings_Clear extends AppCompatActivity {
         btnClearNow.setOnClickListener(v -> {
             LinearLayout root = findViewById(R.id.root);
             Snackbar snackbarBottom = Snackbar.make(root, R.string.hint_database, Snackbar.LENGTH_SHORT);
-            HelperUnit.makeSnackbarRound(snackbarBottom);
+            HelperUtils.makeSnackbarRound(snackbarBottom);
             snackbarBottom.setAction(this.getString(R.string.app_ok), r -> {
 
                 DeleteUtils.executeDeletion(

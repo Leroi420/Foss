@@ -5,7 +5,6 @@ import static android.content.ContentValues.TAG;
 import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.util.AttributeSet;
@@ -17,22 +16,17 @@ import android.webkit.WebBackForwardList;
 import android.webkit.WebHistoryItem;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
-import android.widget.Button;
+import android.widget.EditText;
 import android.widget.GridView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import androidx.cardview.widget.CardView;
 import androidx.preference.PreferenceManager;
 import androidx.webkit.WebSettingsCompat;
 import androidx.webkit.WebViewFeature;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.HashMap;
 import java.util.LinkedList;
@@ -51,7 +45,7 @@ import de.baumann.browser.database.FaviconHelper;
 import de.baumann.browser.database.Record;
 import de.baumann.browser.database.RecordAction;
 import de.baumann.browser.unit.BrowserUnit;
-import de.baumann.browser.unit.HelperUnit;
+import de.baumann.browser.unit.HelperUtils;
 
 public class NinjaWebView extends WebView implements AlbumController {
 
@@ -149,7 +143,7 @@ public class NinjaWebView extends WebView implements AlbumController {
         String profileOriginal = profile;
 
         if (listStandard.isWhite(url)) {
-            profile = HelperUnit.domain(url);
+            profile = HelperUtils.domain(url);
         }
 
         if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
@@ -287,7 +281,7 @@ public class NinjaWebView extends WebView implements AlbumController {
                 String historyUrl = historyItem.getUrl();
                 initPreferences(historyUrl);
                 String currentUrl = this.getUrl();
-                if (currentUrl != null && !Objects.equals(HelperUnit.domain(currentUrl), HelperUnit.domain(historyUrl))
+                if (currentUrl != null && !Objects.equals(HelperUtils.domain(currentUrl), HelperUtils.domain(historyUrl))
                         && sp.getBoolean("sp_standard_always", true)) {
                     sp.edit().putString("profile", "profileStandard").commit();
                 }
@@ -316,7 +310,7 @@ public class NinjaWebView extends WebView implements AlbumController {
 
         String urlToLoad = BrowserUnit.redirectURL( this, sp, url);
 
-        if (!Objects.equals(HelperUnit.domain(this.getUrl()), HelperUnit.domain(urlToLoad)) && sp.getBoolean("sp_standard_always", true)) {
+        if (!Objects.equals(HelperUtils.domain(this.getUrl()), HelperUtils.domain(urlToLoad)) && sp.getBoolean("sp_standard_always", true)) {
             sp.edit().putString("profile", "profileStandard").apply();
         }
 
@@ -325,7 +319,7 @@ public class NinjaWebView extends WebView implements AlbumController {
 
         listStandard = new List_standard(context);
         profile = sp.getString("profile", "profileStandard");
-        if (listStandard.isWhite(url)) profile = HelperUnit.domain(urlToLoad);
+        if (listStandard.isWhite(url)) profile = HelperUtils.domain(urlToLoad);
 
         if (sp.getBoolean(profile + "_trackingULS", true) && urlToLoad.contains("?") && urlToLoad.contains("/")) {
 
@@ -347,56 +341,18 @@ public class NinjaWebView extends WebView implements AlbumController {
 
                 View dialogView = View.inflate(context, R.layout.dialog_menu, null);
                 MaterialAlertDialogBuilder builderTrack = new MaterialAlertDialogBuilder(context);
-
-                LinearLayout textGroup = dialogView.findViewById(R.id.textGroup);
-                TextView overflowURL = dialogView.findViewById(R.id.overflowURL);
-                overflowURL.setText(urlToLoad);
-                TextView overflowMessage = dialogView.findViewById(R.id.overflowMessage);
-                overflowMessage.setText(m);
-                HelperUnit.setHighLightedText(context, overflowURL, url, HelperUnit.domain(url));
-                TextView menuTitle = dialogView.findViewById(R.id.overflowTitle);
-                menuTitle.setText(HelperUnit.domain(urlToLoad));
-                textGroup.setOnClickListener(v ->
-                        HelperUnit.showCustomSnackbarWithTwoActions(
-                        context, dialogView, null,
-                        HelperUnit.domain(urlToLoad),"" ,urlToLoad,
-                        R.drawable.icon_share, () -> {
-                            Intent sharingIntent;
-                            sharingIntent = new Intent(Intent.ACTION_SEND);
-                            sharingIntent.setType("text/plain");
-                            sharingIntent.putExtra(Intent.EXTRA_SUBJECT, HelperUnit.domain(urlToLoad));
-                            sharingIntent.putExtra(Intent.EXTRA_TEXT, urlToLoad);
-                            context.startActivity(Intent.createChooser(sharingIntent, (context.getString(R.string.menu_share_link))));
-                            return true;
-                        },
-                        R.drawable.icon_close, () -> true
-                ));
-
-                FloatingActionButton buttonProfile = dialogView.findViewById(R.id.buttonProfile);
-                NinjaWebView.getBrowserController().setProfileIcon(buttonProfile, urlToLoad);
-                FaviconHelper.setFavicon(context, dialogView, urlToLoad, R.id.menu_icon, R.drawable.icon_image_broken);
-                buttonProfile.setOnClickListener(v -> NinjaWebView.getBrowserController().showDialogFastToggle(HelperUnit.domain(urlToLoad),urlToLoad, buttonProfile));
-                buttonProfile.setOnLongClickListener(v -> {
-                    sp.edit().putString("profile", "profileStandard").apply();
-                    NinjaWebView.getBrowserController().setProfileIcon(buttonProfile, urlToLoad);
-                    listStandard = new List_standard(context);
-                    if (!listStandard.isWhite(urlToLoad)){
-                        reload();
-                    }
-                    return false;
-                });
-
-                builderTrack.setView(dialogView);
-                AlertDialog dialogTrack = builderTrack.create();
-                Button menuCancel = dialogView.findViewById(R.id.menuCancel);
-                menuCancel.setVisibility(VISIBLE);
-                menuCancel.setOnClickListener(v -> {
-                    dialogTrack.cancel();
+                builderTrack.setPositiveButton(context.getString(R.string.app_cancel), (dialog, which) -> {
+                    dialog.cancel();
                     loadUrl("about:blank");
                 });
+                builderTrack.setView(dialogView);
+
+                AlertDialog dialogTrack = builderTrack.create();
+                HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogView, HelperUtils.domain(url), url, m, dialogTrack, true);
+
                 dialogTrack.show();
                 dialogTrack.setCancelable(false);
-                HelperUnit.setupDialog(context, dialogTrack);
+                HelperUtils.setupDialog(context, dialogTrack);
 
                 GridView menu_grid = dialogView.findViewById(R.id.menu_grid);
                 final List<GridItem> gridList = new LinkedList<>();
@@ -420,25 +376,39 @@ public class NinjaWebView extends WebView implements AlbumController {
                             break;
                         case 2:
                             dialogTrack.cancel();
-                            View dialogEdit = View.inflate(getContext(), R.layout.dialog_edit_text, null);
-                            TextInputEditText input = dialogEdit.findViewById(R.id.textInput);
+
+                            View dialogEdit = View.inflate(context, R.layout.dialog_edit, null);
+                            String u = context.getString(R.string.dialog_tracking) + " \"" + tracking + "\"" + "?";
+                            if (u.length() > 150) {
+                                u = u.substring(0, 150) + " [...]?\"";
+                            }
+
+
+                            TextInputLayout editBottomLayout = dialogEdit.findViewById(R.id.editBottomLayout);
+                            TextInputLayout editTopLayout = dialogEdit.findViewById(R.id.editTopLayout);
+                            editBottomLayout.setHint(context.getString(R.string.dialog_URL_hint));
+                            editTopLayout.setVisibility(GONE);
+                            EditText input = dialogEdit.findViewById(R.id.editBottom);
                             input.setText(urlToLoad);
-                            HelperUnit.showSoftKeyboard(input);
+                            HelperUtils.showSoftKeyboard(input);
 
                             MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(context);
-                            builder.setTitle(context.getString(R.string.menu_edit));
-                            builder.setIcon(R.drawable.icon_tracking);
-                            builder.setPositiveButton(R.string.app_ok, (dialog, i) -> {
+                            builder.setPositiveButton(context.getString(R.string.app_ok), (dialog, which) -> {
                                 dialog.dismiss();
                                 String newValue = Objects.requireNonNull(input.getText()).toString();
                                 initPreferences(BrowserUnit.queryWrapper(context, newValue));
                                 super.loadUrl(BrowserUnit.queryWrapper(context, newValue), getRequestHeaders());
                             });
+                            builder.setNegativeButton(context.getString(R.string.app_cancel), (dialog1, which) -> dialog1.cancel());
                             builder.setView(dialogEdit);
                             Dialog dialog = builder.create();
-                            dialog.show();
+                            HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogEdit, HelperUtils.domain(urlToLoad), urlToLoad, u, dialog, true);
+
                             dialog.setCancelable(false);
-                            HelperUnit.setupDialog(context, dialog);
+                            dialog.show();
+                            HelperUtils.setupDialog(context, dialog);
+                            HelperUtils.showSoftKeyboard(input);
+                            HelperUtils.setupDialog(context, dialog);
                             break;
                     }
                 });
@@ -453,29 +423,22 @@ public class NinjaWebView extends WebView implements AlbumController {
             GridItem item_03 = new GridItem( context.getString(R.string.app_never), R.drawable.icon_close);
 
             View dialogView = View.inflate(context, R.layout.dialog_menu, null);
-            MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(context);
 
-            CardView albumCardView = dialogView.findViewById(R.id.item_CardViewItem);
-            albumCardView.setVisibility(GONE);
+            MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(context);
+            builder.setPositiveButton(context.getString(R.string.app_cancel), (dialog, which) -> {
+                dialog.cancel();
+                loadUrl("about:blank");
+            });
+            builder.setView(dialogView);
 
             String secure = url.replace("http://", "https://");
             String unSecure = url;
 
-            builder.setTitle(HelperUnit.domain(url));
-            builder.setIcon(R.drawable.icon_unsecure);
-            builder.setMessage(R.string.toast_unsecured);
-            builder.setView(dialogView);
-
             AlertDialog dialog = builder.create();
-            Button menuCancel = dialogView.findViewById(R.id.menuCancel);
-            menuCancel.setVisibility(VISIBLE);
-            menuCancel.setOnClickListener(v -> {
-                dialog.cancel();
-                loadUrl("about:blank");
-            });
+            HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogView, HelperUtils.domain(url), url, context.getString(R.string.toast_unsecured), dialog, true);
             dialog.show();
             dialog.setCancelable(false);
-            HelperUnit.setupDialog(context, dialog);
+            HelperUtils.setupDialog(context, dialog);
 
             GridView menu_grid = dialogView.findViewById(R.id.menu_grid);
             final List<GridItem> gridList = new LinkedList<>();
@@ -540,10 +503,7 @@ public class NinjaWebView extends WebView implements AlbumController {
 
     public synchronized void updateTitle(String title, String url) {
         album.setAlbumTitle(title, url);
-    }
-
-    public synchronized void updateFavicon(String url) {
-        FaviconHelper.setFavicon(context, album.getAlbumView(), url, R.id.item_icon, R.drawable.icon_image_broken);
+        FaviconHelper.setFavicon(context, album.getAlbumView(), url, R.id.icon_start, R.drawable.icon_image_broken);
     }
 
     @Override
@@ -579,8 +539,6 @@ public class NinjaWebView extends WebView implements AlbumController {
     public void resetFavicon() {
         this.favicon = null;
     }
-
-    @Nullable
     @Override
     public Bitmap getFavicon() {
         return favicon;
@@ -593,10 +551,6 @@ public class NinjaWebView extends WebView implements AlbumController {
         action.open(false);
         action.close();
         faviconHelper.addFavicon(this.context, getUrl(), getFavicon());
-    }
-
-    public void setStopped(boolean stopped) {
-        this.stopped = stopped;
     }
 
     public static String getProfile() {

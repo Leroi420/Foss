@@ -19,12 +19,10 @@
 
 package de.baumann.browser.unit;
 
-import static android.content.ContentValues.TAG;
-
-import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
+import android.content.ContextWrapper;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ShortcutInfo;
@@ -47,30 +45,37 @@ import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 import android.util.DisplayMetrics;
-import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.AbsListView;
 import android.widget.EditText;
+import android.widget.GridView;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.TextView;
-
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.preference.PreferenceManager;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.core.widget.NestedScrollView;
-import androidx.preference.PreferenceManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
-
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 
@@ -82,25 +87,35 @@ import de.baumann.browser.browser.List_standard;
 import de.baumann.browser.database.FaviconHelper;
 import de.baumann.browser.view.GridItem;
 import de.baumann.browser.view.MenuItem;
+import de.baumann.browser.view.NinjaToast;
 import de.baumann.browser.view.NinjaWebView;
 
-public class HelperUnit {
+public class HelperUtils {
     private static SharedPreferences sp;
+
+    // Hilfsmethode, um SharedPreferences sicher ohne Memory-Leaks zu holen
+    private static SharedPreferences getSp(Context context) {
+        if (sp == null && context != null) {
+            sp = PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext());
+        }
+        return sp;
+    }
 
     public static void createShortcut(Context context, String title, String url) {
         if (context == null || url == null) return;
 
-        Icon icon;
+        Icon icon = null;
         try (FaviconHelper faviconHelper = new FaviconHelper(context)) {
             Bitmap favicon = faviconHelper.getFavicon(url);
             if (favicon != null && !favicon.isRecycled()) {
                 icon = Icon.createWithBitmap(favicon);
-            } else {
-                int appIconResId = context.getApplicationInfo().icon;
-                icon = Icon.createWithResource(context, appIconResId != 0 ? appIconResId : android.R.drawable.sym_def_app_icon);
             }
         } catch (Exception e) {
             android.util.Log.e("FOSS Browser", "Shortcut-Icon Fehler: " + e.getMessage());
+        }
+
+        // Zentraler Fallback, falls das Favicon nicht geladen werden konnte
+        if (icon == null) {
             int appIconResId = context.getApplicationInfo().icon;
             icon = Icon.createWithResource(context, appIconResId != 0 ? appIconResId : android.R.drawable.sym_def_app_icon);
         }
@@ -123,29 +138,23 @@ public class HelperUnit {
     }
 
     public static String domain(String url) {
-        if (url == null) {
+        if (url == null) return "";
+        try {
+            Uri uri = Uri.parse(url);
+            String host = uri.getHost();
+            return host != null ? host.replace("www.", "").trim() : "";
+        } catch (Exception e) {
             return "";
-        } else {
-            try {
-                return Objects.requireNonNull(Uri.parse(url).getHost()).replace("www.", "").trim();
-            } catch (Exception e) {
-                return "";
-            }
         }
     }
     public static void initTheme(Activity context) {
-        sp = PreferenceManager.getDefaultSharedPreferences(context);
-        if (sp.getBoolean("useDynamicColor", false)) {
-            switch (Objects.requireNonNull(sp.getString("sp_theme", "1"))) {
-                case "2":
-                    context.setTheme(R.style.AppTheme_wallpaper_day);
-                    break;
-                case "3":
-                    context.setTheme(R.style.AppTheme_wallpaper_night);
-                    break;
-                default:
-                    context.setTheme(R.style.AppTheme_wallpaper);
-                    break;
+        if (context == null) return;
+        SharedPreferences preferences = getSp(context);
+        if (preferences.getBoolean("useDynamicColor", false)) {
+            switch (Objects.requireNonNull(preferences.getString("sp_theme", "1"))) {
+                case "2" -> context.setTheme(R.style.AppTheme_wallpaper_day);
+                case "3" -> context.setTheme(R.style.AppTheme_wallpaper_night);
+                default -> context.setTheme(R.style.AppTheme_wallpaper);
             }
         } else {
             context.setTheme(R.style.AppTheme);
@@ -154,6 +163,7 @@ public class HelperUnit {
 
     public static void addFilterItems(Activity activity, List<GridItem> gridList) {
         if (activity == null || gridList == null) return;
+        SharedPreferences preferences = getSp(activity);
 
         int[] colorResIds = {
                 R.string.color_red, R.string.color_pink, R.string.color_purple, R.string.color_blue,
@@ -163,11 +173,10 @@ public class HelperUnit {
 
         for (int i = 1; i <= 12; i++) {
             String suffix = String.format(java.util.Locale.US, "%02d", i);
-            if (sp.getBoolean("filter_" + suffix, true)) {
+            if (preferences.getBoolean("filter_" + suffix, true)) {
                 String defaultColorName = activity.getString(colorResIds[i - 1]);
-                String title = sp.getString("icon_" + suffix, defaultColorName);
-                int itemId = 12 - i;
-                gridList.add(new GridItem(title, itemId));
+                String title = preferences.getString("icon_" + suffix, defaultColorName);
+                gridList.add(new GridItem(title, 12 - i));
             }
         }
     }
@@ -175,20 +184,13 @@ public class HelperUnit {
     public static void setFilterIcons(Context context, MaterialCardView ib_icon, long newIcon) {
         if (context == null || ib_icon == null) return;
         int iconIndex = (int) (newIcon & 15);
+
         int[] colors = {
-                0, // Platzhalter für Index 0
-                R.color.grey,   // 1
-                R.color.brown,  // 2
-                R.color.orange, // 3
-                R.color.yellow, // 4
-                R.color.lime,   // 5
-                R.color.green,  // 6
-                R.color.teal,   // 7
-                R.color.blue,   // 8
-                R.color.purple, // 9
-                R.color.pink,   // 10
-                R.color.red     // 11
+                0, R.color.grey, R.color.brown, R.color.orange, R.color.yellow,
+                R.color.lime, R.color.green, R.color.teal, R.color.blue,
+                R.color.purple, R.color.pink, R.color.red
         };
+
         if (iconIndex >= 1 && iconIndex <= 11) {
             ib_icon.setCardBackgroundColor(ContextCompat.getColor(context, colors[iconIndex]));
         } else if (iconIndex == 0) {
@@ -197,6 +199,7 @@ public class HelperUnit {
             ib_icon.setCardBackgroundColor(typedValue.data);
         }
     }
+
     public static void showSoftKeyboard(EditText editText) {
         if (editText == null) return;
         editText.requestFocus();
@@ -222,78 +225,56 @@ public class HelperUnit {
         if (iv != null) iv.setColorFilter(tv.data, PorterDuff.Mode.SRC_IN);
         if (dialog.getWindow() != null) dialog.getWindow().setGravity(Gravity.BOTTOM);
     }
-    /**
-     * This method converts dp unit to equivalent pixels, depending on device density.
-     *
-     * @param dp A value in dp (density independent pixels) unit. Which we need to convert into pixels
-     * @param context Context to get resources and device specific display metrics
-     * @return A float value to represent px equivalent to dp depending on device density
-     */
+
     public static int convertDpToPixel(float dp, Context context){
         return Math.round(dp * ((float) context.getResources().getDisplayMetrics().densityDpi / DisplayMetrics.DENSITY_DEFAULT));
     }
 
-    public static void setHighLightedText(Context context, TextView tv, String url, String textToHighlight) {
-        if (tv == null || textToHighlight == null || textToHighlight.isEmpty()) return;
+    public static void setHighlightedText(@NonNull Context context, @NonNull TextView tv, @NonNull String textToHighlight, @Nullable String url) {
+        if (textToHighlight.isEmpty()) return;
 
-        String originalText = tv.getText().toString();
-        String lowerText = originalText.toLowerCase(java.util.Locale.ROOT);
-        String lowerSearch = textToHighlight.toLowerCase(java.util.Locale.ROOT);
-
-        Spannable wordToSpan = new SpannableString(originalText);
-
-        TypedValue tvError = new TypedValue();
-        context.getTheme().resolveAttribute(androidx.appcompat.R.attr.colorError, tvError, true);
-        int colorError = tvError.data;
-
-        TypedValue tvOnSurface = new TypedValue();
-        context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorOnSurface, tvOnSurface, true);
-        int colorOnSurface = tvOnSurface.data;
-
-        boolean isWhite = false;
-        try {
-            isWhite = new List_standard(context).isWhite(url);
-        } catch (Exception e) {
-            Log.e(TAG, "Error loading lists: " + e);
-        }
-
-        int finalColor = isWhite ? colorError : colorOnSurface;
-        int searchLength = lowerSearch.length();
-        int ofe = lowerText.indexOf(lowerSearch);
-
-        while (ofe != -1) {
-            wordToSpan.setSpan(new ForegroundColorSpan(finalColor), ofe, ofe + searchLength, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-            ofe = lowerText.indexOf(lowerSearch, ofe + searchLength);
-        }
-        tv.setText(wordToSpan, TextView.BufferType.SPANNABLE);
-        tv.setMaxLines(1);
         tv.setEllipsize(TextUtils.TruncateAt.END);
         tv.setSingleLine(true);
-        tv.setHorizontallyScrolling(true);
-    }
 
-    public static void setHighLightedTextSearch(Context context, TextView tv, String textToHighlight) {
-        if (tv == null || textToHighlight == null || textToHighlight.isEmpty()) return;
+        String text = tv.getText().toString();
+        SpannableString wordToSpan = new SpannableString(text);
+        boolean isWhite = false;
 
-        String originalText = tv.getText().toString();
-        String lowerText = originalText.toLowerCase(java.util.Locale.ROOT);
-        String lowerSearch = textToHighlight.toLowerCase(java.util.Locale.ROOT);
-
-        Spannable wordToSpan = new SpannableString(originalText);
-        TypedValue typedValue = new TypedValue();
-        context.getTheme().resolveAttribute(androidx.appcompat.R.attr.colorError, typedValue, true);
-        int accentColor = typedValue.data;
-
-        int searchLength = lowerSearch.length();
-        int ofe = lowerText.indexOf(lowerSearch);
-        while (ofe != -1) {
-            wordToSpan.setSpan(new ForegroundColorSpan(accentColor), ofe, ofe + searchLength, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-            ofe = lowerText.indexOf(lowerSearch, ofe + searchLength);
+        // OPTIMIERUNG: Nur prüfen, wenn überhaupt eine URL übergeben wurde
+        if (url != null) {
+            try {
+                isWhite = new List_standard(context).isWhite(url);
+            } catch (Exception e) {
+                android.util.Log.e("HelperUtils", "Error loading lists: " + e);
+            }
         }
+
+        int attr = (url == null || isWhite) ? androidx.appcompat.R.attr.colorError : com.google.android.material.R.attr.colorOnSurface;
+        int color = resolveThemeColor(context, attr);
+
+        String lowerText = text.toLowerCase(Locale.ROOT);
+        String lowerSearch = textToHighlight.toLowerCase(Locale.ROOT);
+        int len = lowerSearch.length();
+
+        // Schleife läuft nur, wenn der Text auch wirklich existiert
+        if (len > 0) {
+            int index = lowerText.indexOf(lowerSearch);
+            while (index != -1) {
+                wordToSpan.setSpan(new ForegroundColorSpan(color), index, index + len, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+                index = lowerText.indexOf(lowerSearch, index + len);
+            }
+        }
+
         tv.setText(wordToSpan, TextView.BufferType.SPANNABLE);
-        tv.setMaxLines(1);
-        tv.setEllipsize(TextUtils.TruncateAt.END);
     }
+
+
+    private static int resolveThemeColor(Context context, int attributeResId) {
+        TypedValue typedValue = new TypedValue();
+        context.getTheme().resolveAttribute(attributeResId, typedValue, true);
+        return typedValue.data;
+    }
+
     public static void initAndLoadMenu(Context context) {
         SharedPreferences sharedPreferences = context.getSharedPreferences(Settings_Menu.PREF_NAME, Context.MODE_PRIVATE);
         String jsonString = sharedPreferences.getString(Settings_Menu.KEY_LIST, null);
@@ -304,10 +285,11 @@ public class HelperUnit {
                 org.json.JSONArray jsonArray = new org.json.JSONArray(jsonString);
                 for (int i = 0; i < jsonArray.length(); i++) {
                     org.json.JSONObject jsonObject = jsonArray.getJSONObject(i);
-                    String title = jsonObject.optString("title", "");
-                    int iconResId = jsonObject.optInt("iconResId", 0);
-                    boolean isSelected = jsonObject.optBoolean("isSelected", true);
-                    list.add(new MenuItem(title, iconResId, isSelected));
+                    list.add(new MenuItem(
+                            jsonObject.optString("title", ""),
+                            jsonObject.optInt("iconResId", 0),
+                            jsonObject.optBoolean("isSelected", true)
+                    ));
                 }
             } catch (org.json.JSONException e) {
                 android.util.Log.e("SettingsMenu", "Fehler beim Initialisieren der Liste", e);
@@ -356,54 +338,28 @@ public class HelperUnit {
         }
     }
     public static void showCustomSnackbarWithTwoActions(
-            Context context,
-            View parentView,
-            View anchorView,
-            String title,
-            String text,
-            String link,
-            int firstIconResId,
-            BooleanSupplier firstActionListener,
-            int secondIconResId,
-            BooleanSupplier secondActionListener) {
+            Context context, View parentView, View anchorView, String title, String text, String link,
+            int firstIconResId, BooleanSupplier firstActionListener,
+            int secondIconResId, BooleanSupplier secondActionListener) {
 
         SpannableStringBuilder snackbarText = new SpannableStringBuilder();
         if (title != null && !title.isEmpty()) {
-            snackbarText.append(title);
-            snackbarText.setSpan(
-                    new StyleSpan(Typeface.BOLD),
-                    0,
-                    title.length(),
-                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            );
+            snackbarText.append(title).setSpan(new StyleSpan(Typeface.BOLD), 0, title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         if (text != null && !text.isEmpty()) {
-            if (!TextUtils.isEmpty(snackbarText)) {
-                snackbarText.append("\n\n");
-            }
+            if (snackbarText.length() > 0) snackbarText.append("\n\n");
             snackbarText.append(text);
         }
 
         int currentNightMode = context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-        int backgroundColor;
-        ColorStateList contentColor;
-
-        if (currentNightMode == Configuration.UI_MODE_NIGHT_YES) {
-            backgroundColor = Color.parseColor("#E0E0E0");
-            contentColor = ColorStateList.valueOf(Color.BLACK);
-        } else {
-            backgroundColor = Color.parseColor("#323232");
-            contentColor = ColorStateList.valueOf(Color.WHITE);
-        }
+        int backgroundColor = (currentNightMode == Configuration.UI_MODE_NIGHT_YES) ? Color.parseColor("#E0E0E0") : Color.parseColor("#323232");
+        ColorStateList contentColor = ColorStateList.valueOf((currentNightMode == Configuration.UI_MODE_NIGHT_YES) ? Color.BLACK : Color.WHITE);
 
         TypedValue typedValue = new TypedValue();
         context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorPrimaryInverse, typedValue, true);
         int inversePrimaryColor = typedValue.data;
 
-        LayoutInflater inflater = LayoutInflater.from(context);
-        @SuppressLint("InflateParams")
-        View customView = inflater.inflate(R.layout.custom_snackbar, null);
-
+        View customView = LayoutInflater.from(context).inflate(R.layout.custom_snackbar, null);
         GradientDrawable shape = new GradientDrawable();
         shape.setShape(GradientDrawable.RECTANGLE);
         shape.setColor(backgroundColor);
@@ -412,22 +368,20 @@ public class HelperUnit {
 
         TextView textView = customView.findViewById(R.id.custom_snackbar_text);
         TextView urlTextView = customView.findViewById(R.id.custom_snackbar_url);
+        NestedScrollView scrollView = customView.findViewById(R.id.snackbar_scrollview);
 
         Snackbar snackbar = Snackbar.make(parentView, "", Snackbar.LENGTH_INDEFINITE);
-        if (anchorView != null) { snackbar.setAnchorView(anchorView); }
+        if (anchorView != null) snackbar.setAnchorView(anchorView);
 
         ViewGroup layout = (ViewGroup) snackbar.getView();
         layout.removeAllViews();
         layout.setPadding(0, 0, 0, 0);
         layout.setBackgroundColor(Color.TRANSPARENT);
 
-        NestedScrollView scrollView = customView.findViewById(R.id.snackbar_scrollview);
-
         if (textView != null) {
             textView.setText(snackbarText);
             textView.setTextColor(contentColor.getDefaultColor());
             textView.setTextIsSelectable(true);
-            textView.setOnClickListener(null);
         }
 
         if (urlTextView != null) {
@@ -438,18 +392,15 @@ public class HelperUnit {
 
                 ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) urlTextView.getLayoutParams();
                 if (params != null) {
-                    params.topMargin = (int) TypedValue.applyDimension(
-                            TypedValue.COMPLEX_UNIT_DIP, 16, context.getResources().getDisplayMetrics());
+                    params.topMargin = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16, context.getResources().getDisplayMetrics());
                     urlTextView.setLayoutParams(params);
                 }
 
                 if (!link.startsWith("data:") && !link.startsWith("blob:")) {
                     urlTextView.setClickable(true);
                     urlTextView.setFocusable(true);
-
-                    TypedValue rippleValue = new TypedValue();
-                    context.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, rippleValue, true);
-                    urlTextView.setBackgroundResource(rippleValue.resourceId);
+                    context.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, typedValue, true);
+                    urlTextView.setBackgroundResource(typedValue.resourceId);
 
                     urlTextView.setOnClickListener(v -> {
                         BrowserController browserController = NinjaWebView.getBrowserController();
@@ -480,11 +431,7 @@ public class HelperUnit {
             firstButton.setIconResource(firstIconResId);
             firstButton.setIconTint(contentColor);
             if (firstActionListener != null) {
-                firstButton.setOnClickListener(v -> {
-                    if (firstActionListener.getAsBoolean()) {
-                        snackbar.dismiss();
-                    }
-                });
+                firstButton.setOnClickListener(v -> { if (firstActionListener.getAsBoolean()) snackbar.dismiss(); });
             }
         }
 
@@ -493,32 +440,203 @@ public class HelperUnit {
             secondButton.setIconResource(secondIconResId);
             secondButton.setIconTint(contentColor);
             if (secondActionListener != null) {
-                secondButton.setOnClickListener(v -> {
-                    if (secondActionListener.getAsBoolean()) {
-                        snackbar.dismiss();
-                    }
-                });
+                secondButton.setOnClickListener(v -> { if (secondActionListener.getAsBoolean()) snackbar.dismiss(); });
             }
         }
 
         layout.addView(customView, 0);
         snackbar.show();
     }
-    public static void makeSnackbarRound (Snackbar snackbar) {
+
+    public static void makeSnackbarRound(Snackbar snackbar) {
         View snackbarView = snackbar.getView();
         TextView textView = snackbarView.findViewById(com.google.android.material.R.id.snackbar_text);
-        if (textView != null) {
-            textView.setMaxLines(30);
-        }
+        if (textView != null) textView.setMaxLines(30);
+
         GradientDrawable background = new GradientDrawable();
         background.setShape(GradientDrawable.RECTANGLE);
         background.setCornerRadius(60f);
-        if (snackbarView.getBackground() instanceof ColorDrawable) {
-            background.setColor(((ColorDrawable) snackbarView.getBackground()).getColor());
+
+        if (snackbarView.getBackground() instanceof ColorDrawable colorDrawable) {
+            background.setColor(colorDrawable.getColor());
         } else {
             background.setColor(Color.parseColor("#323232"));
         }
+
         snackbarView.setBackground(background);
         snackbar.setTextMaxLines(100);
+    }
+
+    public static void setupCardView(Activity activity, View rootLayout, String title, String url, String u, Dialog dialog, boolean show) {
+
+        LinearLayout textGroup = rootLayout.findViewById(R.id.textGroup);
+        TextView overflowURL = rootLayout.findViewById(R.id.overflowURL);
+        TextView overflowMessage = rootLayout.findViewById(R.id.overflowMessage);
+        TextView menuTitle = rootLayout.findViewById(R.id.overflowTitle);
+        FloatingActionButton buttonProfile = rootLayout.findViewById(R.id.buttonProfile);
+
+        String onlyURL = (url != null && url.contains("http")) ? url.substring(url.indexOf("http")) : url;
+
+        if (overflowURL != null) overflowURL.setText(onlyURL);
+        if (overflowMessage != null) {
+            if (u != null) overflowMessage.setText(u);
+            else overflowMessage.setVisibility(View.GONE);
+        }
+        if (menuTitle != null) menuTitle.setText(title);
+
+        if (overflowURL != null && url != null) {
+            HelperUtils.setHighlightedText(activity, overflowURL, HelperUtils.domain(url), url);
+        }
+
+        if (textGroup != null && url != null) {
+            textGroup.setOnClickListener(v -> showCustomSnackbarWithTwoActions(
+                    activity, rootLayout, null, title, "", url,
+                    R.drawable.icon_share, () -> {
+                        NinjaWebView.getBrowserController().shareLink(HelperUtils.domain(url), url);
+                        return true;
+                    },
+                    R.drawable.icon_close, () -> true
+            ));
+        }
+
+        if (buttonProfile != null && onlyURL != null) {
+            NinjaWebView.getBrowserController().setProfileIcon(buttonProfile, onlyURL);
+        }
+        FaviconHelper.setFavicon(activity, rootLayout, onlyURL, R.id.icon_start, R.drawable.icon_image_broken);
+
+        if (buttonProfile != null && url != null) {
+            buttonProfile.setOnClickListener(v -> {
+                if (show) {
+                    NinjaWebView.getBrowserController().showDialogFastToggle(HelperUtils.domain(url), url, buttonProfile);
+                } else {
+                    NinjaToast.show(activity, "\uD83D\uDC31 It is how it is.");
+                }
+            });
+
+            buttonProfile.setOnLongClickListener(v -> {
+                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
+                preferences.edit().putString("profile", "profileStandard").apply();
+                NinjaWebView.getBrowserController().setProfileIcon(buttonProfile, url);
+                NinjaWebView.getBrowserController().reloadWebview();
+                if (!show) {
+                    dialog.cancel();
+                }
+                return true;
+            });
+        }
+    }
+
+    /**
+     * Steuert eine Trennlinie dynamisch basierend auf dem Scroll-Zustand verschiedener View-Typen.
+     * Unterstützt: RecyclerView, NestedScrollView, ListView, GridView
+     *
+     * @param scrollView Die scrollbare Ansicht (Liste/Grid/Scroll-Container)
+     *  dividerView Die Trennlinie, die ein-/ausgeblendet werden soll
+     */
+    public static void setupDialogDividers(@NonNull final View scrollView, final View topDivider, final View bottomDivider) {
+
+        // --- 1. RECYCLERVIEW ---
+        if (scrollView instanceof RecyclerView) {
+            ((RecyclerView) scrollView).addOnScrollListener(new RecyclerView.OnScrollListener() {
+                @Override
+                public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                    super.onScrolled(recyclerView, dx, dy);
+                    if (recyclerView.getVisibility() != View.VISIBLE) return;
+                    toggleDivider(topDivider, recyclerView.canScrollVertically(-1));
+                    toggleDivider(bottomDivider, recyclerView.canScrollVertically(1));
+                }
+            });
+
+            // --- 2. NESTEDSCROLLVIEW ---
+        } else if (scrollView instanceof NestedScrollView) {
+            ((NestedScrollView) scrollView).setOnScrollChangeListener(
+                    (NestedScrollView.OnScrollChangeListener) (v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
+                        if (v.getVisibility() != View.VISIBLE) return;
+                        toggleDivider(topDivider, v.canScrollVertically(-1));
+                        toggleDivider(bottomDivider, v.canScrollVertically(1));
+                    });
+
+            // --- 3. LISTVIEW & GRIDVIEW (AbsListView) ---
+        } else if (scrollView instanceof ListView || scrollView instanceof GridView) {
+            ((AbsListView) scrollView).setOnScrollListener(new AbsListView.OnScrollListener() {
+                @Override
+                public void onScrollStateChanged(AbsListView view, int scrollState) {}
+
+                @Override
+                public void onScroll(AbsListView view, int firstVisibleItem, int visibleItemCount, int totalItemCount) {
+                    if (view.getVisibility() != View.VISIBLE) return;
+                    if (totalItemCount == 0) {
+                        toggleDivider(topDivider, false);
+                        toggleDivider(bottomDivider, false);
+                        return;
+                    }
+
+                    // Oben prüfen
+                    boolean canScrollUp = false;
+                    if (firstVisibleItem > 0) {
+                        canScrollUp = true;
+                    } else {
+                        View firstChild = view.getChildAt(0);
+                        if (firstChild != null) {
+                            canScrollUp = firstChild.getTop() < 0;
+                        }
+                    }
+
+                    // Unten prüfen
+                    boolean lastItemVisible = (firstVisibleItem + visibleItemCount) >= totalItemCount;
+                    boolean canScrollDown = true;
+                    if (lastItemVisible) {
+                        View lastChild = view.getChildAt(view.getChildCount() - 1);
+                        if (lastChild != null) {
+                            canScrollDown = lastChild.getBottom() > view.getHeight();
+                        } else {
+                            canScrollDown = false;
+                        }
+                    }
+
+                    toggleDivider(topDivider, canScrollUp);
+                    toggleDivider(bottomDivider, canScrollDown);
+                }
+            });
+        }
+
+        // Initiale Prüfung direkt nach dem Layout-Aufbau
+        scrollView.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+            @Override
+            public void onGlobalLayout() {
+                scrollView.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                if (scrollView.getVisibility() != View.VISIBLE) return;
+                toggleDivider(topDivider, scrollView.canScrollVertically(-1));
+                toggleDivider(bottomDivider, scrollView.canScrollVertically(1));
+            }
+        });
+    }
+
+
+    private static void toggleDivider(final View divider, boolean show) {
+        // Wenn 'null' übergeben wurde, machen wir einfach gar nichts
+        if (divider == null) {
+            return;
+        }
+
+        if (show) {
+            if (divider.getVisibility() != View.VISIBLE) {
+                divider.setVisibility(View.VISIBLE);
+                divider.setAlpha(0f);
+                divider.animate().alpha(1f).setDuration(140).start();
+            }
+        } else {
+            if (divider.getVisibility() == View.VISIBLE) {
+                divider.animate().alpha(0f).setDuration(140).withEndAction(() -> divider.setVisibility(View.INVISIBLE)).start();
+            }
+        }
+    }
+
+    public static Activity getActivity(Context context) {
+        while (context instanceof ContextWrapper) {
+            if (context instanceof Activity activity) return activity;
+            context = ((ContextWrapper) context).getBaseContext();
+        }
+        return null;
     }
 }

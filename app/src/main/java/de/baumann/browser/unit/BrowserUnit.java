@@ -40,8 +40,6 @@ import java.util.regex.Pattern;
 import de.baumann.browser.R;
 import de.baumann.browser.activity.BrowserActivity;
 import de.baumann.browser.database.RecordAction;
-import de.baumann.browser.objects.CustomRedirect;
-import de.baumann.browser.objects.CustomRedirectsHelper;
 
 public class BrowserUnit {
 
@@ -192,9 +190,9 @@ public class BrowserUnit {
 
     public static String redirectURL (WebView ninjaWebView, SharedPreferences sp, String url) {
         try {
-            List<CustomRedirect> redirects = CustomRedirectsHelper.getRedirects(sp);
+            List<CustomItemsUtils.CustomItem> redirects = CustomItemsUtils.getRedirects(sp);
             for (int i = 0; i < redirects.size(); i++) {
-                CustomRedirect customRedirect = redirects.get(i);
+                CustomItemsUtils.CustomItem customRedirect = redirects.get(i);
                 if (url.contains(customRedirect.getSource()) && sp.getBoolean(customRedirect.getSource(), true)) {
                     ninjaWebView.stopLoading();
                     url = url.replace(customRedirect.getSource(), customRedirect.getTarget());
@@ -231,13 +229,13 @@ public class BrowserUnit {
         Notification buildNotification = new NotificationCompat.Builder(activity, "1")
                 .setSmallIcon(R.drawable.icon_web)
                 .setAutoCancel(true)
-                .setContentTitle(HelperUnit.domain(url))
+                .setContentTitle(HelperUtils.domain(url))
                 .setContentText(text)
                 .setContentIntent(pendingIntent)
                 .build();
         // Verzweigung für Snackbar oder direkten Aufruf
         if ("show".equals(dialogSetting)) {
-            HelperUnit.showCustomSnackbarWithTwoActions(
+            HelperUtils.showCustomSnackbarWithTwoActions(
                     activity, webView, null, text, activity.getString(R.string.app_session), url,
                     R.drawable.icon_check, () -> {
                         sp.edit().putString("openBackground_dialog", "always").apply();

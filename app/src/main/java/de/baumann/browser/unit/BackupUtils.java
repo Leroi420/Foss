@@ -184,7 +184,7 @@ public class BackupUtils {
                  java.io.BufferedWriter writerTxt = new java.io.BufferedWriter(osw)) {
 
                 for (Record record : list) {
-                    String line = "<dt><a href=\"" + record.getURL() + "\">" + record.getTitle() + "</a></dt>";
+                    String line = "<dt><a href=\"" + record.getUrl() + "\">" + record.getTitle() + "</a></dt>";
                     writerTxt.write(line);
                     writerTxt.newLine();
                 }
@@ -227,7 +227,7 @@ public class BackupUtils {
                     }
                     Record record = new Record();
                     record.setTitle(title.trim());
-                    record.setURL(url.trim());
+                    record.setUrl(url.trim());
                     record.setIconColor(1);
 
                     if (!action.checkUrl(url.trim(), RecordUnit.TABLE_BOOKMARK)) {

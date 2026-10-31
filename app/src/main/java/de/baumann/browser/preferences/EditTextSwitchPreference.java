@@ -1,4 +1,5 @@
 package de.baumann.browser.preferences;
+
 import de.baumann.browser.R;
 
 import android.content.Context;
@@ -49,13 +50,9 @@ public class EditTextSwitchPreference extends EditTextPreference {
             box.setChecked(isChecked);
             box.setFocusable(true);
             box.setClickable(true);
-            holder.itemView.setAlpha(isChecked ? 1.0f : 0.5f);
             box.setEnabled(true);
 
-            box.setOnCheckedChangeListener((b, checked) -> {
-                sp.edit().putBoolean(switchKey, checked).apply();
-                holder.itemView.setAlpha(checked ? 1.0f : 0.5f);
-            });
+            box.setOnCheckedChangeListener((b, checked) -> sp.edit().putBoolean(switchKey, checked).apply());
         }
 
         View.OnClickListener openDialogListener = v -> super.onClick();
@@ -87,6 +84,7 @@ public class EditTextSwitchPreference extends EditTextPreference {
             holder.itemView.setBackgroundColor(0);
         }
     }
+
     @Override
     public void onClick() {
         // Bleibt leer, um den automatischen Zeilen-Klick von AndroidX zu blockieren

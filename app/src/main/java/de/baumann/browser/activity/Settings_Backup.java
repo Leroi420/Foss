@@ -28,7 +28,7 @@ import java.util.concurrent.Executors;
 import de.baumann.browser.R;
 import de.baumann.browser.unit.BackupUtils;
 import de.baumann.browser.unit.BrowserUnit;
-import de.baumann.browser.unit.HelperUnit;
+import de.baumann.browser.unit.HelperUtils;
 
 public class Settings_Backup extends AppCompatActivity {
 
@@ -67,7 +67,7 @@ public class Settings_Backup extends AppCompatActivity {
                     if (uri != null) {
                         android.view.View rootView = findViewById(android.R.id.content);
                         Snackbar snackbar = Snackbar.make(rootView, R.string.hint_database, Snackbar.LENGTH_SHORT);
-                        HelperUnit.makeSnackbarRound(snackbar);
+                        HelperUtils.makeSnackbarRound(snackbar);
                         snackbar.setAction(this.getString(R.string.app_ok), (v -> {
                             // Dieser Code wird erst nach dem Klick auf OK ausgeführt
                             startRunningState();
@@ -112,7 +112,7 @@ public class Settings_Backup extends AppCompatActivity {
                     if (uri != null) {
                         android.view.View rootView = findViewById(android.R.id.content);
                         Snackbar snackbar = Snackbar.make(rootView, R.string.hint_database, Snackbar.LENGTH_SHORT);
-                        HelperUnit.makeSnackbarRound(snackbar);
+                        HelperUtils.makeSnackbarRound(snackbar);
                         snackbar.setAction(this.getString(R.string.app_ok), (v -> {
                             startRunningState();
                             executorService.execute(() -> {
@@ -155,7 +155,7 @@ public class Settings_Backup extends AppCompatActivity {
                     if (uri != null) {
                         android.view.View rootView = findViewById(android.R.id.content);
                         Snackbar snackbar = Snackbar.make(rootView, R.string.hint_database, Snackbar.LENGTH_SHORT);
-                        HelperUnit.makeSnackbarRound(snackbar);
+                        HelperUtils.makeSnackbarRound(snackbar);
                         snackbar.setAction(this.getString(R.string.app_ok), (v -> {
                             startRunningState();
                             executorService.execute(() -> {
@@ -176,7 +176,7 @@ public class Settings_Backup extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        HelperUnit.initTheme(this);
+        HelperUtils.initTheme(this);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_settings_backup);
 

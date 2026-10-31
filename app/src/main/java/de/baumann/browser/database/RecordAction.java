@@ -27,34 +27,35 @@ public class RecordAction {
     public RecordAction(Context context) {
         this.helper = new RecordHelper(context);
     }
-    public void open(boolean rw) {database = rw ? helper.getWritableDatabase() : helper.getReadableDatabase();}
+
+    public void open(boolean rw) {
+        database = rw ? helper.getWritableDatabase() : helper.getReadableDatabase();
+    }
+
     public void close() {
         helper.close();
     }
 
     public void addBookmark(Record record) {
-        if (record == null
-                || record.getTitle() == null
-                || record.getTitle().trim().isEmpty()
-                || record.getURL() == null
-                || record.getURL().trim().isEmpty()
-                || record.getTime() < 0L) {
+        if (isInvalidRecord(record)) {
             return;
         }
         ContentValues values = new ContentValues();
         values.put(RecordUnit.COLUMN_TITLE, record.getTitle().trim());
-        values.put(RecordUnit.COLUMN_URL, record.getURL().trim());
+        values.put(RecordUnit.COLUMN_URL, record.getUrl().trim());
+        // Design-Workaround beibehalten: IconColor wird in Spalte TIME gesichert
         values.put(RecordUnit.COLUMN_TIME, record.getIconColor());
         database.insert(RecordUnit.TABLE_BOOKMARK, null, values);
     }
 
     public List<Record> listBookmark(Context context, boolean filter, long filterBy) {
-
         List<Record> list = new LinkedList<>();
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
         String sortBy = Objects.requireNonNull(sp.getString("sort_bookmark", "title"));
-        Cursor cursor;
-        cursor = database.query(
+        // Mappe "time" auf den echten Spaltennamen für die SQL-Sortierung
+        String sqlSortBy = sortBy.equals("time") ? RecordUnit.COLUMN_TIME : sortBy;
+
+        try (Cursor cursor = database.query(
                 RecordUnit.TABLE_BOOKMARK,
                 new String[]{
                         RecordUnit.COLUMN_TITLE,
@@ -65,23 +66,21 @@ public class RecordAction {
                 null,
                 null,
                 null,
-                sortBy + " COLLATE NOCASE;"
-        );
-        cursor.moveToFirst();
-        while (!cursor.isAfterLast()) {
-            if (filter) {
-                if ((getRecord(cursor, BOOKMARK_ITEM).getIconColor()) == filterBy) {
-                    list.add(getRecord(cursor, BOOKMARK_ITEM));
+                sqlSortBy + " COLLATE NOCASE"
+        )) {
+            while (cursor.moveToNext()) {
+                Record record = getRecord(cursor, BOOKMARK_ITEM);
+                if (filter) {
+                    if (record.getIconColor() == filterBy) {
+                        list.add(record);
+                    }
+                } else {
+                    list.add(record);
                 }
-            } else {
-                list.add(getRecord(cursor, BOOKMARK_ITEM));
             }
-            cursor.moveToNext();
         }
-        cursor.close();
-
+        // Sortierung im RAM (Wichtig, da in TIME eigentlich Farben liegen)
         if (sortBy.equals("time")) {
-            //ignore desktop mode, JavaScript, and remote content when sorting colors
             list.sort(Comparator.comparing(Record::getTitle));
             list.sort(Comparator.comparingLong(Record::getIconColor));
         }
@@ -93,27 +92,20 @@ public class RecordAction {
     }
 
     public void addHistory(Record record) {
-        if (record == null
-                || record.getTitle() == null
-                || record.getTitle().trim().isEmpty()
-                || record.getURL() == null
-                || record.getURL().trim().isEmpty()
-                || record.getTime() < 0L) {
+        if (isInvalidRecord(record)) {
             return;
         }
-        record.setTime(record.getTime());
-
         ContentValues values = new ContentValues();
         values.put(RecordUnit.COLUMN_TITLE, record.getTitle().trim());
-        values.put(RecordUnit.COLUMN_URL, record.getURL().trim());
+        values.put(RecordUnit.COLUMN_URL, record.getUrl().trim()); // Korrigiert: getUrl() statt getURL()
         values.put(RecordUnit.COLUMN_TIME, record.getTime());
         database.insert(RecordUnit.TABLE_HISTORY, null, values);
     }
 
     public List<Record> listHistory(Context context) {
         List<Record> list = new ArrayList<>();
-        Cursor cursor;
-        cursor = database.query(
+
+        try (Cursor cursor = database.query(
                 RecordUnit.TABLE_HISTORY,
                 new String[]{
                         RecordUnit.COLUMN_TITLE,
@@ -124,15 +116,13 @@ public class RecordAction {
                 null,
                 null,
                 null,
-                RecordUnit.COLUMN_TIME + " COLLATE NOCASE;"
-        );
-
-        cursor.moveToFirst();
-        while (!cursor.isAfterLast()) {
-            list.add(getRecord(cursor, HISTORY_ITEM));
-            cursor.moveToNext();
+                RecordUnit.COLUMN_TIME + " ASC" // Letzte Verläufe chronologisch unten
+        )) {
+            while (cursor.moveToNext()) {
+                list.add(getRecord(cursor, HISTORY_ITEM));
+            }
         }
-        cursor.close();
+
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
         if (sp.getBoolean("sort_historyDomain", false)) {
             list.sort(Comparator.comparing(Record::getDomain));
@@ -141,7 +131,7 @@ public class RecordAction {
     }
 
     public void addDomain(String domain, String table) {
-        if (domain == null || domain.trim().isEmpty()) {
+        if (isStringEmpty(domain)) {
             return;
         }
         ContentValues values = new ContentValues();
@@ -149,34 +139,16 @@ public class RecordAction {
         database.insert(table, null, values);
     }
 
-    public boolean checkDomain(String domain, String table) {
-        if (domain == null || domain.trim().isEmpty()) {
-            return false;
-        }
-        Cursor cursor = database.query(
-                table,
-                new String[]{RecordUnit.COLUMN_DOMAIN},
-                RecordUnit.COLUMN_DOMAIN + "=?",
-                new String[]{domain.trim()},
-                null,
-                null,
-                null
-        );
-        boolean result = cursor.moveToFirst();
-        cursor.close();
-        return result;
-    }
-
     public void deleteDomain(String domain, String table) {
-        if (domain == null || domain.trim().isEmpty()) {
+        if (isStringEmpty(domain)) {
             return;
         }
-        database.execSQL("DELETE FROM " + table + " WHERE " + RecordUnit.COLUMN_DOMAIN + " = " + "\"" + domain.trim() + "\"");
+        database.delete(table, RecordUnit.COLUMN_DOMAIN + "=?", new String[]{domain.trim()});
     }
 
     public List<String> listDomains(String table) {
         List<String> list = new ArrayList<>();
-        Cursor cursor = database.query(
+        try (Cursor cursor = database.query(
                 table,
                 new String[]{RecordUnit.COLUMN_DOMAIN},
                 null,
@@ -184,21 +156,19 @@ public class RecordAction {
                 null,
                 null,
                 RecordUnit.COLUMN_DOMAIN
-        );
-        cursor.moveToFirst();
-        while (!cursor.isAfterLast()) {
-            list.add(cursor.getString(0));
-            cursor.moveToNext();
+        )) {
+            while (cursor.moveToNext()) {
+                list.add(cursor.getString(0));
+            }
         }
-        cursor.close();
         return list;
     }
 
     public boolean checkUrl(String url, String table) {
-        if (url == null || url.trim().isEmpty()) {
+        if (isStringEmpty(url)) {
             return false;
         }
-        Cursor cursor = database.query(
+        try (Cursor cursor = database.query(
                 table,
                 new String[]{RecordUnit.COLUMN_URL},
                 RecordUnit.COLUMN_URL + "=?",
@@ -206,46 +176,72 @@ public class RecordAction {
                 null,
                 null,
                 null
-        );
-        boolean result = cursor.moveToFirst();
-        cursor.close();
-
-        return result;
+        )) {
+            return cursor.moveToFirst();
+        }
     }
 
-    public void deleteURL(String domain, String table) {
-        if (domain == null || domain.trim().isEmpty()) {
+    public void deleteURL(String url, String table) {
+        if (isStringEmpty(url)) {
             return;
         }
-        database.execSQL("DELETE FROM " + table + " WHERE " + RecordUnit.COLUMN_URL + " = " + "\"" + domain.trim() + "\"");
+        database.delete(table, RecordUnit.COLUMN_URL + "=?", new String[]{url.trim()});
     }
 
     public void clearTable(String table) {
-        database.execSQL("DELETE FROM " + table);
-    }
-
-    private Record getRecord(Cursor cursor, int type) {
-        Record record = new Record();
-        record.setTitle(cursor.getString(0));
-        record.setURL(cursor.getString(1));
-        record.setTime(cursor.getLong(2));
-
-        if (type == BOOKMARK_ITEM) {
-            record.setIconColor(record.getTime());
-            record.setTime(0);  //time is no longer needed after extracting data
-        } else if (type == HISTORY_ITEM) {
-            record.setTime(record.getTime());
-        }
-        return record;
+        // Nutze das offizielle API-Kommando anstelle von rohem SQL
+        database.delete(table, null, null);
     }
 
     public List<Record> listEntries(Activity activity) {
         List<Record> list = new ArrayList<>();
-        RecordAction action = new RecordAction(activity);
-        action.open(false);
-        list.addAll(action.listBookmark(activity, false, 0)); //move bookmarks to top of list
-        list.addAll(action.listHistory(activity.getApplicationContext()));
-        action.close();
+
+        // SICHERHEIT: Falls die DB noch nicht geöffnet wurde, öffnen wir sie hier lesend
+        boolean needToClose = false;
+        if (database == null || !database.isOpen()) {
+            open(false);
+            needToClose = true;
+        }
+
+        try {
+            list.addAll(listBookmark(activity, false, 0));
+            list.addAll(listHistory(activity.getApplicationContext()));
+        } finally {
+            // Nur schließen, wenn wir sie auch in dieser Methode geöffnet haben
+            if (needToClose) {
+                close();
+            }
+        }
+
         return list;
+    }
+
+
+    // --- Private Helper-Methoden ---
+
+    private Record getRecord(Cursor cursor, int type) {
+        Record record = new Record();
+        record.setTitle(cursor.getString(0));
+        record.setUrl(cursor.getString(1)); // Korrigiert: setUrl statt setURL
+
+        long rawTime = cursor.getLong(2);
+        if (type == BOOKMARK_ITEM) {
+            record.setIconColor(rawTime);
+            record.setTime(0L); // Tipp: 0L statt 0 nutzen, da es ein long-Feld ist
+        } else {
+            record.setTime(rawTime);
+        }
+        return record;
+    }
+
+    private boolean isInvalidRecord(Record record) {
+        return record == null
+                || isStringEmpty(record.getTitle())
+                || isStringEmpty(record.getUrl()) // Korrigiert: getUrl statt getURL
+                || record.getTime() < 0L;
+    }
+
+    private boolean isStringEmpty(String str) {
+        return str == null || str.trim().isEmpty();
     }
 }

@@ -31,7 +31,7 @@ import de.baumann.browser.R;
 import de.baumann.browser.browser.List_standard;
 import de.baumann.browser.database.RecordAction;
 import de.baumann.browser.unit.BrowserUnit;
-import de.baumann.browser.unit.HelperUnit;
+import de.baumann.browser.unit.HelperUtils;
 import de.baumann.browser.unit.RecordUnit;
 import de.baumann.browser.view.NinjaToast;
 import de.baumann.browser.view.AdapterProfileList;
@@ -44,7 +44,7 @@ public class Settings_ProfileList extends AppCompatActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        HelperUnit.initTheme(this);
+        HelperUtils.initTheme(this);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_settings_profile_list);
         Toolbar toolbar = findViewById(R.id.toolbar);
@@ -74,7 +74,7 @@ public class Settings_ProfileList extends AppCompatActivity {
                 deleteEntry.setOnClickListener(v1 -> {
 
                     Snackbar snackbarDelete = Snackbar.make(v1, R.string.hint_database, Snackbar.LENGTH_SHORT);
-                    HelperUnit.makeSnackbarRound(snackbarDelete);
+                    HelperUtils.makeSnackbarRound(snackbarDelete);
                     snackbarDelete.setAction(this.getContext().getString(R.string.app_ok), (v2 -> {
                         try {
                             listStandard.removeDomain(list.get(position));

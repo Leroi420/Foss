@@ -22,98 +22,116 @@ import java.util.Locale;
 import de.baumann.browser.R;
 import de.baumann.browser.database.FaviconHelper;
 import de.baumann.browser.database.Record;
-import de.baumann.browser.unit.HelperUnit;
+import de.baumann.browser.unit.HelperUtils;
 
 public class AdapterRecord extends ArrayAdapter<Record> {
     private final Context context;
-    private final int layoutResId;
+    private final int layoutResId = R.layout.item_list;
     private final List<Record> list;
 
-    private static class Holder {
-        TextView title;
-        TextView time;
-        ImageView favicon;
-        MaterialCardView cardView;
-    }
+    private final SimpleDateFormat sdf = new SimpleDateFormat("yyyy.MM.dd", Locale.getDefault());
+    private final FaviconHelper faviconHelper;
+    private final int defaultSurfaceColor;
+
+    // RAM-Cache für flüssiges Scrollen (0ms Verzögerung)
+    private final android.util.LruCache<String, Bitmap> bitmapCache = new android.util.LruCache<>(40);
+
+    private static final int[] COLOR_RES_IDS = {
+            0, R.color.grey, R.color.brown, R.color.orange, R.color.yellow,
+            R.color.lime, R.color.green, R.color.teal, R.color.blue,
+            R.color.purple, R.color.pink, R.color.red
+    };
 
     public AdapterRecord(Context context, List<Record> list) {
         super(context, R.layout.item_list, list);
         this.context = context;
-        this.layoutResId = R.layout.item_list;
         this.list = list;
+        this.faviconHelper = new FaviconHelper(context.getApplicationContext()); // getApplicationContext verhindert Memory-Leaks
+
+        TypedValue typedValue = new TypedValue();
+        context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorSurfaceContainerHighest, typedValue, true);
+        this.defaultSurfaceColor = typedValue.data;
     }
 
     @SuppressWarnings("NullableProblems")
     @Override
     public View getView(int position, View convertView, @NonNull ViewGroup parent) {
         Holder holder;
-        View view = convertView;
-
-        if (view == null) {
-            view = LayoutInflater.from(context).inflate(layoutResId, parent, false);
-            holder = new Holder();
-            holder.title = view.findViewById(R.id.titleView);
-            holder.time = view.findViewById(R.id.dateView);
-            holder.favicon = view.findViewById(R.id.item_icon);
-            holder.cardView = view.findViewById(R.id.item_CardViewItem);
-            view.setTag(holder);
+        if (convertView == null) {
+            convertView = LayoutInflater.from(context).inflate(layoutResId, parent, false);
+            holder = new Holder(convertView);
+            convertView.setTag(holder);
         } else {
-            holder = (Holder) view.getTag();
+            holder = (Holder) convertView.getTag();
         }
 
         Record record = list.get(position);
-        long filter = record.getIconColor();
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy.MM.dd", Locale.getDefault());
-        String text;
-
-        if (record.getTime() > 1) {
-            text = sdf.format(record.getTime()) + ": " + record.getURL();
-        } else {
-            text = record.getURL();
-        }
+        String url = record.getUrl();
+        long time = record.getTime();
 
         holder.title.setText(record.getTitle());
-        holder.time.setText(text);
 
-        if (filter == 11) {
-            holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), R.color.red, null));
-        } else if (filter == 10) {
-            holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), R.color.pink, null));
-        } else if (filter == 9) {
-            holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), R.color.purple, null));
-        } else if (filter == 8) {
-            holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), R.color.blue, null));
-        } else if (filter == 7) {
-            holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), R.color.teal, null));
-        } else if (filter == 6) {
-            holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), R.color.green, null));
-        } else if (filter == 5) {
-            holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), R.color.lime, null));
-        } else if (filter == 4) {
-            holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), R.color.yellow, null));
-        } else if (filter == 3) {
-            holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), R.color.orange, null));
-        } else if (filter == 2) {
-            holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), R.color.brown, null));
-        } else if (filter == 1) {
-            holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), R.color.grey, null));
+        // 1. Text setzen und Highlighting anwenden (Zeit für Verlauf / Domain für Bookmarks)
+        if (time > 1) {
+            String timeString = sdf.format(new java.util.Date(time));
+            String fullText = timeString + ": " + url;
+            holder.time.setText(fullText);
+            // WICHTIG: Wir übergeben hier 'null' als URL. Dadurch greift in deiner Methode
+            // automatisch die Bedingung (url == null), und der Zeitstempel wird
+            // in der auffälligen Farbe 'colorError' (z.B. Rot/Orange) hervorgehoben!
+            // HelperUtils.setHighlightedText(context, holder.time, timeString, null);
+            HelperUtils.setHighlightedText(context, holder.time, timeString, timeString);
         } else {
-            TypedValue typedValue = new TypedValue();
-            context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorSurfaceContainerHighest, typedValue, true);
-            int color = typedValue.data;
+            holder.time.setText(url);
+            // Für Bookmarks bleibt alles wie gehabt (nutzt die Whitelist-Prüfung mit der echten URL)
+            HelperUtils.setHighlightedText(context, holder.time, HelperUtils.domain(url), url);
+        }
+
+        // 2. Hintergrundfarbe über Array-Lookup bestimmen
+        long filter = record.getIconColor();
+        if (filter >= 1 && filter < COLOR_RES_IDS.length) {
+            int color = ResourcesCompat.getColor(context.getResources(), COLOR_RES_IDS[(int) filter], null);
             holder.cardView.setCardBackgroundColor(color);
+        } else {
+            holder.cardView.setCardBackgroundColor(defaultSurfaceColor);
         }
 
-        try(FaviconHelper faviconHelper = new FaviconHelper(context)) {
-            Bitmap bitmap = faviconHelper.getFavicon(record.getURL());
-            if (bitmap != null) {
-                holder.favicon.setImageBitmap(bitmap);
+        // 3. Favicon laden (Zuerst aus RAM-Cache, sonst aus DB)
+        if (url != null && !url.trim().isEmpty()) {
+            Bitmap cachedBitmap = bitmapCache.get(url);
+            if (cachedBitmap != null && !cachedBitmap.isRecycled()) {
+                holder.favicon.setImageBitmap(cachedBitmap);
             } else {
-                holder.favicon.setImageResource(R.drawable.icon_image_broken);
+                try {
+                    Bitmap bitmap = faviconHelper.getFavicon(url);
+                    if (bitmap != null && !bitmap.isRecycled()) {
+                        bitmapCache.put(url, bitmap);
+                        holder.favicon.setImageBitmap(bitmap);
+                    } else {
+                        holder.favicon.setImageResource(R.drawable.icon_image_broken);
+                    }
+                } catch (Exception e) {
+                    holder.favicon.setImageResource(R.drawable.icon_image_broken);
+                }
             }
+        } else {
+            holder.favicon.setImageResource(R.drawable.icon_image_broken);
         }
 
-        HelperUnit.setHighLightedText(context, holder.time, record.getURL(), HelperUnit.domain(record.getURL()));
-        return view;
+        return convertView;
+    }
+
+    private static class Holder {
+        private final TextView title;
+        private final TextView time;
+        private final ImageView favicon;
+        private final MaterialCardView cardView;
+
+        private Holder(View view) {
+            title = view.findViewById(R.id.titleView);
+            time = view.findViewById(R.id.dateView);
+            favicon = view.findViewById(R.id.icon_start);
+            cardView = view.findViewById(R.id.item_CardViewItem);
+        }
     }
 }

@@ -27,7 +27,7 @@ public class AdapterSettingsMenu extends RecyclerView.Adapter<AdapterSettingsMen
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_checkbox, parent, false);
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_list, parent, false);
         return new ViewHolder(view);
     }
 
@@ -84,7 +84,7 @@ public class AdapterSettingsMenu extends RecyclerView.Adapter<AdapterSettingsMen
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             textView = itemView.findViewById(R.id.titleView);
-            imageView = itemView.findViewById(R.id.item_icon);
+            imageView = itemView.findViewById(R.id.icon_start);
             checkBox = itemView.findViewById(R.id.item_checkBox);
             cardView = itemView.findViewById(R.id.item_cardView);
 

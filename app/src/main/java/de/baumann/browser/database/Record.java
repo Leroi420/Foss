@@ -1,6 +1,6 @@
 package de.baumann.browser.database;
 
-import de.baumann.browser.unit.HelperUnit;
+import de.baumann.browser.unit.HelperUtils;
 
 public class Record {
 
@@ -9,16 +9,15 @@ public class Record {
     private String url;
     private long time;
 
+    // Leerer Konstruktor ruft den Hauptkonstruktor mit sicheren Standardwerten auf
     public Record() {
-        this.title = null;
-        this.url = null;
-        this.time = 0L;
-        this.iconColor = 0L;
+        this("", "", 0L, 0L);
     }
 
     public Record(String title, String url, long time, long iconColor) {
-        this.title = title;
-        this.url = url;
+        // Falls null übergeben wird, direkt in leere Strings umwandeln (NPE-Schutz)
+        this.title = title != null ? title : "";
+        this.url = url != null ? url : "";
         this.time = time;
         this.iconColor = iconColor;
     }
@@ -36,19 +35,23 @@ public class Record {
     }
 
     public void setTitle(String title) {
-        this.title = title;
+        this.title = title != null ? title : "";
     }
 
-    public String getURL() {
+    public String getUrl() { // CamelCase angepasst
         return url;
     }
 
     public String getDomain() {
-        return HelperUnit.domain(url);
+        // Sicherstellung, dass niemals null an die HelperUtils übergeben wird
+        if (url == null || url.isEmpty()) {
+            return "";
+        }
+        return HelperUtils.domain(url);
     }
 
-    public void setURL(String url) {
-        this.url = url;
+    public void setUrl(String url) { // CamelCase angepasst
+        this.url = url != null ? url : "";
     }
 
     public long getTime() {

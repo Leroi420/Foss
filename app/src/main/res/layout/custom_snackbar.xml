@@ -4,8 +4,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="16dp"
-    android:layout_margin="8dp">
+    android:padding="@dimen/spacing_large"
+    android:layout_margin="@dimen/spacing_small">
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/snackbar_scrollview"
@@ -37,24 +37,25 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="@dimen/spacing_medium"
         android:orientation="horizontal"
         android:gravity="end|center_vertical">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/custom_btn_two"
             style="?attr/materialIconButtonStyle"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginEnd="8dp"
-            app:iconSize="20dp" />
+            android:layout_width="@dimen/button_size_small"
+            android:layout_height="@dimen/button_size_small"
+            android:layout_marginEnd="@dimen/spacing_small"
+            app:iconSize="@dimen/icon_size_small" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/custom_btn_one"
             style="?attr/materialIconButtonStyle"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            app:iconSize="20dp" />
+            android:layout_width="@dimen/button_size_small"
+            android:layout_height="@dimen/button_size_small"
+            android:layout_marginEnd="@dimen/spacing_small"
+            app:iconSize="@dimen/icon_size_small" />
 
     </LinearLayout>
 

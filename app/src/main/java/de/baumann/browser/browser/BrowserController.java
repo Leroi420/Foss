@@ -18,13 +18,13 @@ public interface BrowserController {
     void updateProgress(int progress);
     void showAlbum(AlbumController albumController);
     void removeAlbum(AlbumController albumController);
-
     void showFileChooser(Context context, ValueCallback<Uri[]> filePathCallback);
-
     void onShowCustomView(View view, WebChromeClient.CustomViewCallback callback);
     void hideOverview();
+    void shareLink(String title, String url);
     void hideOverflow();
     void hideSearch();
+    void reloadWebview();
     void onHideCustomView();
     void showDialogFastToggle(String title, String url, FloatingActionButton floatingActionButton);
     void setProfileIcon (FloatingActionButton floatingActionButton, String url);

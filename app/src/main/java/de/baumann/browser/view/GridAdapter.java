@@ -16,87 +16,87 @@ import androidx.core.content.res.ResourcesCompat;
 import androidx.preference.PreferenceManager;
 
 import java.util.List;
-
 import de.baumann.browser.R;
 
 public class GridAdapter extends BaseAdapter {
     private final List<GridItem> list;
     private final Context context;
+    private final SharedPreferences sp; // OPTIMIERUNG: Nur einmal instanziieren
 
     public GridAdapter(Context context, List<GridItem> list) {
         this.context = context;
         this.list = list;
+        this.sp = PreferenceManager.getDefaultSharedPreferences(context);
     }
 
     @Override
     public View getView(int position, View convertView, ViewGroup parent) {
-
-        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
         Holder holder;
         View view = convertView;
 
+        // 1. RECYCLING: View & Holder nur erstellen, wenn nötig
         if (view == null) {
-
-            GridItem item = list.get(position);
-            String text = item.getTitle();
-
             view = LayoutInflater.from(context).inflate(R.layout.item_menu, parent, false);
             holder = new Holder();
             holder.title = view.findViewById(R.id.menuEntry);
-            holder.title.setText(text);
             holder.cardView = view.findViewById(R.id.menuCardView);
             holder.iconMenu = view.findViewById(R.id.iconMenu);
-
-            try {
-                holder.iconMenu.setImageResource(item.getData());
-            } catch (Exception e) {
-                Log.i("FOSS Browser", "Exception:" + e);
-            }
-
-            if (sp.getString("showFilterDialogX", "false").equals("true")) {
-                if (text.equals(sp.getString("icon_01", context.getResources().getString(R.string.color_red)))) holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), R.color.red, null));
-                else if (text.equals(sp.getString("icon_02", context.getResources().getString(R.string.color_pink)))) holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), R.color.pink, null));
-                else if (text.equals(sp.getString("icon_03", context.getResources().getString(R.string.color_purple)))) holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), R.color.purple, null));
-                else if (text.equals(sp.getString("icon_04", context.getResources().getString(R.string.color_blue)))) holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), R.color.blue, null));
-                else if (text.equals(sp.getString("icon_05", context.getResources().getString(R.string.color_teal)))) holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), R.color.teal, null));
-                else if (text.equals(sp.getString("icon_06", context.getResources().getString(R.string.color_green)))) holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), R.color.green, null));
-                else if (text.equals(sp.getString("icon_07", context.getResources().getString(R.string.color_lime)))) holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), R.color.lime, null));
-                else if (text.equals(sp.getString("icon_08", context.getResources().getString(R.string.color_yellow)))) holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), R.color.yellow, null));
-                else if (text.equals(sp.getString("icon_09", context.getResources().getString(R.string.color_orange)))) holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), R.color.orange, null));
-                else if (text.equals(sp.getString("icon_10", context.getResources().getString(R.string.color_brown)))) holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), R.color.brown, null));
-                else if (text.equals(sp.getString("icon_11", context.getResources().getString(R.string.color_grey)))) holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), R.color.grey, null));
-                else if (text.equals(sp.getString("icon_12", context.getResources().getString(R.string.setting_theme_system)))) {
-                    TypedValue typedValue = new TypedValue();
-                    context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorSecondaryContainer, typedValue, true);
-                    int color = typedValue.data;
-                    holder.cardView.setCardBackgroundColor(color);
-                }
-            } else {
-                TypedValue typedValue = new TypedValue();
-                context.getTheme().resolveAttribute(android.R.color.transparent, typedValue, true);
-                int color = typedValue.data;
-                holder.iconMenu.setVisibility(View.VISIBLE);
-                holder.cardView.setCardBackgroundColor(color);
-            }
             view.setTag(holder);
+        } else {
+            holder = (Holder) view.getTag();
         }
+
+        // 2. DATEN-BINDUNG: Muss AUSSERHALB des if-Blocks stehen, damit Scrollen funktioniert!
+        GridItem item = list.get(position);
+        String text = item.getTitle();
+        holder.title.setText(text);
+
+        try {
+            holder.iconMenu.setImageResource(item.getData());
+        } catch (Exception e) {
+            Log.e("FOSS Browser", "Icon-Error: " + e);
+        }
+
+        // 3. FARB-LOGIK (Gekürzt & Performant)
+        if ("true".equals(sp.getString("showFilterDialogX", "false"))) {
+            int colorRes = 0;
+            if (text.equals(sp.getString("icon_01", context.getString(R.string.color_red)))) colorRes = R.color.red;
+            else if (text.equals(sp.getString("icon_02", context.getString(R.string.color_pink)))) colorRes = R.color.pink;
+            else if (text.equals(sp.getString("icon_03", context.getString(R.string.color_purple)))) colorRes = R.color.purple;
+            else if (text.equals(sp.getString("icon_04", context.getString(R.string.color_blue)))) colorRes = R.color.blue;
+            else if (text.equals(sp.getString("icon_05", context.getString(R.string.color_teal)))) colorRes = R.color.teal;
+            else if (text.equals(sp.getString("icon_06", context.getString(R.string.color_green)))) colorRes = R.color.green;
+            else if (text.equals(sp.getString("icon_07", context.getString(R.string.color_lime)))) colorRes = R.color.lime;
+            else if (text.equals(sp.getString("icon_08", context.getString(R.string.color_yellow)))) colorRes = R.color.yellow;
+            else if (text.equals(sp.getString("icon_09", context.getString(R.string.color_orange)))) colorRes = R.color.orange;
+            else if (text.equals(sp.getString("icon_10", context.getString(R.string.color_brown)))) colorRes = R.color.brown;
+            else if (text.equals(sp.getString("icon_11", context.getString(R.string.color_grey)))) colorRes = R.color.grey;
+            else if (text.equals(sp.getString("icon_12", context.getString(R.string.setting_theme_system)))) {
+                TypedValue typedValue = new TypedValue();
+                context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorSecondaryContainer, typedValue, true);
+                holder.cardView.setCardBackgroundColor(typedValue.data);
+                return view;
+            }
+
+            if (colorRes != 0) {
+                holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), colorRes, null));
+            }
+        } else {
+            TypedValue typedValue = new TypedValue();
+            context.getTheme().resolveAttribute(android.R.color.transparent, typedValue, true);
+            holder.iconMenu.setVisibility(View.VISIBLE);
+            holder.cardView.setCardBackgroundColor(typedValue.data);
+        }
+
         return view;
     }
 
     @Override
-    public int getCount() {
-        return list.size();
-    }
-
+    public int getCount() { return list.size(); }
     @Override
-    public Object getItem(int arg0) {
-        return list.get(arg0);
-    }
-
+    public Object getItem(int pos) { return list.get(pos); }
     @Override
-    public long getItemId(int arg0) {
-        return arg0;
-    }
+    public long getItemId(int pos) { return pos; }
 
     private static class Holder {
         TextView title;

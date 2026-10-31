@@ -17,8 +17,6 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLConnection;
 import java.nio.file.Files;
@@ -27,189 +25,217 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 @SuppressWarnings("ResultOfMethodCallIgnored")
 public class AdBlock {
-    private static final String FILE = "hosts.txt";
-    private static final Set<String> hosts = new HashSet<>();
+    private static final String TAG = "AdBlock";
+    private static final String FILE_NAME = "hosts.txt";
+
+    // volatile garantiert Thread-übergreifende Sichtbarkeit beim Referenz-Tausch
+    private static volatile Set<String> hosts = new HashSet<>();
+    private static volatile boolean isLoading = false;
+
     @SuppressLint("ConstantLocale")
     private static final Locale locale = Locale.getDefault();
 
+    // Zentraler SingleThreadExecutor für alle Hintergrund-I/O-Sachen dieser Klasse
+    private static final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     public AdBlock(Context context) {
-        File file = new File(context.getDir("filesdir", Context.MODE_PRIVATE) + "/" + FILE);
+        File file = new File(context.getFilesDir(), FILE_NAME);
+
         if (!file.exists()) {
-            //copy hosts.txt from assets if not available
-            Log.d("Hosts file", "does not exist");
+            Log.d(TAG, "Hosts file does not exist, copying from assets...");
             try {
                 AssetManager manager = context.getAssets();
-                copyFile(manager.open(FILE), Files.newOutputStream(file.toPath()));
-                downloadHosts(context);  //try to update hosts.txt from internet
+                try (InputStream in = manager.open(FILE_NAME);
+                     OutputStream out = Files.newOutputStream(file.toPath())) {
+                    copyFile(in, out);
+                }
+                triggerHostsDownload(context);
             } catch (IOException e) {
-                Log.e("browser", "Failed to copy asset file", e);
+                Log.e(TAG, "Failed to copy asset file", e);
             }
         }
 
         Calendar time = Calendar.getInstance();
-
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
-        if (sp.getBoolean("sp_savedata", false)) {
-            time.add(Calendar.DAY_OF_YEAR, -7);
-        } else {
-            time.add(Calendar.DAY_OF_YEAR, -1);
-        }
+
+        int days = sp.getBoolean("sp_savedata", false) ? -7 : -1;
+        time.add(Calendar.DAY_OF_YEAR, days);
 
         Date lastModified = new Date(file.lastModified());
         if (lastModified.before(time.getTime()) || getHostsDate(context).isEmpty()) {
-            //also download again if something is wrong with the file
-            //update if file is older than a day
-            downloadHosts(context);
+            triggerHostsDownload(context);
         }
 
-        if (hosts.isEmpty()) {
+        // Lädt die Hosts nur, wenn das Set leer ist und nicht bereits geladen wird
+        if (hosts.isEmpty() && !isLoading) {
             loadHosts(context);
         }
     }
 
     public static String getHostsDate(Context context) {
-        File file = new File(context.getDir("filesdir", Context.MODE_PRIVATE) + "/" + FILE);
-        String date = "";
+        File file = new File(context.getFilesDir(), FILE_NAME);
         if (!file.exists()) {
             return "";
         }
 
-        try {
-            FileReader in = new FileReader(file);
-            BufferedReader reader = new BufferedReader(in);
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.contains("Date:")) {
-                    date = "hosts.txt " + line.substring(2);
-                    in.close();
-                    break;
+                    return "hosts.txt " + line.substring(2).trim();
                 }
             }
-            in.close();
-
-        } catch (IOException i) {
-            Log.w("browser", "Error getting hosts date", i);
+        } catch (IOException e) {
+            Log.w(TAG, "Error getting hosts date", e);
         }
-        return date;
+        return "";
     }
 
     private static void loadHosts(final Context context) {
-        Thread thread = new Thread(() -> {
-            try {
-                File file = new File(context.getDir("filesdir", Context.MODE_PRIVATE) + "/" + FILE);
-                FileReader in = new FileReader(file);
-                BufferedReader reader = new BufferedReader(in);
+        if (isLoading) return;
+        isLoading = true;
+
+        executor.execute(() -> {
+            File file = new File(context.getFilesDir(), FILE_NAME);
+            if (!file.exists()) {
+                isLoading = false;
+                return;
+            }
+
+            // Lokales temporäres Set befüllen, um Race Conditions zu verhindern
+            Set<String> localHosts = new HashSet<>();
+            try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
                 String line;
                 while ((line = reader.readLine()) != null) {
-                    if (line.startsWith("#")) continue;
-                    hosts.add(line.toLowerCase(locale));
+                    line = line.trim();
+                    if (line.startsWith("#") || line.isEmpty()) {
+                        continue;
+                    }
+                    localHosts.add(line.toLowerCase(locale));
                 }
-                in.close();
-            } catch (IOException i) {
-                Log.w("browser", "Error loading adBlockHosts", i);
+                // Atomarer Austausch der Referenz: Null Ausfallzeit beim Blockieren!
+                hosts = localHosts;
+                Log.d(TAG, "AdBlock hosts loaded successfully. Total domains: " + hosts.size());
+            } catch (IOException e) {
+                Log.w(TAG, "Error loading adBlockHosts", e);
+            } finally {
+                isLoading = false;
             }
         });
-        thread.start();
     }
 
     public static void downloadHosts(final Context context) {
-        Thread thread = new Thread(() -> {
-
+        executor.execute(() -> {
             SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
-            String hostURL = sp.getString("ab_hosts", "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts");
+            String hostURL = sp.getString("ab_hosts", "https://githubusercontent.com");
+
+            File tempFile = new File(context.getFilesDir(), "temp.txt");
+            File outFile = new File(context.getFilesDir(), FILE_NAME);
 
             try {
+                Log.d(TAG, "Starting AdBlock hosts download...");
                 URL url = new URL(hostURL);
-                Log.d("browser", "Download AdBlock hosts");
                 URLConnection connection = url.openConnection();
-                connection.setReadTimeout(5000);
                 connection.setConnectTimeout(10000);
+                connection.setReadTimeout(5000);
 
-                InputStream is = connection.getInputStream();
-                BufferedInputStream inStream = new BufferedInputStream(is, 1024 * 5);
+                try (InputStream is = connection.getInputStream();
+                     BufferedInputStream inStream = new BufferedInputStream(is, 1024 * 8);
+                     FileOutputStream outStream = new FileOutputStream(tempFile)) {
 
-                File tempfile = new File(context.getDir("filesdir", Context.MODE_PRIVATE) + "/temp.txt");
-
-                if (tempfile.exists()) {
-                    tempfile.delete();
-                }
-                tempfile.createNewFile();
-
-                FileOutputStream outStream = new FileOutputStream(tempfile);
-                byte[] buff = new byte[5 * 1024];
-
-                int len;
-                while ((len = inStream.read(buff)) != -1) {
-                    outStream.write(buff, 0, len);
-                }
-
-                outStream.flush();
-                outStream.close();
-                inStream.close();
-
-                //now remove leading 0.0.0.0 from file
-                FileReader in = new FileReader(tempfile);
-                BufferedReader reader = new BufferedReader(in);
-                File outfile = new File(context.getDir("filesdir", Context.MODE_PRIVATE) + "/" + FILE);
-                FileWriter out = new FileWriter(outfile);
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    if (line.startsWith("0.0.0.0 ")) {
-                        line = line.substring(8);
+                    byte[] buff = new byte[1024 * 8];
+                    int len;
+                    while ((len = inStream.read(buff)) != -1) {
+                        outStream.write(buff, 0, len);
                     }
-                    out.write(line + "\n");
+                    outStream.flush();
                 }
-                in.close();
-                out.close();
 
-                tempfile.delete();
+                // Parsen & Bereinigen
+                try (BufferedReader reader = new BufferedReader(new FileReader(tempFile));
+                     FileWriter out = new FileWriter(outFile)) {
 
-                hosts.clear();
-                loadHosts(context);  //reload hosts after update
-                Log.w("browser", "AdBlock hosts updated");
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        line = line.trim();
+                        if (line.startsWith("#") || line.isEmpty()) {
+                            continue;
+                        }
+                        if (line.startsWith("0.0.0.0 ")) {
+                            line = line.substring(8).trim();
+                        } else if (line.startsWith("127.0.0.1 ")) {
+                            line = line.substring(10).trim();
+                        }
+                        out.write(line + "\n");
+                    }
+                }
 
-            } catch (IOException i) {
-                Log.w("browser", "Error updating AdBlock hosts", i);
+                if (tempFile.exists()) {
+                    tempFile.delete();
+                }
+
+                // Neu in den Speicher laden
+                loadHosts(context);
+                Log.w(TAG, "AdBlock hosts file updated on storage.");
+
+            } catch (IOException e) {
+                Log.w(TAG, "Error updating AdBlock hosts", e);
+                if (tempFile.exists()) {
+                    tempFile.delete();
+                }
             }
         });
-        thread.start();
     }
 
-    private static String getDomain(String url) throws URISyntaxException {
-        url = url.toLowerCase(locale);
+    // Extrem performantes Extrahieren der Domain ohne Objekt-Erzeugungs-Overhead
+    private static String extractDomain(String url) {
+        if (url == null || url.isEmpty()) return "";
 
-        int index = url.indexOf('/', 8); // -> http://(7) and https://(8)
-        if (index != -1) {
-            url = url.substring(0, index);
+        // Protokoll-Präfix überspringen
+        int start = 0;
+        if (url.startsWith("https://")) start = 8;
+        else if (url.startsWith("http://")) start = 7;
+
+        // Ende der Domain (erster Slash nach dem Protokoll) finden
+        int end = url.indexOf('/', start);
+        if (end == -1) end = url.length();
+
+        // Port-Zuweisungen (z.B. :8080) entfernen falls vorhanden
+        int portIndex = url.indexOf(':', start);
+        if (portIndex != -1 && portIndex < end) {
+            end = portIndex;
         }
 
-        URI uri = new URI(url);
-        String domain = uri.getHost();
-        if (domain == null) {
-            return url;
+        String domain = url.substring(start, end).toLowerCase(locale);
+
+        if (domain.startsWith("www.")) {
+            domain = domain.substring(4);
         }
-        return domain.startsWith("www.") ? domain.substring(4) : domain;
+        return domain;
+    }
+
+    private void triggerHostsDownload(Context context) {
+        executor.execute(() -> downloadHosts(context));
     }
 
     private void copyFile(InputStream in, OutputStream out) throws IOException {
-        byte[] buffer = new byte[1024];
+        byte[] buffer = new byte[1024 * 8];
         int read;
         while ((read = in.read(buffer)) != -1) {
             out.write(buffer, 0, read);
         }
     }
 
-    boolean isAd(String url) {
-        String domain;
-        try {
-            domain = getDomain(url);
-        } catch (URISyntaxException u) {
+    public boolean isAd(String url) {
+        if (url == null || url.isEmpty() || hosts.isEmpty()) {
             return false;
         }
-        return hosts.contains(domain.toLowerCase(locale));
+        String domain = extractDomain(url);
+        return hosts.contains(domain);
     }
 }

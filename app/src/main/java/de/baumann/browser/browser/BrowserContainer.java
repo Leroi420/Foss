@@ -1,31 +1,62 @@
 package de.baumann.browser.browser;
 
-import java.util.LinkedList;
 import java.util.List;
-
+import java.util.concurrent.CopyOnWriteArrayList;
 import de.baumann.browser.view.NinjaWebView;
 
 public class BrowserContainer {
-    private static final List<AlbumController> list = new LinkedList<>();
+
+    // CopyOnWriteArrayList ist inhärent thread-sicher für Lese- und Schreibzugriffe
+    private static final List<AlbumController> list = new CopyOnWriteArrayList<>();
+
     public static AlbumController get(int index) {
-        return list.get(index);
+        // Verhindert IndexOutOfBounds-Crashs
+        if (index >= 0 && index < list.size()) {
+            return list.get(index);
+        }
+        return null;
     }
-    public synchronized static void add(AlbumController controller) {
-        list.add(controller);
+
+    public static void add(AlbumController controller) {
+        if (controller != null) {
+            list.add(controller);
+        }
     }
-    public synchronized static void add(AlbumController controller, int index) {list.add(index, controller);}
-    public synchronized static void remove(AlbumController controller) {
-        ((NinjaWebView) controller).destroy();
+
+    public static void add(AlbumController controller, int index) {
+        if (controller != null && index >= 0 && index <= list.size()) {
+            list.add(index, controller);
+        }
+    }
+
+    public static void remove(AlbumController controller) {
+        if (controller == null) return;
+
+        // Sicherer Cast: Prüfen, ob es wirklich ein NinjaWebView ist
+        if (controller instanceof NinjaWebView) {
+            ((NinjaWebView) controller).destroy();
+        }
         list.remove(controller);
     }
-    public static int indexOf(AlbumController controller) {return list.indexOf(controller);}
-    public static List<AlbumController> list() {return list;}
+
+    public static int indexOf(AlbumController controller) {
+        return list.indexOf(controller);
+    }
+
+    // Gibt eine nicht-modifizierbare Ansicht zurück, damit niemand von außen die Liste unkontrolliert leert
+    public static List<AlbumController> list() {
+        return java.util.Collections.unmodifiableList(list);
+    }
+
     public static int size() {
         return list.size();
     }
-    public synchronized static void clear() {
+
+    public static void clear() {
         for (AlbumController albumController : list) {
-            ((NinjaWebView) albumController).destroy();
+            if (albumController instanceof NinjaWebView) {
+                ((NinjaWebView) albumController).destroy();
+            }
         }
         list.clear();
     }

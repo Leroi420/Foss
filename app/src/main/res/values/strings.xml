@@ -153,6 +153,7 @@
     <string name="setting_title_screenOn">Keep screen on</string>
     <string name="setting_menu">Menu</string>
     <string name="menu_delete_entry">Delete entry</string>
+    <string name="hint_blob">Can not download in this tab. Try a new one?</string>
     <string name="app_intro_a">Thanks for using FOSS Browser!</string>
     <string name="app_intro_b">The currently opened website is the WIKI of FOSS Browser. This site is also saved as your first Bookmark. On the WIKI you can find helpful tips and links.</string>
 </resources>

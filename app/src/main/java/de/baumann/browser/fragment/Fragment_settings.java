@@ -86,6 +86,14 @@ public class Fragment_settings extends BasePreferenceFragment implements SharedP
 
         ListPreference theme = findPreference("sp_theme");
         if (theme != null) theme.setEnabled(sp.getBoolean("useDynamicColor", false));
+
+        ListPreference sp_search_engine = findPreference("sp_search_engine");
+        if (sp_search_engine != null) {
+            // 🔥 Das '!' invertiert den Wert: Wenn der Switch TRUE ist, wird setEnabled FALSE (disabled)
+            sp_search_engine.setEnabled(!sp.getBoolean("searchEngineSwitch", false));
+        }
+
+
     }
 
     @Override
@@ -100,6 +108,13 @@ public class Fragment_settings extends BasePreferenceFragment implements SharedP
             sp.edit().putInt("restart_changed", 1).apply();
             updatePrefSummary(findPreference(key));
         }
+        if ("searchEngineSwitch".equals(key)) {
+            ListPreference searchPref = findPreference("sp_search_engine");
+            if (searchPref != null) {
+                searchPref.setEnabled(!sharedPreferences.getBoolean(key, false));
+            }
+        }
+
     }
 
     @Override

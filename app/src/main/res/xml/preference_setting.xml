@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:tools="http://schemas.android.com/tools"
+<PreferenceScreen
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
@@ -18,26 +18,25 @@
             android:summary="@string/dialog_postOnWebsiteHint"
             android:title="@string/dialog_postOnWebsite" />
 
-        <de.baumann.browser.preferences.ListSwitchPreference
+        <ListPreference
             android:defaultValue="3"
+            android:icon="@drawable/icon_web"
             android:entries="@array/setting_entries_tab"
             android:entryValues="@array/setting_values_tab"
             android:key="start_tab"
             android:title="@string/setting_overView_onStart_title"
-            android:widgetLayout="@layout/preference_widget_checkbox"
-            app:listSwitchKey="start_tabStart"
-            app:listSwitchKeyDefaultValue="false"
-            app:useSimpleSummaryProvider="true"
-            tools:ignore="PrivateResource" />
+            app:useSimpleSummaryProvider="true" />
 
         <ListPreference
             android:defaultValue="100"
             android:entries="@array/setting_entries_font"
             android:entryValues="@array/setting_values_font"
             android:key="sp_fontSize"
-            android:title="@string/setting_title_font" />
+            android:title="@string/setting_title_font"
+            android:icon="@drawable/icon_font" />
 
         <ListPreference
+            android:icon="@drawable/icon_theme"
             android:defaultValue="1"
             android:entries="@array/setting_entries_theme"
             android:entryValues="@array/setting_values_theme"
@@ -46,26 +45,31 @@
 
         <!-- OPTIMIERT: Titel statt Summary genutzt für einheitliche CheckBoxPreferences -->
         <CheckBoxPreference
+            android:icon="@drawable/icon_color"
             android:defaultValue="false"
             android:key="useDynamicColor"
             android:title="@string/setting_title_dynColors" />
 
         <CheckBoxPreference
+            android:icon="@drawable/icon_close"
             android:defaultValue="true"
             android:key="sp_close_browser_confirm"
             android:title="@string/setting_title_confirm_exit" />
 
         <CheckBoxPreference
+            android:icon="@drawable/icon_tab_remove"
             android:defaultValue="false"
             android:key="sp_close_tab_confirm"
             android:title="@string/setting_title_confirm_tab_close" />
 
         <CheckBoxPreference
+            android:icon="@drawable/icon_refresh"
             android:defaultValue="false"
             android:key="sp_reloadTabs"
             android:title="@string/setting_summary_tabsReload" />
 
         <CheckBoxPreference
+            android:icon="@drawable/icon_restart"
             android:defaultValue="true"
             android:key="sp_restoreTabs"
             android:title="@string/setting_summary_tabsRestore" />
@@ -85,6 +89,7 @@
             android:title="@string/setting_title_savedWebSites" />
 
         <ListPreference
+            android:icon="@drawable/icon_search"
             android:defaultValue="0"
             android:entries="@array/setting_entries_search_engine"
             android:entryValues="@array/setting_values_search_engine"
@@ -93,6 +98,7 @@
 
         <!-- OPTIMIERT: widgetLayout für saubere Checkbox-Injektion gesetzt -->
         <de.baumann.browser.preferences.EditTextSwitchPreference
+            android:icon="@drawable/icon_search_site"
             android:key="sp_search_engine_custom"
             android:title="@string/setting_title_searchEngine"
             android:widgetLayout="@layout/preference_checkbox_widget"
@@ -100,6 +106,7 @@
             app:useSimpleSummaryProvider="true" />
 
         <de.baumann.browser.preferences.EditTextSwitchPreference
+            android:icon="@drawable/icon_desktop"
             android:key="sp_userAgent"
             android:title="@string/setting_title_userAgent"
             android:widgetLayout="@layout/preference_checkbox_widget"
@@ -107,6 +114,7 @@
             app:useSimpleSummaryProvider="true" />
 
         <ListPreference
+            android:icon="@drawable/icon_adblock"
             android:defaultValue="https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts"
             android:entries="@array/setting_entries_adBlock"
             android:entryValues="@array/setting_values_adBlock"
@@ -119,22 +127,27 @@
     <PreferenceCategory android:title="@string/app_name">
 
         <Preference
+            android:icon="@drawable/icon_overflow"
             android:key="settings_menu"
             android:title="@string/setting_menu" />
 
         <Preference
+            android:icon="@drawable/icon_filter"
             android:key="settings_filter"
             android:title="@string/setting_filter" />
 
         <Preference
+            android:icon="@drawable/icon_gesture"
             android:key="settings_gesture"
             android:title="@string/setting_gestures" />
 
         <Preference
+            android:icon="@drawable/icon_database"
             android:key="settings_data"
             android:title="@string/setting_title_data" />
 
         <Preference
+            android:icon="@drawable/icon_delete"
             android:key="settings_clear"
             android:title="@string/menu_delete" />
 

@@ -14,6 +14,7 @@ import android.webkit.GeolocationPermissions;
 import android.webkit.JsPromptResult;
 import android.webkit.JsResult;
 import android.webkit.PermissionRequest;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -21,7 +22,6 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -30,7 +30,7 @@ import java.util.ArrayList;
 import de.baumann.browser.R;
 import de.baumann.browser.activity.BrowserActivity;
 import de.baumann.browser.unit.BrowserUnit;
-import de.baumann.browser.unit.HelperUnit;
+import de.baumann.browser.unit.HelperUtils;
 import de.baumann.browser.view.NinjaToast;
 import de.baumann.browser.view.NinjaWebView;
 
@@ -112,7 +112,7 @@ public class NinjaWebChromeClient extends WebChromeClient {
         String title = ninjaWebView.getTitle();
         ninjaWebView.updateTitle(progress);
         assert title != null;
-        if (title.isEmpty()) ninjaWebView.updateTitle(HelperUnit.domain(url), url);
+        if (title.isEmpty()) ninjaWebView.updateTitle(HelperUtils.domain(url), url);
         else ninjaWebView.updateTitle(title,url);
     }
     @Override
@@ -136,9 +136,20 @@ public class NinjaWebChromeClient extends WebChromeClient {
                 }
                 return true;
             }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                // 1. Logge den Fehler oder benachrichtige den Nutzer (Toast / Snackbar)
+                // Log.e("WebView", "Render-Prozess abgestürzt! Ursache: " + detail.didCrash());
+                // 2. Wichtig: Den alten WebView aus dem Layout entfernen oder neu initialisieren,
+                // da er nicht mehr benutzbar ist.
+                // 3. 'true' zurückgeben signalisiert Android: "Ich habe den Fehler abgefangen, stürze die App NICHT ab."
+                return true;
+            }
         });
         return true;
     }
+
     @Override
     public void onShowCustomView(View view, CustomViewCallback callback) {
         NinjaWebView.getBrowserController().onShowCustomView(view, callback);
@@ -206,33 +217,7 @@ public class NinjaWebChromeClient extends WebChromeClient {
     }
     @Override
     public void onReceivedIcon(WebView view, Bitmap icon) {
-        String url = ninjaWebView.getUrl();
-        ImageView iv = ninjaWebView.getAlbumView().findViewById(R.id.item_icon);
-        if (url == null) {
-            iv.setImageResource(R.drawable.icon_image_broken);
-        } else if (url.equals("about:blank")) {
-            iv.setImageResource(R.drawable.icon_image_broken);
-        } else if (BrowserUnit.isURL(url)) {
-            ninjaWebView.setFavicon(icon);
-            ninjaWebView.updateFavicon(ninjaWebView.getUrl());
-        } else {
-            iv.setImageResource(R.drawable.icon_image_broken);
-        }
+        ninjaWebView.setFavicon(icon);
         super.onReceivedIcon(view, icon);
-    }
-    @Override
-    public void onReceivedTitle(WebView view, String sTitle) {
-        super.onReceivedTitle(view, sTitle);
-        String url = ninjaWebView.getUrl();
-        ImageView iv = ninjaWebView.getAlbumView().findViewById(R.id.item_icon);
-        if (url == null) {
-            iv.setImageResource(R.drawable.icon_image_broken);
-        } else if (url.equals("about:blank")) {
-            iv.setImageResource(R.drawable.icon_image_broken);
-        } else if (BrowserUnit.isURL(url)) {
-            ninjaWebView.updateFavicon(ninjaWebView.getUrl());
-        } else {
-            iv.setImageResource(R.drawable.icon_image_broken);
-        }
     }
 }

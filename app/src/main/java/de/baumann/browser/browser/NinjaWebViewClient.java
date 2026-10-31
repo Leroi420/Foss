@@ -1,6 +1,7 @@
 package de.baumann.browser.browser;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -19,7 +20,6 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Button;
 import android.widget.EditText;
 
 import androidx.annotation.NonNull;
@@ -36,7 +36,7 @@ import de.baumann.browser.R;
 import de.baumann.browser.database.Record;
 import de.baumann.browser.database.RecordAction;
 import de.baumann.browser.unit.BrowserUnit;
-import de.baumann.browser.unit.HelperUnit;
+import de.baumann.browser.unit.HelperUtils;
 import de.baumann.browser.unit.RecordUnit;
 import de.baumann.browser.view.NinjaToast;
 import de.baumann.browser.view.NinjaWebView;
@@ -94,11 +94,9 @@ public class NinjaWebViewClient extends WebViewClient {
 
     @Override
     public void onPageStarted(WebView view, String url, Bitmap favicon) {
-
-        ninjaWebView.setStopped(false);
-        ninjaWebView.resetFavicon();
-
         super.onPageStarted(view, url, favicon);
+
+        ninjaWebView.resetFavicon();
 
         String profile = NinjaWebView.getProfile();
         if (sp.getBoolean(profile + "_deny_cookie_banners",false)){
@@ -518,7 +516,7 @@ public class NinjaWebViewClient extends WebViewClient {
     }
     @Override
     public void onFormResubmission(WebView view, @NonNull final Message doNotResend, final Message resend) {
-        HelperUnit.showCustomSnackbarWithTwoActions(
+        HelperUtils.showCustomSnackbarWithTwoActions(
                 context, view, null,
                 view.getTitle(), context.getString(R.string.dialog_content_resubmission),view.getUrl(),
                 R.drawable.icon_check, () -> {
@@ -547,7 +545,7 @@ public class NinjaWebViewClient extends WebViewClient {
         };
         String text = message + " - " + context.getString(R.string.dialog_content_ssl_error);
 
-        HelperUnit.showCustomSnackbarWithTwoActions(
+        HelperUtils.showCustomSnackbarWithTwoActions(
                 context, view, null,
                 view.getTitle(), text, ninjaWebView.getUrl(),
                 R.drawable.icon_check, () -> {
@@ -564,8 +562,12 @@ public class NinjaWebViewClient extends WebViewClient {
 
     @Override
     public void onReceivedHttpAuthRequest(WebView view, @NonNull final HttpAuthHandler handler, String host, String realm) {
-
+        // Gestoppt wird der Ladevorgang sofort, das ist gut!
         view.stopLoading();
+
+        BrowserController browserController = NinjaWebView.getBrowserController();
+        assert browserController != null;
+
         MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(context);
         View dialogView = View.inflate(context, R.layout.dialog_edit, null);
 
@@ -580,26 +582,27 @@ public class NinjaWebViewClient extends WebViewClient {
         editBottom.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         editBottom.setText("");
 
-        builder.setTitle(view.getTitle());
-        builder.setIcon(R.drawable.icon_alert);
-        builder.setView(dialogView);
-
-        AlertDialog dialog = builder.create();
-        dialog.show();
-        HelperUnit.setupDialog(context, dialog);
-        dialog.setOnCancelListener(dialog1 -> {
-            handler.cancel();
-            dialog1.cancel();
-        });
-
-        Button ib_cancel = dialogView.findViewById(R.id.editCancel);
-        ib_cancel.setOnClickListener(v -> dialog.cancel());
-        Button ib_ok = dialogView.findViewById(R.id.editOK);
-        ib_ok.setOnClickListener(v -> {
+        builder.setPositiveButton(context.getString(R.string.app_ok), (dialog, which) -> {
             String user = Objects.requireNonNull(editTop.getText()).toString().trim();
             String pass = Objects.requireNonNull(editBottom.getText()).toString().trim();
             handler.proceed(user, pass);
             dialog.cancel();
+        });
+        builder.setNegativeButton(context.getString(R.string.app_cancel), (dialog, which) -> dialog.cancel());
+        builder.setView(dialogView);
+
+        AlertDialog dialog = builder.create();
+        Activity activity = HelperUtils.getActivity(ninjaWebView.getContext());
+        if (activity != null) {
+            HelperUtils.setupCardView(activity, dialogView, ninjaWebView.getTitle(), null, null, dialog, true);
+        }
+        dialog.show();
+        HelperUtils.setupDialog(context, dialog);
+
+        // WICHTIG: Wenn der Dialog abgebrochen (weggeklickt) wird, MUSS die WebView Bescheid wissen!
+        dialog.setOnCancelListener(dialog1 -> {
+            handler.cancel();
+            dialog1.cancel();
         });
     }
 }
