@@ -123,50 +123,6 @@ public class BrowserUnit {
         }
     }
 
-    public static void download(final Context context, final String url, final String fileName, final String mimeType) {
-        if (context == null || url == null || url.trim().isEmpty()) {
-            return;
-        }
-
-        // Protokoll-Korrektur (Sicheres HTTPS als Fallback statt unsicherem HTTP)
-        String verifiedUrl = url;
-        if (!url.toLowerCase(Locale.US).startsWith("http://") && !url.toLowerCase(Locale.US).startsWith("https://")) {
-            verifiedUrl = "https://" + url;
-        }
-
-        try {
-            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(verifiedUrl));
-            CookieManager cookieManager = CookieManager.getInstance();
-            String cookie = cookieManager.getCookie(verifiedUrl);
-            if (cookie != null) {
-                request.addRequestHeader("Cookie", cookie);
-            }
-
-            request.addRequestHeader("Accept", "text/html, application/xhtml+xml, */*");
-            request.addRequestHeader("Accept-Language", Locale.getDefault().toLanguageTag());
-            request.addRequestHeader("Referer", verifiedUrl);
-
-            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-            request.setTitle(fileName);
-            request.setMimeType(mimeType);
-
-            // ENTFERNT: request.allowScanningByMediaScanner() da ab API 29 veraltet und wirkungslos
-
-            request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName);
-
-            DownloadManager manager = (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
-            if (manager != null) {
-                manager.enqueue(request);
-            } else {
-                throw new IllegalStateException("DownloadManager not available");
-            }
-        } catch (Exception e) {
-            String errorMessage = e.getMessage() != null ? e.getMessage() : e.toString();
-            Toast.makeText(context, context.getString(R.string.app_error) + ": " + errorMessage, Toast.LENGTH_LONG).show();
-            Log.e(TAG, "FOSS Browser: Error Downloading File", e);
-        }
-    }
-
     public static void clearBookmark(Context context) {
         RecordAction action = new RecordAction(context);
         action.open(true);

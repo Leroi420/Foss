@@ -1941,8 +1941,8 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         ArrayList<String> openTabs = new ArrayList<>();
         for (int i = 0; i < BrowserContainer.size(); i++) {
             if (currentAlbumController == BrowserContainer.get(i))
-                openTabs.add(0, ((NinjaWebView) (BrowserContainer.get(i))).getUrl());
-            else openTabs.add(((NinjaWebView) (BrowserContainer.get(i))).getUrl()); }
+                openTabs.add(0, ((NinjaWebView) (Objects.requireNonNull(BrowserContainer.get(i)))).getUrl());
+            else openTabs.add(((NinjaWebView) (Objects.requireNonNull(BrowserContainer.get(i)))).getUrl()); }
         sp.edit().putString("openTabs", TextUtils.join("‚‗‚", openTabs)).apply();
     }
     private void setCustomFullscreen(boolean fullscreen) {
