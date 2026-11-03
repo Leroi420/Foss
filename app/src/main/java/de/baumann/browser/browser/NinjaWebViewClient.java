@@ -94,6 +94,22 @@ public class NinjaWebViewClient extends WebViewClient {
 
     @Override
     public void onPageStarted(WebView view, String url, Bitmap favicon) {
+
+        // Hier definierst du alle Problem-Seiten, bei denen der Android-Treiber abstürzt
+        boolean isProblemSite = url.contains("ntv.de") ||
+                url.contains("n-tv.de") ||
+                url.contains("rtl.de"); // Optional, da gleiches Mediennetzwerk
+
+        // Das Skript läuft JETZT NUR, wenn wir uns auf einer dieser Problem-Seiten befinden
+        if (isProblemSite) {
+            view.evaluateJavascript(
+                    "delete window.MediaKeys; " +
+                            "delete window.WebKitMediaKeys; " +
+                            "if (navigator.requestMediaKeySystemAccess) { " +
+                            "  navigator.requestMediaKeySystemAccess = null; " +
+                            "}", null);
+        }
+
         super.onPageStarted(view, url, favicon);
 
         ninjaWebView.resetFavicon();

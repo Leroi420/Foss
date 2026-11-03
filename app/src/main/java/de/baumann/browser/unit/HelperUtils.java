@@ -44,7 +44,6 @@ import android.text.Spanned;
 import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
-import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -78,6 +77,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import de.baumann.browser.R;
 import de.baumann.browser.activity.BrowserActivity;
@@ -139,14 +140,30 @@ public class HelperUtils {
 
     public static String domain(String url) {
         if (url == null) return "";
+
+        String trimmedUrl = url.trim().toLowerCase();
+        if (trimmedUrl.isEmpty()) return "";
+        // Regex für ein reines Domain-Format (z. B. xy.de, www.xy.de, ://domain.com)
+        // Erlaubt optionale Subdomains, verlangt aber eine Endung (2-12 Zeichen) und KEINE Pfade (/)
+        Pattern domainPattern = Pattern.compile("^(?:www\\.)?([a-zA-Z0-9.-]+\\.[a-zA-Z]{2,12})$");
+        Matcher matcher = domainPattern.matcher(trimmedUrl);
+        // Wenn es dem Domain-Format entspricht, direkt die Domain (ohne www.) zurückgeben
+        if (matcher.matches()) {
+            return matcher.group(1); // group(1) enthält die Domain bereits OHNE "www."
+        }
+        // --- Ab hier läuft der normale Code für komplexe URLs (z.B. mit http:// oder /pfad) ---
+        if (!trimmedUrl.contains("://") && !trimmedUrl.startsWith("//")) {
+            trimmedUrl = "https://" + trimmedUrl;
+        }
         try {
-            Uri uri = Uri.parse(url);
+            android.net.Uri uri = android.net.Uri.parse(trimmedUrl);
             String host = uri.getHost();
             return host != null ? host.replace("www.", "").trim() : "";
         } catch (Exception e) {
             return "";
         }
     }
+
     public static void initTheme(Activity context) {
         if (context == null) return;
         SharedPreferences preferences = getSp(context);
@@ -224,10 +241,6 @@ public class HelperUtils {
         ImageView iv = dialog.findViewById(android.R.id.icon);
         if (iv != null) iv.setColorFilter(tv.data, PorterDuff.Mode.SRC_IN);
         if (dialog.getWindow() != null) dialog.getWindow().setGravity(Gravity.BOTTOM);
-    }
-
-    public static int convertDpToPixel(float dp, Context context){
-        return Math.round(dp * ((float) context.getResources().getDisplayMetrics().densityDpi / DisplayMetrics.DENSITY_DEFAULT));
     }
 
     public static void setHighlightedText(@NonNull Context context, @NonNull TextView tv, @NonNull String textToHighlight, @Nullable String url) {
@@ -526,13 +539,6 @@ public class HelperUtils {
         }
     }
 
-    /**
-     * Steuert eine Trennlinie dynamisch basierend auf dem Scroll-Zustand verschiedener View-Typen.
-     * Unterstützt: RecyclerView, NestedScrollView, ListView, GridView
-     *
-     * @param scrollView Die scrollbare Ansicht (Liste/Grid/Scroll-Container)
-     *  dividerView Die Trennlinie, die ein-/ausgeblendet werden soll
-     */
     public static void setupDialogDividers(@NonNull final View scrollView, final View topDivider, final View bottomDivider) {
 
         // --- 1. RECYCLERVIEW ---
@@ -598,19 +604,70 @@ public class HelperUtils {
                     toggleDivider(bottomDivider, canScrollDown);
                 }
             });
+
+            // --- 4. FRAMELAYOUT / CONTAINER (z.B. für Einstellungs-Fragmente) ---
+        } else if (scrollView instanceof ViewGroup) {
+            final RecyclerView internalRecyclerView = findRecyclerView((ViewGroup) scrollView);
+
+            if (internalRecyclerView != null) {
+                internalRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+                    @Override
+                    public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                        super.onScrolled(recyclerView, dx, dy);
+                        if (recyclerView.getVisibility() != View.VISIBLE) return;
+                        toggleDivider(topDivider, recyclerView.canScrollVertically(-1));
+                        toggleDivider(bottomDivider, recyclerView.canScrollVertically(1));
+                    }
+                });
+            } else {
+                scrollView.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+                    @Override
+                    public void onLayoutChange(View v, int l, int t, int r, int b, int oL, int oT, int oR, int oB) {
+                        RecyclerView rv = findRecyclerView((ViewGroup) scrollView);
+                        if (rv != null) {
+                            scrollView.removeOnLayoutChangeListener(this);
+                            setupDialogDividers(rv, topDivider, bottomDivider);
+                        }
+                    }
+                });
+            }
         }
 
-        // Initiale Prüfung direkt nach dem Layout-Aufbau
+        // Initiale Prüfung direkt nach dem Layout-Aufbau (jetzt korrigiert für verschachtelte Views)
         scrollView.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
             @Override
             public void onGlobalLayout() {
                 scrollView.getViewTreeObserver().removeOnGlobalLayoutListener(this);
                 if (scrollView.getVisibility() != View.VISIBLE) return;
-                toggleDivider(topDivider, scrollView.canScrollVertically(-1));
-                toggleDivider(bottomDivider, scrollView.canScrollVertically(1));
+
+                // Hier suchen wir die echte scrollbare View für den Initialisierungs-Check
+                View actualScrollView = scrollView;
+                if (scrollView instanceof ViewGroup && !(scrollView instanceof RecyclerView || scrollView instanceof ListView || scrollView instanceof GridView || scrollView instanceof NestedScrollView)) {
+                    RecyclerView rv = findRecyclerView((ViewGroup) scrollView);
+                    if (rv != null) {
+                        actualScrollView = rv;
+                    }
+                }
+
+                toggleDivider(topDivider, actualScrollView.canScrollVertically(-1));
+                toggleDivider(bottomDivider, actualScrollView.canScrollVertically(1));
             }
         });
     }
+
+    private static RecyclerView findRecyclerView(ViewGroup viewGroup) {
+        for (int i = 0; i < viewGroup.getChildCount(); i++) {
+            View child = viewGroup.getChildAt(i);
+            if (child instanceof RecyclerView) {
+                return (RecyclerView) child;
+            } else if (child instanceof ViewGroup) {
+                RecyclerView rv = findRecyclerView((ViewGroup) child);
+                if (rv != null) return rv;
+            }
+        }
+        return null;
+    }
+
 
 
     private static void toggleDivider(final View divider, boolean show) {

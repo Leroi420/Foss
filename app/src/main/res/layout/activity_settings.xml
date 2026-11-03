@@ -11,7 +11,8 @@
         <com.google.android.material.appbar.AppBarLayout
             android:id="@+id/view3"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true">
 
             <androidx.appcompat.widget.Toolbar
                 android:id="@+id/toolbar"
@@ -20,12 +21,27 @@
 
         </com.google.android.material.appbar.AppBarLayout>
 
+        <View
+            android:id="@+id/scrollDividerTop"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_below="@+id/view3"
+            android:background="?attr/colorOutlineVariant"/>
+
         <FrameLayout
             android:id="@+id/content_frame"
-            android:paddingBottom="20dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/view3" />
+            android:layout_below="@+id/scrollDividerTop"
+            android:layout_above="@+id/scrollDividerBottom" />
+
+        <View
+            android:id="@+id/scrollDividerBottom"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?attr/colorOutlineVariant"
+            android:layout_alignParentBottom="true"
+            android:layout_marginBottom="@dimen/spacing_large"/>
 
     </RelativeLayout>
 

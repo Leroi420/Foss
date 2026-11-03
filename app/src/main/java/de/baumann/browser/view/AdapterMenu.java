@@ -1,11 +1,13 @@
 package de.baumann.browser.view;
 
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
+import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
 
@@ -38,6 +40,7 @@ public class AdapterMenu extends RecyclerView.Adapter<AdapterMenu.ViewHolder> {
         holder.titleTextView.setText(item.getTitle());
         holder.iconImageView.setImageResource(item.getIconResId());
         holder.itemView.setOnClickListener(v -> listener.onItemClick(item));
+        holder.cardView.setCardBackgroundColor(android.graphics.Color.TRANSPARENT);
     }
 
     @Override
@@ -48,11 +51,13 @@ public class AdapterMenu extends RecyclerView.Adapter<AdapterMenu.ViewHolder> {
     public static class ViewHolder extends RecyclerView.ViewHolder {
         final ImageView iconImageView;
         final TextView titleTextView;
+        final CardView cardView;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             iconImageView = itemView.findViewById(R.id.gridIcon);
             titleTextView = itemView.findViewById(R.id.gridTitle);
+            cardView = itemView.findViewById(R.id.menuCardView);
         }
     }
 }

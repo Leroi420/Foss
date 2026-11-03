@@ -60,7 +60,7 @@
                     style="@style/Widget.Material3.CardView.Filled"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    app:cardCornerRadius="3dp">
+                    app:cardCornerRadius="@dimen/spacing_xsmall">
 
                     <ImageView
                         android:id="@+id/icon_start"

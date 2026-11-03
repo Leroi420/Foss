@@ -4,6 +4,7 @@ import static android.content.ContentValues.TAG;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Message;
@@ -22,6 +23,8 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+
+import androidx.preference.PreferenceManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -167,17 +170,33 @@ public class NinjaWebChromeClient extends WebChromeClient {
     }
     @Override
     public void onPermissionRequest(final PermissionRequest request) {
+        // 1. Zuerst prüfen, ob die Webseite geschützte Medien (DRM) abspielen will
+        if (containsResource(request.getResources(), PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID)) {
+
+            SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(activity);
+            String profile = sp.getString("profile", "profileStandard");
+
+            if (sp.getBoolean(profile + "_drm", true)) {
+                // DRM-Berechtigung direkt ohne System-Prompt gewähren
+                request.grant(new String[]{PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID});
+            } else {
+                // WICHTIG: Wenn DRM im Profil AUS ist, der WebView sauber absagen!
+                request.deny();
+            }
+            return; // Methode IMMER beenden, da DRM final abgehandelt ist
+        }
+
+        // 2. Deine bestehende Logik für Kamera und Mikrofon
         final boolean needsCamera = containsResource(request.getResources(), PermissionRequest.RESOURCE_VIDEO_CAPTURE);
         final boolean needsMicrophone = containsResource(request.getResources(), PermissionRequest.RESOURCE_AUDIO_CAPTURE);
+
         // Szenario 1: Webseite will BEIDES (Kamera & Mikrofon)
         if (needsCamera && needsMicrophone) {
             activity.requestCameraPermission(isCameraGranted -> activity.requestMicrophonePermission(isMicGranted -> {
-                // Wir erstellen eine dynamische Liste der tatsächlich erteilten Rechte
                 ArrayList<String> grantedResources = new ArrayList<>();
                 if (isCameraGranted) grantedResources.add(PermissionRequest.RESOURCE_VIDEO_CAPTURE);
                 if (isMicGranted) grantedResources.add(PermissionRequest.RESOURCE_AUDIO_CAPTURE);
                 if (!grantedResources.isEmpty()) {
-                    // Gewährt nur das, was auch wirklich erlaubt wurde!
                     request.grant(grantedResources.toArray(new String[0]));
                 } else {
                     request.deny();
@@ -203,6 +222,7 @@ public class NinjaWebChromeClient extends WebChromeClient {
             });
         }
     }
+
     // Kleine Hilfsmethode, um die Schleife sauber zu ersetzen
     private boolean containsResource(String[] resources, String targetResource) {
         if (resources == null) return false;

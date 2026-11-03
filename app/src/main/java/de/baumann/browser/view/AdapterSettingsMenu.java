@@ -1,6 +1,7 @@
 package de.baumann.browser.view;
 
 import static android.view.View.GONE;
+import static android.view.View.VISIBLE;
 
 import android.graphics.Color;
 import android.view.LayoutInflater;
@@ -39,6 +40,7 @@ public class AdapterSettingsMenu extends RecyclerView.Adapter<AdapterSettingsMen
         holder.imageView.setImageResource(item.getIconResId());
 
         // 1. WICHTIG: Eventuelle alte Listener entfernen, bevor der Status gesetzt wird
+        holder.checkBox.setVisibility(VISIBLE);
         holder.checkBox.setOnCheckedChangeListener(null);
         holder.itemView.setOnClickListener(null);
 

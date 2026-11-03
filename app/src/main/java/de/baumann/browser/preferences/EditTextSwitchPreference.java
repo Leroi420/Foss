@@ -5,9 +5,11 @@ import de.baumann.browser.R;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.TypedArray;
+import android.graphics.drawable.GradientDrawable;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.View;
+import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -68,20 +70,58 @@ public class EditTextSwitchPreference extends EditTextPreference {
         holder.itemView.setOnClickListener(null);
         holder.itemView.setClickable(false);
 
+        ViewGroup.MarginLayoutParams params = null;
+        if (holder.itemView.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+            params = (ViewGroup.MarginLayoutParams) holder.itemView.getLayoutParams();
+        }
+
         if (switchKey != null && switchKey.startsWith("filter_")) {
             try {
                 int num = Integer.parseInt(switchKey.substring(7));
+                int color = 0;
+
                 if (num >= 1 && num <= 11) {
-                    holder.itemView.setBackgroundColor(ContextCompat.getColor(ctx, COLORS[num - 1]));
+                    color = ContextCompat.getColor(ctx, COLORS[num - 1]);
                 } else if (num == 12) {
                     TypedValue tv = new TypedValue();
-                    ctx.getTheme().resolveAttribute(com.google.android.material.R.attr.colorSurfaceVariant, tv, true);
-                    holder.itemView.setBackgroundColor(tv.data);
+                    ctx.getTheme().resolveAttribute(com.google.android.material.R.attr.colorSecondaryContainer, tv, true);
+                    color = tv.data;
+                }
+
+                if (color != 0) {
+                    // Erstellt ein abgerundetes Rechteck im Code
+                    GradientDrawable shape = new GradientDrawable();
+                    shape.setShape(GradientDrawable.RECTANGLE);
+
+                    // Ecken-Radius festlegen (z.B. 8dp für eine schöne moderne Rundung)
+
+                    int rounded = getContext().getResources().getDimensionPixelSize(R.dimen.spacing_large);
+                    shape.setCornerRadius(rounded);
+                    shape.setColor(color);
+
+                    // Hintergrund der Zeile zuweisen
+                    holder.itemView.setBackground(shape);
+                }
+
+                // 5dp Margin an JEDER Seite setzen (oben, unten, links, rechts)
+                if (params != null) {
+                    int hor = getContext().getResources().getDimensionPixelSize(R.dimen.spacing_large);
+                    int ver = getContext().getResources().getDimensionPixelSize(R.dimen.spacing_xsmall);
+
+                    params.setMargins(hor, ver, hor, ver);
+                    holder.itemView.setLayoutParams(params);
                 }
             } catch (NumberFormatException ignored) {
             }
         } else {
-            holder.itemView.setBackgroundColor(0);
+            // Standard-Hintergrund wiederherstellen, falls kein Filter aktiv ist
+            holder.itemView.setBackground(null);
+
+            // Margins zurücksetzen
+            if (params != null) {
+                params.setMargins(0, 0, 0, 0);
+                holder.itemView.setLayoutParams(params);
+            }
         }
     }
 

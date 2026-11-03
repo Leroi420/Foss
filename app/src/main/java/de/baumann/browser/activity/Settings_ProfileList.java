@@ -1,12 +1,13 @@
 package de.baumann.browser.activity;
 
 import static android.content.ContentValues.TAG;
+import static android.view.View.GONE;
+import static android.view.View.VISIBLE;
 
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
-import android.util.TypedValue;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -14,6 +15,7 @@ import android.view.ViewGroup;
 
 import android.widget.ImageView;
 import android.widget.ListView;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
@@ -21,7 +23,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.preference.PreferenceManager;
 
-import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.List;
@@ -29,6 +30,7 @@ import java.util.Objects;
 
 import de.baumann.browser.R;
 import de.baumann.browser.browser.List_standard;
+import de.baumann.browser.database.FaviconHelper;
 import de.baumann.browser.database.RecordAction;
 import de.baumann.browser.unit.BrowserUnit;
 import de.baumann.browser.unit.HelperUtils;
@@ -40,6 +42,7 @@ public class Settings_ProfileList extends AppCompatActivity {
 
     private List<String> list;
     private List_standard listStandard;
+    AdapterProfileList adapter;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -51,60 +54,60 @@ public class Settings_ProfileList extends AppCompatActivity {
         setSupportActionBar(toolbar);
         Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
 
+        ListView listView = findViewById(R.id.whitelist);
+        View scrollDividerTop = findViewById(R.id.scrollDividerTop);
+        View scrollDividerBottom = findViewById(R.id.scrollDividerBottom);
+        assert scrollDividerTop != null;
+        assert scrollDividerBottom != null;
+        HelperUtils.setupDialogDividers(listView, scrollDividerTop, scrollDividerBottom);
+
         listStandard = new List_standard(this);
         RecordAction action = new RecordAction(this);
         action.open(false);
         list = action.listDomains(RecordUnit.TABLE_STANDARD);
         action.close();
-        ListView listView = findViewById(R.id.whitelist);
         listView.setEmptyView(findViewById(R.id.whitelist_empty));
         //noinspection NullableProblems
-        AdapterProfileList adapter = new AdapterProfileList(this, list) {
+        adapter = new AdapterProfileList(this, list) {
             @Override
             public View getView(final int position, View convertView, @NonNull ViewGroup parent) {
                 View v = super.getView(position, convertView, parent);
-                ImageView deleteEntry = v.findViewById(R.id.iconMenu);
-                deleteEntry.setVisibility(View.VISIBLE);
+                ImageView deleteEntry = v.findViewById(R.id.icon_end);
+                deleteEntry.setVisibility(VISIBLE);
+                TextView tv = v.findViewById(R.id.dateView);
+                tv.setVisibility(GONE);
+                // 1. Domain-String VOR dem Löschen aus der Liste sichern (Verhindert Index-Fehler)
+                String domain = list.get(position);
+                FaviconHelper.setFavicon(this.getContext(), v, domain, R.id.icon_start, R.drawable.icon_image_broken);
 
-                TypedValue typedValue = new TypedValue();
-                getTheme().resolveAttribute(com.google.android.material.R.attr.colorSurface, typedValue, true);
-                int color = typedValue.data;
-                MaterialCardView cardView = v.findViewById(R.id.menuCardView);
-                cardView.setBackgroundColor(color);
                 deleteEntry.setOnClickListener(v1 -> {
-
                     Snackbar snackbarDelete = Snackbar.make(v1, R.string.hint_database, Snackbar.LENGTH_SHORT);
                     HelperUtils.makeSnackbarRound(snackbarDelete);
-                    snackbarDelete.setAction(this.getContext().getString(R.string.app_ok), (v2 -> {
+
+                    snackbarDelete.setAction(this.getContext().getString(R.string.app_ok), v2 -> {
                         try {
-                            listStandard.removeDomain(list.get(position));
+                            // 2. Aus der Datenbank/Liste entfernen
+                            listStandard.removeDomain(domain);
                             list.remove(position);
                             notifyDataSetChanged();
-                            SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this.getContext());
-                            sp.edit()
-                                    .remove(list.get(position) + "_saveData")
-                                    .remove(list.get(position) + "_images")
-                                    .remove(list.get(position) + "_adBlock")
-                                    .remove(list.get(position) + "_trackingULS")
-                                    .remove(list.get(position) + "_location")
-                                    .remove(list.get(position) + "_fingerPrintProtection")
-                                    .remove(list.get(position) + "_cookies")
-                                    .remove(list.get(position) + "_cookiesThirdParty")
-                                    .remove(list.get(position) + "_deny_cookie_banners")
-                                    .remove(list.get(position) + "_javascript")
-                                    .remove(list.get(position) + "_javascriptPopUp")
-                                    .remove(list.get(position) + "_saveHistory")
-                                    .remove(list.get(position) + "_camera")
-                                    .remove(list.get(position) + "_microphone")
-                                    .remove(list.get(position) + "_dom")
-                                    .remove(list.get(position) + "_night")
-                                    .remove(list.get(position) + "_drm")
-                                    .remove(list.get(position) + "_desktop").apply();
+                            // 3. SharedPreferences kompakt in einer Schleife löschen
+                            String[] keysToClear = {
+                                    "_saveData", "_images", "_adBlock", "_trackingULS", "_location",
+                                    "_fingerPrintProtection", "_cookies", "_cookiesThirdParty",
+                                    "_deny_cookie_banners", "_javascript", "_javascriptPopUp",
+                                    "_saveHistory", "_camera", "_microphone", "_dom", "_night",
+                                    "_drm", "_desktop"
+                            };
+                            SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(this.getContext()).edit();
+                            for (String key : keysToClear) {
+                                editor.remove(domain + key);
+                            }
+                            editor.apply();
                             NinjaToast.show(Settings_ProfileList.this, R.string.app_done);
                         } catch (Exception e) {
                             Log.i(TAG, "dialogCustomSearches:" + e);
                         }
-                    }));
+                    });
                     snackbarDelete.show();
                 });
                 return v;
@@ -116,7 +119,7 @@ public class Settings_ProfileList extends AppCompatActivity {
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_help, menu);
+        getMenuInflater().inflate(R.menu.menu_list_profile, menu);
         return super.onCreateOptionsMenu(menu);
     }
 
@@ -127,6 +130,53 @@ public class Settings_ProfileList extends AppCompatActivity {
         else if (menuItem.getItemId() == R.id.menu_help) {
             Uri webpage = Uri.parse("https://codeberg.org/Gaukler_Faun/FOSS_Browser/wiki/Saved-websites");
             BrowserUnit.intentURL(this, webpage);
+        }
+
+        else if (menuItem.getItemId() == R.id.menu_delete_list) {
+
+            View rootView = findViewById(R.id.rootView);
+            Snackbar snackbarDelete = Snackbar.make(rootView, R.string.hint_database, Snackbar.LENGTH_SHORT);
+            HelperUtils.makeSnackbarRound(snackbarDelete);
+            snackbarDelete.setAction(this.getString(R.string.app_ok), v2 -> {
+                try {
+                    // 1. SharedPreferences bereinigen
+                    SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
+                    SharedPreferences.Editor editor = sp.edit();
+                    String[] suffixes = {
+                            "_saveData", "_images", "_adBlock", "_trackingULS", "_location",
+                            "_fingerPrintProtection", "_cookies", "_cookiesThirdParty",
+                            "_deny_cookie_banners", "_javascript", "_javascriptPopUp",
+                            "_saveHistory", "_camera", "_microphone", "_dom", "_night",
+                            "_drm", "_desktop"
+                    };
+                    for (String key : sp.getAll().keySet()) {
+                        for (String suffix : suffixes) {
+                            if (key.endsWith(suffix)) {
+                                editor.remove(key);
+                                break;
+                            }
+                        }
+                    }
+                    editor.apply();
+                    // 2. Datenbank leeren (Falls keine clearAll-Methode existiert, per Schleife)
+                    if (listStandard != null) {
+                        for (String domain : list) {
+                            listStandard.removeDomain(domain);
+                        }
+                    }
+                    // 3. Lokale Liste leeren
+                    list.clear();
+                    // 4. UI/Adapter aktualisieren
+                    if (adapter != null) { // Ersetze 'adapter' mit dem Namen deiner Adapter-Variable
+                        adapter.notifyDataSetChanged();
+                    }
+                    NinjaToast.show(Settings_ProfileList.this, R.string.app_done);
+                } catch (Exception e) {
+                    Log.i(TAG, "clearAllFromMenu: " + e);
+                }
+            });
+            snackbarDelete.show();
+            return true;
         }
         return true;
     }

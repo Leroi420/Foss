@@ -5,6 +5,8 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Menu;
+import android.view.View;
+
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -44,10 +46,16 @@ public class Settings_Menu extends AppCompatActivity {
         setSupportActionBar(toolbar);
         Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
 
+        RecyclerView recyclerView = findViewById(R.id.recyclerViewSettings);
+        View scrollDividerTop = findViewById(R.id.scrollDividerTop);
+        View scrollDividerBottom = findViewById(R.id.scrollDividerBottom);
+        assert scrollDividerTop != null;
+        assert scrollDividerBottom != null;
+        HelperUtils.setupDialogDividers(recyclerView, scrollDividerTop, scrollDividerBottom);
+
         sharedPreferences = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         loadList();
 
-        RecyclerView recyclerView = findViewById(R.id.recyclerViewSettings);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
         if (masterList != null) {

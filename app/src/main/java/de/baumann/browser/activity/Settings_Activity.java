@@ -4,10 +4,14 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
+import android.widget.FrameLayout;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+
+import java.util.Objects;
 
 import de.baumann.browser.R;
 import de.baumann.browser.fragment.Fragment_settings;
@@ -19,17 +23,20 @@ public class Settings_Activity extends AppCompatActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         HelperUtils.initTheme(this);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_settings);
-
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+        Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
 
-        // OPTIMIERUNG: requireNonNull entfernt – getSupportActionBar() ist nach setSupportActionBar garantiert nicht null
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-        }
+        FrameLayout content_frame = findViewById(R.id.content_frame);
+        View scrollDividerTop = findViewById(R.id.scrollDividerTop);
+        View scrollDividerBottom = findViewById(R.id.scrollDividerBottom);
+        assert scrollDividerTop != null;
+        assert scrollDividerBottom != null;
+        HelperUtils.setupDialogDividers(content_frame, scrollDividerTop, scrollDividerBottom);
 
         // OPTIMIERUNG: commit() reicht aus, da es sich um das initiale Laden im onCreate handelt
         if (savedInstanceState == null) {

@@ -18,6 +18,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.widget.NestedScrollView;
 
 import com.google.android.material.snackbar.Snackbar;
 
@@ -179,10 +180,16 @@ public class Settings_Backup extends AppCompatActivity {
         HelperUtils.initTheme(this);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_settings_backup);
-
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
+
+        NestedScrollView scrollView = findViewById(R.id.scrollView);
+        View scrollDividerTop = findViewById(R.id.scrollDividerTop);
+        View scrollDividerBottom = findViewById(R.id.scrollDividerBottom);
+        assert scrollDividerTop != null;
+        assert scrollDividerBottom != null;
+        HelperUtils.setupDialogDividers(scrollView, scrollDividerTop, scrollDividerBottom);
 
         progressBar = findViewById(R.id.progress_bar);
         btnBackupAll = findViewById(R.id.btn_backup_all);

@@ -75,9 +75,13 @@ public class Fragment_settings extends BasePreferenceFragment implements SharedP
         if (p instanceof EditTextPreference) {
             p.setSummaryProvider(pref -> {
                 String text = ((EditTextPreference) pref).getText();
+                if ("urlForPosting".equals(pref.getKey()) && (text == null || text.trim().isEmpty())) {
+                    return getString(R.string.dialog_postOnWebsiteHint); // Dein Standard-String für diese URL
+                }
                 return (text == null || text.trim().isEmpty()) ? getString(R.string.toast_input_empty) : text;
             });
         }
+
 
         if (p instanceof ListPreference listPref) {
             if (p.getSummaryProvider() == null) p.setSummary(listPref.getEntry());
@@ -92,8 +96,6 @@ public class Fragment_settings extends BasePreferenceFragment implements SharedP
             // 🔥 Das '!' invertiert den Wert: Wenn der Switch TRUE ist, wird setEnabled FALSE (disabled)
             sp_search_engine.setEnabled(!sp.getBoolean("searchEngineSwitch", false));
         }
-
-
     }
 
     @Override

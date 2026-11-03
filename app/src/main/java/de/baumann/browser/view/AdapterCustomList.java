@@ -100,11 +100,14 @@ public class AdapterCustomList extends RecyclerView.Adapter<AdapterCustomList.Un
         }
 
         // ==========================================
-        // DYNAMISCHE SICHTBARKEITS-SCHALTUNG
-        // ==========================================
+// DYNAMISCHE SICHTBARKEITS-SCHALTUNG (KORRIGIERT)
+// ==========================================
         if (adapterType == TYPE_REDIRECTS) {
             if (holder.checkboxRedirect != null) holder.checkboxRedirect.setVisibility(VISIBLE);
-            if (holder.remove != null) holder.remove.setVisibility(GONE); // Mülltonne aus
+
+            // ÄNDERUNG: Wenn die Mülltonne AUCH bei Redirects da sein soll -> VISIBLE.
+            // Falls sie dort unsichtbar sein sollte, stimmte dein Code, aber das Icon war standardmäßig im XML auf GONE.
+            if (holder.remove != null) holder.remove.setVisibility(VISIBLE);
 
             if (holder.checkboxRedirect != null && holder.textGroup != null) {
                 holder.checkboxRedirect.setOnCheckedChangeListener(null);
@@ -120,6 +123,7 @@ public class AdapterCustomList extends RecyclerView.Adapter<AdapterCustomList.Un
             HelperUtils.setHighlightedText(context, holder.target, HelperUtils.domain(current.getTarget()), current.getTarget());
             holder.itemView.setOnClickListener(v -> handleSearchClick(current));
         }
+
 
         // Gemeinsame Löschlogik (Greift auf das sichtbare remove-Icon im Suchmodus zu)
         if (holder.remove != null) {

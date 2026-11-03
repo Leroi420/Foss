@@ -7,11 +7,14 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Menu;
+import android.view.View;
 import android.widget.LinearLayout;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
+import androidx.core.widget.NestedScrollView;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.checkbox.MaterialCheckBox;
@@ -25,7 +28,7 @@ import de.baumann.browser.unit.HelperUtils;
 
 public class Settings_Clear extends AppCompatActivity {
 
-    private MaterialCheckBox cbCache, cbCookies, cbDatabase, cbSettings, cbOther, cbAutoDelete;
+    private MaterialCheckBox cbCache, cbCookies, cbDatabase, cbSettings, cbOther, cbAutoDelete, cbHistory;
     private SharedPreferences prefs;
 
     @Override
@@ -35,10 +38,16 @@ public class Settings_Clear extends AppCompatActivity {
         HelperUtils.initTheme(this);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_settings_clear);
-
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
+
+        NestedScrollView scrollView = findViewById(R.id.scrollView);
+        View scrollDividerTop = findViewById(R.id.scrollDividerTop);
+        View scrollDividerBottom = findViewById(R.id.scrollDividerBottom);
+        assert scrollDividerTop != null;
+        assert scrollDividerBottom != null;
+        HelperUtils.setupDialogDividers(scrollView, scrollDividerTop, scrollDividerBottom);
 
         prefs = getSharedPreferences("clear_data_settings", Context.MODE_PRIVATE);
         cbCache = findViewById(R.id.cb_cache);
@@ -47,12 +56,13 @@ public class Settings_Clear extends AppCompatActivity {
         cbSettings = findViewById(R.id.cb_settings);
         cbOther = findViewById(R.id.cb_other_webview);
         cbAutoDelete = findViewById(R.id.cb_auto_delete_exit);
+        cbHistory = findViewById(R.id.cb_other_history);
         MaterialButton btnClearNow = findViewById(R.id.btn_clear_now);
         loadPrefs();
         setupCheckboxListeners();
 
         btnClearNow.setOnClickListener(v -> {
-            LinearLayout root = findViewById(R.id.root);
+            CoordinatorLayout root = findViewById(R.id.root);
             Snackbar snackbarBottom = Snackbar.make(root, R.string.hint_database, Snackbar.LENGTH_SHORT);
             HelperUtils.makeSnackbarRound(snackbarBottom);
             snackbarBottom.setAction(this.getString(R.string.app_ok), r -> {
@@ -63,7 +73,8 @@ public class Settings_Clear extends AppCompatActivity {
                         cbCookies.isChecked(),
                         cbDatabase.isChecked(),
                         cbSettings.isChecked(),
-                        cbOther.isChecked()
+                        cbOther.isChecked(),
+                        cbHistory.isChecked()
                 );
 
                 if (cbSettings.isChecked()) {
@@ -82,11 +93,13 @@ public class Settings_Clear extends AppCompatActivity {
         cbSettings.setChecked(prefs.getBoolean("delete_settings", false));
         cbOther.setChecked(prefs.getBoolean("delete_other", false));
         cbAutoDelete.setChecked(prefs.getBoolean("auto_delete_exit", false));
+        cbHistory.setChecked(prefs.getBoolean("delete_history", false));
     }
 
     private void setupCheckboxListeners() {
         cbCache.setOnCheckedChangeListener((b, checked) -> prefs.edit().putBoolean("delete_cache", checked).apply());
         cbCookies.setOnCheckedChangeListener((b, checked) -> prefs.edit().putBoolean("delete_cookies", checked).apply());
+        cbHistory.setOnCheckedChangeListener((b, checked) -> prefs.edit().putBoolean("delete_history", checked).apply());
         cbDatabase.setOnCheckedChangeListener((b, checked) -> prefs.edit().putBoolean("delete_database", checked).apply());
         cbSettings.setOnCheckedChangeListener((b, checked) -> prefs.edit().putBoolean("delete_settings", checked).apply());
         cbOther.setOnCheckedChangeListener((b, checked) -> prefs.edit().putBoolean("delete_other", checked).apply());

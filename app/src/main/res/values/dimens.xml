@@ -12,6 +12,7 @@
     <!-- Du kannst hier auch direkt feste UI-Größen definieren -->
     <dimen name="appBar_size">80dp</dimen>
     <dimen name="button_size">40dp</dimen>
+    <dimen name="button_settings">54dp</dimen>
     <dimen name="icon_size">20dp</dimen>
     <dimen name="button_size_small">34dp</dimen>
     <dimen name="icon_size_small">18dp</dimen>

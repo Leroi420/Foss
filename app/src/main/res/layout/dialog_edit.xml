@@ -23,6 +23,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/spacing_large"
+            android:layout_marginTop="@dimen/spacing_large"
             android:ellipsize="end"
             android:includeFontPadding="false"
             android:textAppearance="?attr/textAppearanceBodyMedium"/>
@@ -73,8 +74,8 @@
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/editIcon"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/button_size_small"
-            android:layout_marginTop="@dimen/spacing_large"
+            android:layout_height="@dimen/button_size"
+            android:layout_marginTop="@dimen/spacing_xlarge"
             android:visibility="gone"
             style="@style/Widget.Material3.CardView.Outlined" />
 

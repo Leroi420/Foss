@@ -80,12 +80,5 @@
         app:editTextSwitchKey="filter_11"
         app:editTextSwitchKeyDefaultValue="true"
         app:useSimpleSummaryProvider="true" />
-    <de.baumann.browser.preferences.EditTextSwitchPreference
-        android:defaultValue="@string/setting_theme_system"
-        android:title="@string/setting_theme_system"
-        android:key="icon_12"
-        app:editTextSwitchKey="filter_12"
-        app:editTextSwitchKeyDefaultValue="true"
-        app:useSimpleSummaryProvider="true" />
 
 </PreferenceScreen>

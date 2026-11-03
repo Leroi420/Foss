@@ -141,7 +141,7 @@ import de.baumann.browser.unit.RecordUnit;
 import de.baumann.browser.view.AdapterCustomList;
 import de.baumann.browser.view.AdapterMenu;
 import de.baumann.browser.view.AdapterSearch;
-import de.baumann.browser.view.GridAdapter;
+import de.baumann.browser.view.AdapterGrid;
 import de.baumann.browser.view.GridItem;
 import de.baumann.browser.view.MenuItem;
 import de.baumann.browser.view.NinjaToast;
@@ -1113,7 +1113,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             handler.postDelayed(() -> {
                 FaviconHelper.setFavicon(context, contentView, url, R.id.icon_start, R.drawable.icon_image_broken);
                 progressBar.setVisibility(GONE);
-            }, 150); // Hier endet das postDelayed mit der Zeitangabe
+            }, 250); // Hier endet das postDelayed mit der Zeitangabe
         }
     }
 
@@ -1318,10 +1318,11 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             sp.edit().putString("showFilterDialogX", "true").apply();
             HelperUtils.addFilterItems(activity, menuEditFilterList);
 
-            GridAdapter menuEditFilterAdapter = new GridAdapter(context, menuEditFilterList);
+            int spacing = context.getResources().getDimensionPixelSize(R.dimen.spacing_small);
+            AdapterGrid menuEditFilterAdapter = new AdapterGrid(context, menuEditFilterList);
             menuEditFilter.setNumColumns(2);
-            menuEditFilter.setHorizontalSpacing(20);
-            menuEditFilter.setVerticalSpacing(20);
+            menuEditFilter.setHorizontalSpacing(spacing);
+            menuEditFilter.setVerticalSpacing(spacing);
             menuEditFilter.setAdapter(menuEditFilterAdapter);
 
             menuEditFilter.setOnItemClickListener((parent, view2, position, id) -> {
@@ -1330,12 +1331,13 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                 dialogFilter.cancel();
             });
 
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT);
-            int dp20 = HelperUtils.convertDpToPixel(20f, context);
-            int dp10 = HelperUtils.convertDpToPixel(10f, context);
-            params.setMargins(dp20, dp10, dp20, dp10);
+            int spacing_large = context.getResources().getDimensionPixelSize(R.dimen.spacing_large);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            params.setMargins(spacing_large, spacing_large, spacing_large, spacing_large);
             menuEditFilter.setLayoutParams(params);
-
             dialogFilter.setOnCancelListener(dialogInterface -> sp.edit().putString("showFilterDialogX", "false").apply());
         });
 
@@ -1398,7 +1400,6 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         }
 
         RecyclerView recyclerView = dialogView.findViewById(R.id.recyclerViewGrid);
-
         View scrollDividerTop = dialogView.findViewById(R.id.scrollDividerTop);
         View scrollDividerBottom = dialogView.findViewById(R.id.scrollDividerBottom);
         assert scrollDividerTop != null;
@@ -1427,9 +1428,17 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                 ninjaWebView.loadUrl(favURL);
             } else if (resId == R.drawable.icon_tab_plus) {
                 if (hideMenu == 2) { dialog.cancel(); }
-                addAlbum(HelperUtils.domain(url), url, true);
+                if (Objects.equals(url, ninjaWebView.getUrl())) {
+                    addAlbum(HelperUtils.domain(url), favURL, true);
+                } else {
+                    addAlbum(HelperUtils.domain(url), url, true);
+                }
             } else if (resId == R.drawable.icon_tab_background) {
-                addAlbum(HelperUtils.domain(url), url, false);
+                if (Objects.equals(url, ninjaWebView.getUrl())) {
+                    addAlbum(HelperUtils.domain(url), favURL, false);
+                } else {
+                    addAlbum(HelperUtils.domain(url), url, false);
+                }
             } else if (resId == R.drawable.icon_refresh) {
                 ninjaWebView.reload();
             } else if (resId == R.drawable.icon_tab_remove) {
@@ -1822,10 +1831,11 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         sp.edit().putString("showFilterDialogX", "true").apply();
         HelperUtils.addFilterItems(activity, gridList);
 
-        GridAdapter gridAdapter = new GridAdapter(context, gridList);
+        int spacing = context.getResources().getDimensionPixelSize(R.dimen.spacing_small);
+        AdapterGrid gridAdapter = new AdapterGrid(context, gridList);
         menu_grid.setNumColumns(2);
-        menu_grid.setHorizontalSpacing(20);
-        menu_grid.setVerticalSpacing(20);
+        menu_grid.setHorizontalSpacing(spacing);
+        menu_grid.setVerticalSpacing(spacing);
         menu_grid.setAdapter(gridAdapter);
 
         if (menu_grid.getLayoutParams() instanceof ViewGroup.MarginLayoutParams p) {
@@ -1861,14 +1871,14 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         // 2. Custom-Redirects aus den SharedPreferences laden (Nutzt das globale 'sp')
         ArrayList<CustomItemsUtils.CustomItem> redirects = new ArrayList<>();
         try {
-            redirects = CustomItemsUtils.getRedirects(sp);
+            redirects = CustomItemsUtils.getSearches(sp);
         } catch (JSONException e) {
             Log.e("Searches parsing", e.toString());
         }
 
         AdapterCustomList adapter = new AdapterCustomList(context, url, redirects, list -> {
             try {
-                CustomItemsUtils.saveRedirects(list);
+                CustomItemsUtils.saveSearches(list);
             } catch (org.json.JSONException e) {
                 android.util.Log.e("CustomSearches", "Fehler beim Speichern", e);
             }
@@ -1908,7 +1918,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
 
                 adapter.addRedirect(new CustomItemsUtils.CustomItem(sourceText, targetText));
                 try {
-                    CustomItemsUtils.saveRedirects(adapter.getRedirects());
+                    CustomItemsUtils.saveSearches(adapter.getRedirects());
                 } catch (JSONException e) {
                     throw new RuntimeException(e);
                 }
@@ -2002,7 +2012,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                 gridList.add(gridList.size(), item_01);
                 gridList.add(gridList.size(), item_02);
                 gridList.add(gridList.size(), item_03);
-                GridAdapter gridAdapter = new GridAdapter(context, gridList);
+                AdapterGrid gridAdapter = new AdapterGrid(context, gridList);
                 menu_grid.setAdapter(gridAdapter);
                 gridAdapter.notifyDataSetChanged();
                 menu_grid.setOnItemClickListener((parent, view, position, id) -> {
@@ -2090,6 +2100,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             textInputLayout.setHint(activity.getString(R.string.dialog_URL_hint));
 
             builder.setView(dialogViewSubMenu);
+            builder.setTitle(getString(R.string.dialog_postOnWebsite));
             builder.setMessage(getString(R.string.dialog_postOnWebsiteHint));
             builder.setNegativeButton(R.string.app_cancel, null);
             builder.setPositiveButton(R.string.app_ok, ((dialogInterface2, i2) -> {

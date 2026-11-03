@@ -15,7 +15,7 @@ import java.util.Objects;
 public class DeleteUtils {
 
     public static void executeDeletion(Context context, boolean cache, boolean cookies,
-                                       boolean database, boolean settings, boolean otherWebview) {
+                                       boolean database, boolean settings, boolean otherWebview, boolean history) {
 
         File webviewDir = new File(context.getFilesDir().getParent(), "app_webview/Default");
 
@@ -107,6 +107,10 @@ public class DeleteUtils {
                 }
             }
         }
+
+        if (history) {
+            BrowserUnit.clearHistory(context);
+        }
     }
 
     // Hilfsmethode zum rekursiven Löschen von Dateien und Ordnerstrukturen
@@ -134,7 +138,8 @@ public class DeleteUtils {
                     prefs.getBoolean("delete_cookies", false),
                     prefs.getBoolean("delete_database", false),
                     prefs.getBoolean("delete_settings", false),
-                    prefs.getBoolean("delete_other", false)
+                    prefs.getBoolean("delete_other", false),
+                    prefs.getBoolean("delete_history", false)
             );
             Toast.makeText(context, "Daten beim Beenden automatisch bereinigt", Toast.LENGTH_SHORT).show();
         }

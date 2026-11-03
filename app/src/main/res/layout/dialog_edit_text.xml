@@ -9,7 +9,7 @@
         android:id="@+id/textInputLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="@dimen/spacing_large"
+        android:paddingHorizontal="@dimen/spacing_xlarge"
         android:paddingTop="@dimen/spacing_large"
         app:boxCornerRadiusTopStart="@dimen/spacing_xlarge"
         app:boxCornerRadiusTopEnd="@dimen/spacing_xlarge"

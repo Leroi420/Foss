@@ -1,23 +1,84 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:id="@+id/root"
-    xmlns:app="http://android.com"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp"
-    xmlns:android="http://schemas.android.com/apk/res/android">
-    <com.google.android.material.appbar.AppBarLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-        <androidx.appcompat.widget.Toolbar android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="?attr/actionBarSize" />
-    </com.google.android.material.appbar.AppBarLayout>
-    <ScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-            <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" app:cardBackgroundColor="?attr/colorSurfaceVariant" app:cardCornerRadius="12dp" app:strokeWidth="0dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+    android:id="@+id/root"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:fitsSystemWindows="true">
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/view3"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true">
+
+            <androidx.appcompat.widget.Toolbar
+                android:id="@+id/toolbar"
+                android:layout_width="match_parent"
+                android:layout_height="?attr/actionBarSize" />
+
+        </com.google.android.material.appbar.AppBarLayout>
+
+        <View
+            android:id="@+id/scrollDividerTop"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_below="@+id/view3"
+            android:background="?attr/colorOutlineVariant"/>
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/scrollView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_below="@+id/scrollDividerTop"
+            android:layout_above="@+id/scrollDividerBottom">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/spacing_xlarge"
+                android:paddingEnd="@dimen/spacing_xlarge"
+                android:gravity="center">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
                     <!-- Makros für Zeile 1 bis 5 (Gleiche Struktur für alle Optionen) -->
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="4dp"><ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/icon_dom" app:tint="?attr/colorOnSurfaceVariant" /><TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="13dp" android:text="@string/clear_title_cache" android:textAppearance="?attr/textAppearanceBodyLarge" android:singleLine="true" android:ellipsize="end" /><com.google.android.material.checkbox.MaterialCheckBox android:id="@+id/cb_cache" android:layout_width="wrap_content" android:layout_height="wrap_content" /></LinearLayout>
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="4dp"><ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/icon_cookie" app:tint="?attr/colorOnSurfaceVariant" /><TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="13dp" android:text="@string/setting_title_cookie" android:textAppearance="?attr/textAppearanceBodyLarge" android:singleLine="true" android:ellipsize="end" /><com.google.android.material.checkbox.MaterialCheckBox android:id="@+id/cb_cookies" android:layout_width="wrap_content" android:layout_height="wrap_content" /></LinearLayout>
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="4dp"><ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/icon_database" app:tint="?attr/colorOnSurfaceVariant" /><TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="13dp" android:text="@string/title_appDatabase" android:textAppearance="?attr/textAppearanceBodyLarge" android:singleLine="true" android:ellipsize="end" /><com.google.android.material.checkbox.MaterialCheckBox android:id="@+id/cb_database" android:layout_width="wrap_content" android:layout_height="wrap_content" /></LinearLayout>
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="4dp"><ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/icon_settings" app:tint="?attr/colorOnSurfaceVariant" /><TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="13dp" android:text="@string/setting_backup_sumSettings" android:textAppearance="?attr/textAppearanceBodyLarge" android:singleLine="true" android:ellipsize="end" /><com.google.android.material.checkbox.MaterialCheckBox android:id="@+id/cb_settings" android:layout_width="wrap_content" android:layout_height="wrap_content" /></LinearLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingVertical="@dimen/spacing_xxsmall">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:src="@drawable/icon_settings"
+                            app:tint="?attr/colorOnSurfaceVariant" />
+
+                        <TextView android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="@dimen/spacing_medium"
+                            android:text="@string/settings_data_all"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:singleLine="true"
+                            android:ellipsize="end" />
+
+                        <com.google.android.material.checkbox.MaterialCheckBox
+                            android:id="@+id/cb_settings"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="-12dp" />
+
+                    </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -29,13 +90,135 @@
                         <ImageView
                             android:layout_width="24dp"
                             android:layout_height="24dp"
+                            android:src="@drawable/icon_database"
+                            app:tint="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="@dimen/spacing_medium"
+                            android:text="@string/title_appDatabase"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:singleLine="true"
+                            android:ellipsize="end" />
+
+                        <com.google.android.material.checkbox.MaterialCheckBox
+                            android:id="@+id/cb_database"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="-12dp" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingVertical="4dp">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:src="@drawable/icon_history"
+                            app:tint="?attr/colorOnSurfaceVariant" />
+
+                        <TextView android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="@dimen/spacing_medium"
+                            android:text="@string/album_title_history"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:singleLine="true"
+                            android:ellipsize="end" />
+
+                        <com.google.android.material.checkbox.MaterialCheckBox
+                            android:id="@+id/cb_other_history"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="-12dp" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingVertical="4dp">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:src="@drawable/icon_cookie"
+                            app:tint="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="@dimen/spacing_medium"
+                            android:text="@string/setting_title_cookie"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:singleLine="true"
+                            android:ellipsize="end" />
+
+                        <com.google.android.material.checkbox.MaterialCheckBox
+                            android:id="@+id/cb_cookies"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="-12dp" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingVertical="4dp">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:src="@drawable/icon_dom"
+                            app:tint="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="@dimen/spacing_medium"
+                            android:text="@string/clear_title_cache"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:singleLine="true"
+                            android:ellipsize="end" />
+
+                        <com.google.android.material.checkbox.MaterialCheckBox
+                            android:id="@+id/cb_cache"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="-12dp" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingVertical="4dp">
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
                             android:src="@drawable/icon_web"
                             app:tint="?attr/colorOnSurfaceVariant" />
 
                         <TextView android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:layout_marginStart="13dp"
+                            android:layout_marginStart="@dimen/spacing_medium"
                             android:text="@string/webview_data"
                             android:textAppearance="?attr/textAppearanceBodyLarge"
                             android:singleLine="true"
@@ -44,53 +227,77 @@
                         <com.google.android.material.checkbox.MaterialCheckBox
                             android:id="@+id/cb_other_webview"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" />
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="-12dp" />
 
                     </LinearLayout>
 
                 </LinearLayout>
 
-
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardCornerRadius="12dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="?attr/colorOutlineVariant">
-
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="56dp"
+                    android:layout_marginBottom="@dimen/spacing_xlarge"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:padding="16dp">
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground">
 
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:src="@drawable/icon_close"
-                        app:tint="?attr/colorPrimary" />
+                        app:tint="?attr/colorError"
+                        android:importantForAccessibility="no" />
 
-                    <TextView android:layout_width="0dp"
+                    <TextView
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:layout_marginStart="13dp"
+                        android:layout_marginStart="@dimen/spacing_medium"
                         android:text="@string/clear_title_quit"
-                        android:textAppearance="?attr/textAppearanceBodyLarge" android:singleLine="true" android:ellipsize="end" /><com.google.android.material.checkbox.MaterialCheckBox android:id="@+id/cb_auto_delete_exit" android:layout_width="wrap_content" android:layout_height="wrap_content" /></LinearLayout>
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
+                        android:textColor="?attr/colorError"
+                        android:textStyle="bold"
+                        android:singleLine="true"
+                        android:ellipsize="end" />
 
-            </com.google.android.material.card.MaterialCardView>
+                    <com.google.android.material.checkbox.MaterialCheckBox
+                        android:id="@+id/cb_auto_delete_exit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="-12dp" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_clear_now"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:layout_marginTop="16dp"
-                android:text="@string/menu_delete"
-                android:textSize="16sp" />
+                </LinearLayout>
 
-        </LinearLayout>
-    </ScrollView>
-</LinearLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_clear_now"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/appBar_size"
+                    android:text="@string/menu_delete"
+                    android:textSize="16sp"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textColor="?attr/colorOnErrorContainer"
+                    app:backgroundTint="?attr/colorErrorContainer"
+                    app:cornerRadius="@dimen/spacing_large" />
+
+
+            </LinearLayout>
+
+        </androidx.core.widget.NestedScrollView>
+
+        <View
+            android:id="@+id/scrollDividerBottom"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?attr/colorOutlineVariant"
+            android:layout_alignParentBottom="true"
+            android:layout_marginBottom="@dimen/spacing_large"/>
+
+    </RelativeLayout>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

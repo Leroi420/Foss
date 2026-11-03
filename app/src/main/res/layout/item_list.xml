@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout
+    android:id="@+id/rootView"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -10,6 +11,7 @@
 
     <com.google.android.material.card.MaterialCardView
         style="@style/Widget.Material3.CardView.Outlined"
+        app:cardCornerRadius="@dimen/spacing_large"
         android:id="@+id/item_CardViewItem"
         android:layout_width="match_parent"
         android:layout_height="?android:attr/listPreferredItemHeightSmall"
@@ -28,7 +30,7 @@
                 android:layout_centerInParent="true"
                 android:layout_marginStart="@dimen/spacing_medium"
                 android:backgroundTint="@android:color/transparent"
-                app:cardCornerRadius="3dp">
+                app:cardCornerRadius="@dimen/spacing_xsmall">
 
                 <ImageView
                     android:id="@+id/icon_start"

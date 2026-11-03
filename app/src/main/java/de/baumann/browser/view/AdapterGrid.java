@@ -1,5 +1,7 @@
 package de.baumann.browser.view;
 
+import static android.view.View.GONE;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
@@ -11,19 +13,18 @@ import android.widget.BaseAdapter;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import androidx.cardview.widget.CardView;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.preference.PreferenceManager;
 
 import java.util.List;
 import de.baumann.browser.R;
 
-public class GridAdapter extends BaseAdapter {
+public class AdapterGrid extends BaseAdapter {
     private final List<GridItem> list;
     private final Context context;
     private final SharedPreferences sp; // OPTIMIERUNG: Nur einmal instanziieren
 
-    public GridAdapter(Context context, List<GridItem> list) {
+    public AdapterGrid(Context context, List<GridItem> list) {
         this.context = context;
         this.list = list;
         this.sp = PreferenceManager.getDefaultSharedPreferences(context);
@@ -36,11 +37,11 @@ public class GridAdapter extends BaseAdapter {
 
         // 1. RECYCLING: View & Holder nur erstellen, wenn nötig
         if (view == null) {
-            view = LayoutInflater.from(context).inflate(R.layout.item_menu, parent, false);
+            view = LayoutInflater.from(context).inflate(R.layout.item_overflow, parent, false);
             holder = new Holder();
-            holder.title = view.findViewById(R.id.menuEntry);
+            holder.title = view.findViewById(R.id.gridTitle);
             holder.cardView = view.findViewById(R.id.menuCardView);
-            holder.iconMenu = view.findViewById(R.id.iconMenu);
+            holder.iconMenu = view.findViewById(R.id.gridIcon);
             view.setTag(holder);
         } else {
             holder = (Holder) view.getTag();
@@ -59,7 +60,18 @@ public class GridAdapter extends BaseAdapter {
 
         // 3. FARB-LOGIK (Gekürzt & Performant)
         if ("true".equals(sp.getString("showFilterDialogX", "false"))) {
-            int colorRes = 0;
+
+            int strokeWidthInPixels = (int) TypedValue.applyDimension(
+                    TypedValue.COMPLEX_UNIT_DIP, 0.5f, holder.cardView.getContext().getResources().getDisplayMetrics()
+            );
+            holder.cardView.setStrokeWidth(strokeWidthInPixels);
+
+            TypedValue outlineColor = new TypedValue();
+            context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorOutline, outlineColor, true);
+            holder.cardView.setStrokeColor(outlineColor.data);
+
+            holder.iconMenu.setVisibility(GONE);
+            int colorRes;
             if (text.equals(sp.getString("icon_01", context.getString(R.string.color_red)))) colorRes = R.color.red;
             else if (text.equals(sp.getString("icon_02", context.getString(R.string.color_pink)))) colorRes = R.color.pink;
             else if (text.equals(sp.getString("icon_03", context.getString(R.string.color_purple)))) colorRes = R.color.purple;
@@ -71,7 +83,7 @@ public class GridAdapter extends BaseAdapter {
             else if (text.equals(sp.getString("icon_09", context.getString(R.string.color_orange)))) colorRes = R.color.orange;
             else if (text.equals(sp.getString("icon_10", context.getString(R.string.color_brown)))) colorRes = R.color.brown;
             else if (text.equals(sp.getString("icon_11", context.getString(R.string.color_grey)))) colorRes = R.color.grey;
-            else if (text.equals(sp.getString("icon_12", context.getString(R.string.setting_theme_system)))) {
+            else {
                 TypedValue typedValue = new TypedValue();
                 context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorSecondaryContainer, typedValue, true);
                 holder.cardView.setCardBackgroundColor(typedValue.data);
@@ -81,6 +93,9 @@ public class GridAdapter extends BaseAdapter {
             if (colorRes != 0) {
                 holder.cardView.setCardBackgroundColor(ResourcesCompat.getColor(context.getResources(), colorRes, null));
             }
+
+
+
         } else {
             TypedValue typedValue = new TypedValue();
             context.getTheme().resolveAttribute(android.R.color.transparent, typedValue, true);
@@ -100,7 +115,7 @@ public class GridAdapter extends BaseAdapter {
 
     private static class Holder {
         TextView title;
-        CardView cardView;
+        com.google.android.material.card.MaterialCardView cardView;
         ImageView iconMenu;
     }
 }

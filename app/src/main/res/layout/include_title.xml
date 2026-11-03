@@ -6,6 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/spacing_large"
+    app:cardCornerRadius="@dimen/spacing_large"
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools">
@@ -17,13 +18,13 @@
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/item_cardView"
             style="@style/Widget.Material3.CardView.Filled"
+            app:cardCornerRadius="@dimen/spacing_xsmall"
             android:layout_width="@dimen/spacing_xlarge"
             android:layout_height="@dimen/spacing_xlarge"
             android:layout_alignParentStart="true"
             android:layout_centerInParent="true"
             android:layout_marginStart="@dimen/spacing_medium"
-            android:backgroundTint="@android:color/transparent"
-            app:cardCornerRadius="3dp">
+            android:backgroundTint="@android:color/transparent">
 
             <ImageView
                 android:id="@+id/icon_start"

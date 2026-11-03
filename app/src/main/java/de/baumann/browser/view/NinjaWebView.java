@@ -137,7 +137,7 @@ public class NinjaWebView extends WebView implements AlbumController {
         webSettings.setSupportMultipleWindows(true);
         webSettings.setAllowFileAccess(true);
         webSettings.setTextZoom(Integer.parseInt(Objects.requireNonNull(sp.getString("sp_fontSize", "100"))));
-        webSettings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        webSettings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
 
         profile = sp.getString("profile", "profileStandard");
         String profileOriginal = profile;
@@ -359,7 +359,7 @@ public class NinjaWebView extends WebView implements AlbumController {
                 gridList.add(gridList.size(), item_01);
                 gridList.add(gridList.size(), item_02);
                 gridList.add(gridList.size(), item_03);
-                GridAdapter gridAdapter = new GridAdapter(context, gridList);
+                AdapterGrid gridAdapter = new AdapterGrid(context, gridList);
                 menu_grid.setAdapter(gridAdapter);
                 gridAdapter.notifyDataSetChanged();
                 menu_grid.setOnItemClickListener((parent, view, position, id) -> {
@@ -445,7 +445,7 @@ public class NinjaWebView extends WebView implements AlbumController {
             gridList.add(gridList.size(), item_01);
             gridList.add(gridList.size(), item_02);
             gridList.add(gridList.size(), item_03);
-            GridAdapter gridAdapter = new GridAdapter(context, gridList);
+            AdapterGrid gridAdapter = new AdapterGrid(context, gridList);
             menu_grid.setAdapter(gridAdapter);
             gridAdapter.notifyDataSetChanged();
             menu_grid.setOnItemClickListener((parent, view, position, id) -> {
