@@ -2,6 +2,7 @@ package de.baumann.browser.view;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -145,7 +146,7 @@ public class AdapterSearch extends BaseAdapter implements Filterable {
         @Override
         protected FilterResults performFiltering(CharSequence prefix) {
             FilterResults results = new FilterResults();
-            if (prefix == null || prefix.length() == 0) {
+            if (TextUtils.isEmpty(prefix)) {
                 currentSearchQuery = "";
                 results.values = new ArrayList<>();
                 results.count = 0;

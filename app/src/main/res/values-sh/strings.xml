@@ -46,7 +46,6 @@
     <string name="dialog_extension_hint">Nastavak (na primjer: \".jpg\"):</string>
     <string name="dialog_sign_in_username">Korisničko ime</string>
     <string name="dialog_sign_in_password">Šifra</string>
-    <string name="dialog_title_download">Preuzmi datoteku?</string>
     <string name="dialog_content_ssl_error">Certifikat ove stranice nije pouzdan. Ipak nastavite?</string>
     <string name="dialog_sortName">Sortiraj po imenu</string>
     <string name="dialog_sortIcon">Sortiraj po ikoni</string>
@@ -64,7 +63,6 @@
     <string name="setting_title_profiles_Security">Sigurnost</string>
     <string name="setting_title_images">Slike</string>
     <string name="setting_title_cookie">Keksi</string>
-    <string name="setting_summary_cookie_delete">Ako je omogućeno, svi keksi će biti izbrisani. Isto i Keksi pouzdanih stranica.</string>
     <string name="setting_title_javascript_popUp">Iskočke</string>
     <string name="setting_title_javascript">JavaScript</string>
     <string name="setting_title_adblock">AdBlock</string>
@@ -76,7 +74,6 @@
     <string name="setting_filter">Filter za bilješke</string>
     <string name="setting_title_fav">Omiljena</string>
     <string name="setting_title_searchEngine">Prilagođeni pretraživački stroj</string>
-    <string name="setting_title_userAgent">Prilagođeni korisnički agent</string>
     <string name="setting_title_fingerPrint">Zaštita otiska prsta</string>
     <string name="setting_theme">Tema</string>
     <string name="setting_theme_system">Sistema</string>

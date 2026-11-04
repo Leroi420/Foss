@@ -46,7 +46,6 @@
     <string name="dialog_extension_hint">الامتداد (مثلا: \"‎.jpg\"):</string>
     <string name="dialog_sign_in_username">اسم المستخدم</string>
     <string name="dialog_sign_in_password">كلمة السر</string>
-    <string name="dialog_title_download">تنزيل الملف؟</string>
     <string name="dialog_content_ssl_error">شهادة الموقع غير موثوق بها. هل تريد المتابعة على أية حال؟</string>
     <string name="dialog_sortName">افرز حسب الاسم</string>
     <string name="dialog_sortIcon">افرز حسب الأيقونة</string>
@@ -65,7 +64,6 @@
     <string name="setting_title_profiles_Security">الأمان</string>
     <string name="setting_title_images">الصور</string>
     <string name="setting_title_cookie">الكعكات</string>
-    <string name="setting_summary_cookie_delete">إذا فُعّل، ستحذف جميع الكعكات، حتى الخاصة بالمواقع الموثوقة.</string>
     <string name="setting_title_javascript_popUp">نوافذ منبثقة</string>
     <string name="setting_title_javascript">جافا سكريبت</string>
     <string name="setting_title_adblock">مانع الاعلانات</string>
@@ -77,7 +75,6 @@
     <string name="setting_filter">مرشح العلامات</string>
     <string name="setting_title_fav">المفضلة</string>
     <string name="setting_title_searchEngine">محرك بحث مخصص</string>
-    <string name="setting_title_userAgent">وكيل مستخدم مخصص</string>
     <string name="setting_title_fingerPrint">حماية بصمة الإصبع</string>
     <string name="setting_theme">السمة</string>
     <string name="setting_theme_system">نظام</string>
@@ -141,11 +138,8 @@
     <string name="app_session">… في الدورة الحالية؟</string>
     <string name="app_never">أبداً</string>
     <string name="app_permission_notification">الإشعارات</string>
-    <string name="album_title_bookmarks_html">الإشارات المرجعية (HTML)</string>
     <string name="setting_title_dynColors">ألوان ديناميكية</string>
-    <string name="setting_backup_sumSettings">إعدادات التطبيق والموقع الإلكتروني</string>
     <string name="setting_title_savedWebSites">المواقع المحفوظة</string>
-    <string name="setting_backup_sumDatabase">موقع البداية، الإشارات المرجعية، التاريخ</string>
     <string name="privacy_redirect_use">استخدام عمليات إعادة التوجيه</string>
     <string name="privacy_redirect_title">عمليات إعادة التوجيه</string>
     <string name="setting_title_profiles_standard_always">قم بالتبديل إلى ملف التعريف القياسي للنطاقات وعلامات التبويب الجديدة.</string>

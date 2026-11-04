@@ -47,7 +47,6 @@
     <string name="dialog_extension_hint">Extensión (por ejemplo: \".jpg\"):</string>
     <string name="dialog_sign_in_username">Nombre de usuario</string>
     <string name="dialog_sign_in_password">Contraseña</string>
-    <string name="dialog_title_download">¿Descargar archivo?</string>
     <string name="dialog_content_ssl_error">El certificado de la página no es de confianza. ¿Quieres continuar de todos modos?</string>
     <string name="dialog_sortName">Ordenar por nombre</string>
     <string name="dialog_sortIcon">Ordenar por icono</string>
@@ -66,7 +65,6 @@
     <string name="setting_title_profiles_Security">Seguridad</string>
     <string name="setting_title_images">Imágenes</string>
     <string name="setting_title_cookie">Cookies</string>
-    <string name="setting_summary_cookie_delete">Si se activa, se eliminarán todas las cookies. Esto incluye las cookies de los sitios web de confianza.</string>
     <string name="setting_title_javascript">JavaScript</string>
     <string name="setting_title_adblock">Bloqueador de anuncios</string>
     <string name="setting_title_location">Ubicación</string>
@@ -77,7 +75,6 @@
     <string name="setting_filter">Filtro de marcadores</string>
     <string name="setting_title_fav">Favorito</string>
     <string name="setting_title_searchEngine">Motor de búsqueda personalizado</string>
-    <string name="setting_title_userAgent">Agente de usuario personalizado</string>
     <string name="setting_title_fingerPrint">Protección de huella dactilar</string>
     <string name="setting_theme">Tema</string>
     <string name="setting_theme_system">Sistema</string>
@@ -145,9 +142,6 @@
     <string name="setting_title_dynColors">Colores dinámicos</string>
     <string name="privacy_redirect_use">Utilizar redireccionamientos</string>
     <string name="privacy_redirect_title">Redirecciones</string>
-    <string name="setting_backup_sumDatabase">Página de inicio, favoritos, historial</string>
-    <string name="album_title_bookmarks_html">Marcadores (HTML)</string>
-    <string name="setting_backup_sumSettings">Configuración de la aplicación y de la página web</string>
     <string name="setting_title_profiles_standard_always">Cambia al perfil estándar para dominios y nuevas pestañas.</string>
     <string name="app_restart">Al reiniciar</string>
     <string name="setting_menu">Menú</string>

@@ -47,7 +47,6 @@
     <string name="dialog_extension_hint">Наставак (на пример \".jpg\"):</string>
     <string name="dialog_sign_in_username">Корисничко име</string>
     <string name="dialog_sign_in_password">Лозинка</string>
-    <string name="dialog_title_download">Преузми датотеку?</string>
     <string name="dialog_content_ssl_error">Сертификат ове странице је неважећи. Ипак наставите?</string>
     <string name="dialog_sortName">Сортирај по имену</string>
     <string name="dialog_sortIcon">Сортирај по иконици</string>
@@ -66,7 +65,6 @@
     <string name="setting_title_profiles_Security">Безбедност</string>
     <string name="setting_title_images">Слике</string>
     <string name="setting_title_cookie">Колачићи</string>
-    <string name="setting_summary_cookie_delete">Ако је укључена опција, сви колачићи ће бити избрисани, чак и они са поузданих сајтова.</string>
     <string name="setting_title_javascript_popUp">Искачући прозорчићи</string>
     <string name="setting_title_javascript">Џава-скрипт</string>
     <string name="setting_title_adblock">Блокер реклама</string>
@@ -78,7 +76,6 @@
     <string name="setting_filter">Филтер забелешки</string>
     <string name="setting_title_fav">Омиљена</string>
     <string name="setting_title_searchEngine">Прилагођени погон за претраживач</string>
-    <string name="setting_title_userAgent">Прилагођени кориснички агент</string>
     <string name="setting_title_fingerPrint">Заштита отиска прста</string>
     <string name="setting_theme">Тема</string>
     <string name="setting_theme_system">Система</string>
@@ -131,7 +128,6 @@
     <string name="app_error_copy">Молимо вас да ручно изаберете и копирате текст.</string>
     <string name="app_error_save">Већ сачувано.</string>
     <string name="app_permission_notification">Notifications</string>
-    <string name="album_title_bookmarks_html">Обележивачи (HTML)</string>
     <string name="custom_searches_title">Брза претрага на …</string>
     <string name="menu_shareOpenWith">Отвори са …</string>
     <string name="dialog_sortDomain">Сортирај по домену</string>
@@ -145,8 +141,6 @@
     <string name="privacy_redirect_title">Преусмерава</string>
     <string name="setting_title_profiles_standard_always">Пређите на стандардни профил за нове домене и картице.</string>
     <string name="setting_title_cookie_thirdParty">Колачићи трећих страна</string>
-    <string name="setting_backup_sumDatabase">Почетна страница, Ознаке, Историја</string>
-    <string name="setting_backup_sumSettings">Подешавања апликације и веб-сајта</string>
     <string name="title_appDatabase">База података</string>
     <string name="setting_menu">Мени</string>
     <string name="menu_delete_entry">Избриши унос</string>

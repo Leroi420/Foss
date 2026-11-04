@@ -4,39 +4,48 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
-
 import androidx.preference.PreferenceManager;
-
 import org.json.JSONArray;
-import org.json.JSONException;
 import org.json.JSONObject;
-
-import java.io.BufferedInputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
+import java.io.*;
 import java.net.URL;
 import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.Calendar;
-import java.util.Date;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-
 import de.baumann.browser.view.NinjaToast;
 
 public class BannerBlock {
     private static final String TAG = "BannerBlock";
     private static final String FILE_NAME = "banners.txt";
-
     private static volatile String configString = "";
     private static volatile boolean isLoading = false;
-
+    private static volatile boolean isDownloading = false; // Zentrale Sperre gegen Mehrfach-Downloads
     private static final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     public BannerBlock(Context context) {
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
+
+        // 1. Prüfen, ob ein Eintrag auf '_deny_cookie_banners' und 'true' steht
+        boolean isEnabled = false;
+        for (Map.Entry<String, ?> entry : sp.getAll().entrySet()) {
+            if (entry.getKey().endsWith("_deny_cookie_banners") && entry.getValue() instanceof Boolean) {
+                if ((Boolean) entry.getValue()) {
+                    isEnabled = true;
+                    break;
+                }
+            }
+        }
+
+        // Falls kein passender True-Eintrag existiert, bricht der Blocker sofort ab
+        if (!isEnabled) {
+            configString = ""; // Cache leeren, falls es vorher aktiv war
+            return;
+        }
+
+        // 2. Wenn aktiv, fortfahren mit Download / Laden der Regeln
         File file = new File(context.getFilesDir(), FILE_NAME);
 
         if (!file.exists()) {
@@ -44,19 +53,13 @@ public class BannerBlock {
         } else {
             Calendar time = Calendar.getInstance();
             time.add(Calendar.DAY_OF_YEAR, -3);
-
-            SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
-            Date lastModified = new Date(file.lastModified());
-            if (lastModified.before(time.getTime())) {
+            if (new java.util.Date(file.lastModified()).before(time.getTime())) {
                 if (sp.getBoolean("profileStandard_adBlock", true)) {
                     downloadBanners(context);
                 }
             }
         }
-
-        if (configString.isEmpty() && !isLoading) {
-            loadHosts(context);
-        }
+        if (configString.isEmpty() && !isLoading) loadHosts(context);
     }
 
     private static void loadHosts(final Context context) {
@@ -65,21 +68,18 @@ public class BannerBlock {
 
         executor.execute(() -> {
             File file = new File(context.getFilesDir(), FILE_NAME);
-            if (!file.exists()) {
-                isLoading = false;
-                return;
-            }
-
-            try {
-                byte[] bytes = Files.readAllBytes(file.toPath());
-                String jsonDataString = new String(bytes, StandardCharsets.UTF_8);
-
-                JSONObject jsonData = new JSONObject(jsonDataString);
-                JSONArray data = jsonData.getJSONArray("data");
-
-                configString = data.toString().replaceAll("\\\\\"", "\\\\\\\\\"");
-                Log.d(TAG, "Cookie banner rules loaded successfully.");
-            } catch (IOException | JSONException e) {
+            if (!file.exists()) { isLoading = false; return; }
+            // Verwende ein stabiles, abwärtskompatibles Einlesen der Datei
+            try (FileInputStream fis = new FileInputStream(file)) {
+                byte[] bytes = new byte[(int) file.length()];
+                int read = fis.read(bytes);
+                if (read != -1) {
+                    String jsonDataString = new String(bytes, StandardCharsets.UTF_8);
+                    JSONArray data = new JSONObject(jsonDataString).getJSONArray("data");
+                    configString = data.toString().replaceAll("\\\\\"", "\\\\\\\\\"");
+                    Log.d(TAG, "Cookie banner rules loaded successfully.");
+                }
+            } catch (Exception e) {
                 Log.e(TAG, "Error loading banner hosts", e);
             } finally {
                 isLoading = false;
@@ -88,92 +88,71 @@ public class BannerBlock {
     }
 
     public static void downloadBanners(final Context context) {
+        // HIER ist die zentrale Stelle: Wenn schon geladen wird, sofort abbrechen!
+        if (isDownloading) return;
+        isDownloading = true;
+
+        // Der Toast wird jetzt garantiert nur genau einmal gefeuert
+        if (context instanceof Activity) {
+            ((Activity) context).runOnUiThread(() -> NinjaToast.show(context, "Downloading cookie-banner-rules."));
+        }
+
+
         executor.execute(() -> {
-            String hostURL = "https://githubusercontent.com";
-            File bannerFile = new File(context.getFilesDir(), FILE_NAME);
-
-            if (context instanceof Activity) {
-                ((Activity) context).runOnUiThread(() -> NinjaToast.show(context, "Downloading cookie-banner-rules."));
-            }
-
             try {
                 Log.d(TAG, "Downloading Mozilla cookie banner rules...");
-                URL url = new URL(hostURL);
-                URLConnection ucon = url.openConnection();
+                // KORREKTUR: Vollständiger Link zur echten JSON-Datei gesetzt
+                URLConnection ucon = new URL("https://githubusercontent.com/mozilla/cookie-banner-rules-list/main/cookie-banner-rules-list.json").openConnection();
                 ucon.setConnectTimeout(10000);
                 ucon.setReadTimeout(5000);
 
+                File bannerFile = new File(context.getFilesDir(), FILE_NAME);
                 try (InputStream is = ucon.getInputStream();
-                     BufferedInputStream inStream = new BufferedInputStream(is, 1024 * 8);
+                     BufferedInputStream inStream = new BufferedInputStream(is, 8192);
                      FileOutputStream outStream = new FileOutputStream(bannerFile)) {
-
-                    byte[] buff = new byte[1024 * 8];
+                    byte[] buff = new byte[8192];
                     int len;
                     while ((len = inStream.read(buff)) != -1) {
                         outStream.write(buff, 0, len);
                     }
                     outStream.flush();
                 }
-
                 loadHosts(context);
                 Log.w(TAG, "Mozilla cookie banner rules updated on storage.");
             } catch (IOException e) {
                 Log.w(TAG, "Error updating Mozilla cookie banner rules", e);
+            } finally {
+                isDownloading = false; // Sperre wieder freigeben, wenn fertig (oder bei Fehler)
             }
         });
     }
 
+    private static String getBaseJsLogic() {
+        return "var config = JSON.parse('" + configString + "');\n" +
+                "var curDom = window.location.hostname;\n" +
+                "var match = (item) => !item.domains || item.domains.length === 0 || item.domains.some(d => curDom.endsWith('.' + d) || curDom === d);\n";
+    }
+
     public static String getBannerBlockScriptPageStarted() {
         if (configString == null || configString.isEmpty()) return null;
-
-        // JavaScript robuster aufgebaut (Prüfung auf Vorhandensein von item.cookies hinzugefügt)
-        return "var configString = '" + configString + "';\n" +
-                "var config = JSON.parse(configString);\n" +
-                "var currentDomain = window.location.hostname;\n" +
-                "function isSubdomain(subdomain, domain) {\n" +
-                "    return subdomain.endsWith(\".\" + domain) || subdomain === domain;\n" +
-                "}\n" +
-                "for (var i = 0; i < config.length; i++) {\n" +
-                "    var item = config[i];\n" +
-                "    if (item.domains && item.domains.some(domain => isSubdomain(currentDomain, domain))) {\n" +
-                "          if (item.cookies && item.cookies.optOut) {\n" +
-                "              var optOutCookies = item.cookies.optOut;\n" +
-                "              if (Array.isArray(optOutCookies) && optOutCookies.length > 0) {\n" +
-                "                  for (var k = 0; k < optOutCookies.length; k++) { \n" +
-                "                      var cookie = optOutCookies[k];\n" +
-                "                      document.cookie = cookie.name + \"=\" + cookie.value + \"; path=/; domain=\" + currentDomain;\n" +
-                "                  }\n" +
-                "              }\n" +
-                "          }\n" +
+        return getBaseJsLogic() +
+                "config.forEach(item => {\n" +
+                "    if (match(item) && item.cookies && Array.isArray(item.cookies.optOut)) {\n" +
+                "        item.cookies.optOut.forEach(c => document.cookie = c.name + '=' + c.value + '; path=/; domain=' + curDom);\n" +
                 "    }\n" +
-                "}";
+                "});";
     }
 
     public static String getBannerBlockScriptPageFinished() {
         if (configString == null || configString.isEmpty()) return null;
-
-        // Gefixt: "item.click"-Existenzprüfung hinzugefügt, um JavaScript-Crashs zu vermeiden
-        return "var configString = '" + configString + "';\n" +
-                "var config = JSON.parse(configString);\n" +
-                "var currentDomain = window.location.hostname;\n" +
-                "function isSubdomain(subdomain, domain) {\n" +
-                "    return subdomain.endsWith(\".\" + domain) || subdomain === domain;\n" +
-                "}\n" +
+        return getBaseJsLogic() +
                 "for (var i = 0; i < config.length; i++) {\n" +
                 "    var item = config[i];\n" +
-                "    if (item.domains && (item.domains.length === 0 || item.domains.some(domain => isSubdomain(currentDomain, domain)))) {\n" +
-                "       if (item.click && item.click.presence && item.click.optOut) { \n" +
-                "           var presenceElements = document.querySelectorAll(item.click.presence);\n" +
-                "           if (presenceElements.length > 0) {\n" +
-                "               setTimeout(function () {\n" +
-                "                   var optOutElements = document.querySelectorAll(item.click.optOut);\n" +
-                "                   for (var j = 0; j < optOutElements.length; j++) {\n" +
-                "                       optOutElements[j].click();\n" +
-                "                   }\n" +
-                "               }, 300);\n" +
-                "              break;\n" + // Stoppt die Schleife, sobald ein passendes Element geklickt wird
-                "           }\n" +
-                "       }\n" +
+                "    if (match(item) && item.click && item.click.presence && item.click.optOut) {\n" +
+                "        if (document.querySelectorAll(item.click.presence).length > 0) {\n" +
+                "            setTimeout(() => document.querySelectorAll(item.click.optOut).forEach(el => el.click()), 300);\n" +
+                "            break;\n" +
+                "        }\n" +
                 "    }\n" +
                 "}";
     }

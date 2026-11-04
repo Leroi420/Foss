@@ -39,11 +39,6 @@ public class AdapterTabs {
         return albumView;
     }
 
-    // OPTIMIERT: Gibt jetzt direkt einen String statt eines Object zurück
-    public String getUrl() {
-        return albumUrl.getText().toString();
-    }
-
     void setAlbumTitle(String title, String url) {
         albumTitle.setText(title);
         albumUrl.setText(url);

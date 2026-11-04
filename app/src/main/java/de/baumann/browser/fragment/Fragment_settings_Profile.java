@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import androidx.preference.PreferenceManager;
 import java.util.Objects;
 import de.baumann.browser.R;
+import de.baumann.browser.browser.AdBlock;
 import de.baumann.browser.browser.BannerBlock;
 import de.baumann.browser.preferences.BasePreferenceFragment;
 
@@ -18,9 +19,14 @@ public class Fragment_settings_Profile extends BasePreferenceFragment implements
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sp, String key) {
-        if (key != null && key.equals("profileStandard_adBlock") && sp.getBoolean("profileStandard_adBlock", false)) {
+        assert key != null;
+        if (key.equals("profileStandard_adBlock") && sp.getBoolean("profileStandard_adBlock", false)) {
+            new AdBlock(getActivity()).triggerHostsDownload(getActivity());
+        }
+        if (key.equals("profileStandard_deny_cookie_banners") && sp.getBoolean("profileStandard_deny_cookie_banners", false)) {
             BannerBlock.downloadBanners(getActivity());
         }
+
     }
 
     @Override

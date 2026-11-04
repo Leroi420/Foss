@@ -16,7 +16,6 @@
     <string name="app_permission_notification">Teavitused</string>
     <string name="list_empty">Tühi loend</string>
     <string name="album_title_bookmarks">Järjehoidjad</string>
-    <string name="album_title_bookmarks_html">Järjehoidjad (HTML)</string>
     <string name="album_title_history">Ajalugu</string>
     <string name="album_title_tab">Avatud vahekaardid</string>
     <string name="create_new">Uus</string>
@@ -54,7 +53,6 @@
     <string name="dialog_extension_hint">Faililaiend (näiteks: „.jpg“):</string>
     <string name="dialog_sign_in_username">Kasutajanimi</string>
     <string name="dialog_sign_in_password">Salasõna</string>
-    <string name="dialog_title_download">Kas laadime faili alla?</string>
     <string name="dialog_sortName">Järjesta nime alusel</string>
     <string name="dialog_sortIcon">Järjesta ikooni alusel</string>
     <string name="dialog_sortDate">Järjesta kuupäeva alusel</string>
@@ -76,8 +74,6 @@
     <string name="privacy_redirect_title">Ümbersuunamised</string>
     <string name="dialog_URL_hint">Võrguaadress:</string>
     <string name="setting_title_deny_cookie_banners">Saitide küpsiseteavituste blokeerija</string>
-    <string name="setting_backup_sumDatabase">Avasait, järjehoidjad, jalugu</string>
-    <string name="setting_backup_sumSettings">Rakenduse ja veebisaidi seadistused</string>
     <string name="setting_title_longPress">Pikk vajutus</string>
     <string name="setting_gesture_up">Viipamine üles</string>
     <string name="menu_restart">Käivita rakendus ja laadi vahekaardid uuesti</string>
@@ -103,7 +99,6 @@
     <string name="setting_filter">Järjehoidjate filter</string>
     <string name="setting_title_fav">Lemmik</string>
     <string name="setting_title_searchEngine">Sinu valitud otsingumootor</string>
-    <string name="setting_title_userAgent">Sinu loodud brauseritunnus</string>
     <string name="setting_theme">Kujundus</string>
     <string name="setting_theme_system">Süsteemi kujundus</string>
     <string name="setting_title_confirm_exit">Küsi kinnitust brauseri sulgemisel</string>
@@ -137,7 +132,6 @@
     <string name="hint_DRM_Media">Kas lubad DRM-iga kaitstud meedia esitamist?</string>
     <string name="setting_title_profiles_privacy">Privaatsus</string>
     <string name="setting_title_save_data">Küsi luba andmete salvestamiseks</string>
-    <string name="setting_summary_cookie_delete">Kui see on kasutusel, siis eemaldatakse kõik küpsised, sealhulgas usaldatud veebisaitide omad.</string>
     <string name="setting_title_fingerPrint">Kaitse brauseri profileerimise eest</string>
     <string name="setting_title_camera">Luba kasutada kaamerat</string>
     <string name="setting_gesture_right">Viipamine paremale</string>

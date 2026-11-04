@@ -150,28 +150,45 @@ public class NinjaWebView extends WebView implements AlbumController {
             WebSettingsCompat.setAlgorithmicDarkeningAllowed(webSettings, sp.getBoolean(profile + "_night", true));
         }
 
-        String desktopUserAgent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
-        String mobileUserAgent  = WebSettings.getDefaultUserAgent(context);
-        if (!sp.contains("userAgentSwitch")) {
-            if (Objects.requireNonNull(sp.getString("sp_userAgent", "")).isEmpty()) {
-                sp.edit().putBoolean("userAgentSwitch", false).apply();
-            } else {
-                sp.edit().putBoolean("userAgentSwitch", true).apply();
-            }
+        // 1. Standard Mobil-User-Agent holen
+        String defaultAgent = WebSettings.getDefaultUserAgent(context);
+        String mobileUserAgent = defaultAgent;
+        // 2. Desktop-User-Agent DYNAMISCH generieren (Entfernt "Android" und "Mobile")// Dadurch bleibt die Chrome-Version immer auf dem neuesten Stand des Geräts!
+        String desktopUserAgent = defaultAgent
+                .replaceAll("Android.*? ;", "")
+                .replaceAll("Android.*?;", "")
+                .replace("Mobile Safari", "Safari")
+                .replace("Version/[0-9.]+", "");
+        // 3. Eigene User-Agents aus den Einstellungen laden
+        String ownUserAgentMobile = sp.getString("sp_userAgent", "").trim();
+        String ownUserAgentDesktop = sp.getString("sp_userAgent_desktop", "").trim();
+
+        if (sp.getBoolean("userAgentSwitch", false) && !ownUserAgentMobile.isEmpty()) {
+            mobileUserAgent = ownUserAgentMobile;
         }
-        String ownUserAgent = sp.getString("sp_userAgent", "");
-        if (!ownUserAgent.isEmpty() && sp.getBoolean("userAgentSwitch", false)) {
-            mobileUserAgent = ownUserAgent;
+        if (sp.getBoolean("userAgentSwitch_desktop", false) && !ownUserAgentDesktop.isEmpty()) {
+            desktopUserAgent = ownUserAgentDesktop;
         }
+
         if (sp.getBoolean(profile + "_desktop", false)) {
             webSettings.setUserAgentString(desktopUserAgent);
-            getSettings().setUseWideViewPort(true);
-            getSettings().setLoadWithOverviewMode(true);
+            // Desktop-Ansicht erzwingen
+            webSettings.setUseWideViewPort(true);
+            webSettings.setLoadWithOverviewMode(true);
+            // Zoom erlauben, damit der Nutzer die PC-Seite lesen kann
+            webSettings.setSupportZoom(true);
+            webSettings.setBuiltInZoomControls(true);
+            webSettings.setDisplayZoomControls(false);
             this.setInitialScale(100);
         } else {
             webSettings.setUserAgentString(mobileUserAgent);
-            getSettings().setUseWideViewPort(false);
-            getSettings().setLoadWithOverviewMode(false);
+            // Normale Mobil-Ansicht
+            webSettings.setUseWideViewPort(false);
+            webSettings.setLoadWithOverviewMode(false);
+            // Standard-Zoom für Mobilgeräte
+            webSettings.setSupportZoom(true);
+            webSettings.setBuiltInZoomControls(true);
+            webSettings.setDisplayZoomControls(false);
             this.setInitialScale(0);
         }
 
@@ -383,7 +400,6 @@ public class NinjaWebView extends WebView implements AlbumController {
                                 u = u.substring(0, 150) + " [...]?\"";
                             }
 
-
                             TextInputLayout editBottomLayout = dialogEdit.findViewById(R.id.editBottomLayout);
                             TextInputLayout editTopLayout = dialogEdit.findViewById(R.id.editTopLayout);
                             editBottomLayout.setHint(context.getString(R.string.dialog_URL_hint));
@@ -408,7 +424,6 @@ public class NinjaWebView extends WebView implements AlbumController {
                             dialog.show();
                             HelperUtils.setupDialog(context, dialog);
                             HelperUtils.showSoftKeyboard(input);
-                            HelperUtils.setupDialog(context, dialog);
                             break;
                     }
                 });

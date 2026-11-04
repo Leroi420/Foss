@@ -165,7 +165,7 @@ public class NinjaWebChromeClient extends WebChromeClient {
     }
     @Override
     public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
-        NinjaWebView.getBrowserController().showFileChooser(ninjaWebView.getContext(),filePathCallback);
+        NinjaWebView.getBrowserController().showFileChooser(filePathCallback);
         return true;
     }
     @Override

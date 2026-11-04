@@ -46,7 +46,6 @@
     <string name="dialog_extension_hint">Ekstensi (sebagai contoh: \".jpg\"):</string>
     <string name="dialog_sign_in_username">Nama pengguna</string>
     <string name="dialog_sign_in_password">Kata sandi</string>
-    <string name="dialog_title_download">Unduh file ini?</string>
     <string name="dialog_content_ssl_error">Sertifikat dari situs tidak dapat dipercaya. Tetap lanjutkan?</string>
     <string name="dialog_sortName">Urutkan berdasarkan nama</string>
     <string name="dialog_sortIcon">Urutkan berdasarkan icon</string>
@@ -65,7 +64,6 @@
     <string name="setting_title_profiles_Security">Keamanan</string>
     <string name="setting_title_images">Gambar</string>
     <string name="setting_title_cookie">Cookie</string>
-    <string name="setting_summary_cookie_delete">Jika diaktifkan, semua cookie akan dihapus. Termasuk cookie situs web terpercaya.</string>
     <string name="setting_title_javascript_popUp">Popup</string>
     <string name="setting_title_javascript">JavaScript</string>
     <string name="setting_title_adblock">AdBlock</string>
@@ -77,7 +75,6 @@
     <string name="setting_filter">Filter penanda</string>
     <string name="setting_title_fav">Favorit</string>
     <string name="setting_title_searchEngine">Mesin pencari kustom</string>
-    <string name="setting_title_userAgent">Agen pengguna kustom</string>
     <string name="setting_title_fingerPrint">Perlindungan fingerprint</string>
     <string name="setting_theme">Tema</string>
     <string name="setting_theme_system">Sistem</string>
@@ -141,13 +138,10 @@
     <string name="app_always">Selalu</string>
     <string name="app_session">… dalam sesi saat ini?</string>
     <string name="app_permission_notification">Pemberitahuan</string>
-    <string name="album_title_bookmarks_html">Penanda (HTML)</string>
     <string name="setting_title_savedWebSites">Situs web yang disimpan</string>
     <string name="setting_title_dynColors">Warna yang dinamis</string>
-    <string name="setting_backup_sumSettings">Pengaturan aplikasi dan situs web</string>
     <string name="privacy_redirect_use">Gunakan pengalihan</string>
     <string name="privacy_redirect_title">Pengalihan</string>
-    <string name="setting_backup_sumDatabase">Situs awal, Penanda, riwayat</string>
     <string name="setting_title_profiles_standard_always">Beralih ke profil standar untuk domain dan tab baru.</string>
     <string name="app_restart">Saat dihidupkan kembali</string>
     <string name="setting_menu">Menu</string>

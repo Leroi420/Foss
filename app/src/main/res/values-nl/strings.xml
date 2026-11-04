@@ -47,7 +47,6 @@
     <string name="dialog_extension_hint">Extensie (bijv.: \".jpg\"):</string>
     <string name="dialog_sign_in_username">Gebruikersnaam</string>
     <string name="dialog_sign_in_password">Wachtwoord</string>
-    <string name="dialog_title_download">Bestand downloaden?</string>
     <string name="dialog_content_ssl_error">Het certificaat van deze website is onvertrouwd. Wil je tóch doorgaan?</string>
     <string name="dialog_sortName">Sorteren op naam</string>
     <string name="dialog_sortIcon">Sorteren op pictogram</string>
@@ -66,7 +65,6 @@
     <string name="setting_title_profiles_Security">Beveiliging</string>
     <string name="setting_title_images">Afbeeldingen</string>
     <string name="setting_title_cookie">Koekjes</string>
-    <string name="setting_summary_cookie_delete">Als je dit inschakelt, dan worden alle cookies verwijderd, óók de cookies van vertrouwde websites.</string>
     <string name="setting_title_javascript_popUp">Popups</string>
     <string name="setting_title_javascript">JavaScript</string>
     <string name="setting_title_adblock">Advertentieblokkering</string>
@@ -78,7 +76,6 @@
     <string name="setting_filter">Bladwijzer filter</string>
     <string name="setting_title_fav">Favoriete</string>
     <string name="setting_title_searchEngine">Aangepaste zoekmachine</string>
-    <string name="setting_title_userAgent">Aangepaste user agent</string>
     <string name="setting_title_fingerPrint">Vingerafdruk bescherming</string>
     <string name="setting_theme">Thema</string>
     <string name="setting_theme_system">Systeem</string>
@@ -141,11 +138,8 @@
     <string name="app_always">Altijd</string>
     <string name="app_session">… in huidige sessie?</string>
     <string name="app_permission_notification">Meldingen</string>
-    <string name="album_title_bookmarks_html">Bladwijzers (HTML)</string>
     <string name="setting_title_savedWebSites">Opgeslagen websites</string>
     <string name="setting_title_dynColors">Dynamische kleuren</string>
-    <string name="setting_backup_sumDatabase">Startpagina, Bladwijzers, geschiedenis</string>
-    <string name="setting_backup_sumSettings">App- en website-instellingen</string>
     <string name="privacy_redirect_use">Omleidingen gebruiken</string>
     <string name="privacy_redirect_title">Omleidingen</string>
     <string name="setting_title_profiles_standard_always">Overschakelen naar standaardprofiel voor nieuwe domeinen en tabbladen.</string>

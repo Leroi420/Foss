@@ -47,7 +47,6 @@
     <string name="dialog_extension_hint">Přípona (například: „.jpg“):</string>
     <string name="dialog_sign_in_username">Uživatelské jméno</string>
     <string name="dialog_sign_in_password">Heslo</string>
-    <string name="dialog_title_download">Stáhnout soubor?</string>
     <string name="dialog_content_ssl_error">Certifikát webové stránky není důvěryhodný. Přesto pokračovat?</string>
     <string name="dialog_sortName">Řadit podle názvu</string>
     <string name="dialog_sortIcon">Řadit podle ikony</string>
@@ -66,7 +65,6 @@
     <string name="setting_title_profiles_Security">Zabezpečení</string>
     <string name="setting_title_images">Obrázky</string>
     <string name="setting_title_cookie">Cookies</string>
-    <string name="setting_summary_cookie_delete">Pokud je povoleno, všechny cookies budou smazány. Včetně cookies důvěryhodných webových stránek.</string>
     <string name="setting_title_javascript_popUp">Vyskakovací okna</string>
     <string name="setting_title_javascript">JavaScript</string>
     <string name="setting_title_adblock">AdBlock</string>
@@ -78,7 +76,6 @@
     <string name="setting_filter">Filtr záložek</string>
     <string name="setting_title_fav">Oblíbené</string>
     <string name="setting_title_searchEngine">Vlastní vyhledávač</string>
-    <string name="setting_title_userAgent">Vlastní uživatelský agent</string>
     <string name="setting_title_fingerPrint">Ochrana pomocí otisku prstu</string>
     <string name="setting_theme">Motiv</string>
     <string name="setting_theme_system">Systém</string>
@@ -142,12 +139,9 @@
     <string name="app_session">… v probíhajícím zasedání?</string>
     <string name="app_permission_notification">Oznámení</string>
     <string name="setting_title_dynColors">Dynamické barvy</string>
-    <string name="setting_backup_sumDatabase">Startovní stránka, záložky, historie</string>
     <string name="privacy_redirect_use">Použití přesměrování</string>
     <string name="privacy_redirect_title">Přesměrování</string>
-    <string name="album_title_bookmarks_html">Záložky (HTML)</string>
     <string name="setting_title_savedWebSites">Uložené webové stránky</string>
-    <string name="setting_backup_sumSettings">Nastavení aplikací a webových stránek</string>
     <string name="setting_title_profiles_standard_always">Přepnutí na standardní profil pro nové domény a karty.</string>
     <string name="app_restart">Po restartu</string>
     <string name="setting_menu">Nabídka</string>

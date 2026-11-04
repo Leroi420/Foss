@@ -47,7 +47,6 @@
     <string name="dialog_extension_hint">Uzantı (örneğin: \".jpg\"):</string>
     <string name="dialog_sign_in_username">Kullanıcı adı</string>
     <string name="dialog_sign_in_password">Şifre</string>
-    <string name="dialog_title_download">Dosya indirilsin mi?</string>
     <string name="dialog_content_ssl_error">Sitenin sertifikası güvenilir değil. Yine de devam edilsin mi?</string>
     <string name="dialog_sortName">İsme göre sırala</string>
     <string name="dialog_sortIcon">Simgeye göre sırala</string>
@@ -66,7 +65,6 @@
     <string name="setting_title_profiles_Security">Güvenlik</string>
     <string name="setting_title_images">Resimler</string>
     <string name="setting_title_cookie">Çerezler</string>
-    <string name="setting_summary_cookie_delete">Güvenilir web sitelerinin çerezleri de dahil olmak üzere tüm çerezler silinecektir.</string>
     <string name="setting_title_javascript_popUp">Açılır pencereler</string>
     <string name="setting_title_javascript">JavaScript</string>
     <string name="setting_title_adblock">Reklam engelleyici</string>
@@ -78,7 +76,6 @@
     <string name="setting_filter">Yer işareti filtresi</string>
     <string name="setting_title_fav">Başlangıç sayfası</string>
     <string name="setting_title_searchEngine">Özel arama motoru</string>
-    <string name="setting_title_userAgent">Özel kullanıcı aracısı</string>
     <string name="setting_title_fingerPrint">Parmak izi koruması</string>
     <string name="setting_theme">Tema</string>
     <string name="setting_theme_system">Kendiliğinden (aygıt teması)</string>
@@ -141,12 +138,9 @@
     <string name="app_session">… mevcut oturumda mı?</string>
     <string name="app_always">Her zaman</string>
     <string name="app_permission_notification">Bildirimler</string>
-    <string name="album_title_bookmarks_html">Yer İmleri (HTML)</string>
     <string name="setting_title_savedWebSites">Kaydedilen web siteleri</string>
     <string name="setting_title_dynColors">Dinamik renkler</string>
     <string name="privacy_redirect_title">Yönlendirmeler</string>
-    <string name="setting_backup_sumDatabase">Başlangıç Sitesi, Yer İmleri, Geçmiş</string>
-    <string name="setting_backup_sumSettings">Uygulama ve web sitesi ayarları</string>
     <string name="privacy_redirect_use">Yönlendirmeleri kullanın</string>
     <string name="setting_title_profiles_standard_always">Yeni alan adları ve sekmeler için standart profile geçin.</string>
     <string name="app_restart">Yeniden başlatıldığında</string>

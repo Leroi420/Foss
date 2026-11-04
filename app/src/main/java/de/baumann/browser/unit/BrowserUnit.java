@@ -1,10 +1,7 @@
 package de.baumann.browser.unit;
 
-import static android.content.ContentValues.TAG;
-
 import android.Manifest;
 import android.app.Activity;
-import android.app.DownloadManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -15,12 +12,9 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
-import android.os.Environment;
 import android.provider.Settings;
 import android.util.Log;
-import android.webkit.CookieManager;
 import android.webkit.WebView;
-import android.widget.Toast;
 
 import androidx.core.app.NotificationCompat;
 import androidx.preference.PreferenceManager;
@@ -33,7 +27,6 @@ import java.net.URI;
 import java.net.URISyntaxException;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
@@ -149,9 +142,9 @@ public class BrowserUnit {
             List<CustomItemsUtils.CustomItem> redirects = CustomItemsUtils.getRedirects(sp);
             for (int i = 0; i < redirects.size(); i++) {
                 CustomItemsUtils.CustomItem customRedirect = redirects.get(i);
-                if (url.contains(customRedirect.getSource()) && sp.getBoolean(customRedirect.getSource(), true)) {
+                if (url.contains(customRedirect.source()) && sp.getBoolean(customRedirect.source(), true)) {
                     ninjaWebView.stopLoading();
-                    url = url.replace(customRedirect.getSource(), customRedirect.getTarget());
+                    url = url.replace(customRedirect.source(), customRedirect.target());
                     return url;
                 }
             }

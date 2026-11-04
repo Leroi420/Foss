@@ -47,7 +47,6 @@
     <string name="dialog_extension_hint">扩展名（例如：“.jpg”）：</string>
     <string name="dialog_sign_in_username">用户名</string>
     <string name="dialog_sign_in_password">密码</string>
-    <string name="dialog_title_download">是否下载文件？</string>
     <string name="dialog_content_ssl_error">该网站的证书不受信任。是否仍要继续？</string>
     <string name="dialog_sortName">按名称排序</string>
     <string name="dialog_sortIcon">按筛选排序</string>
@@ -66,7 +65,6 @@
     <string name="setting_title_profiles_Security">安全性</string>
     <string name="setting_title_images">图片</string>
     <string name="setting_title_cookie">Cookie</string>
-    <string name="setting_summary_cookie_delete">启用后，所有 Cookie 都将被移除，包括来自受信任网站的 Cookie。</string>
     <string name="setting_title_javascript_popUp">弹出窗口</string>
     <string name="setting_title_javascript">JavaScript</string>
     <string name="setting_title_adblock">广告拦截</string>
@@ -78,7 +76,6 @@
     <string name="setting_filter">书签筛选</string>
     <string name="setting_title_fav">首页</string>
     <string name="setting_title_searchEngine">自定义搜索引擎</string>
-    <string name="setting_title_userAgent">自定义用户代理</string>
     <string name="setting_title_fingerPrint">指纹保护</string>
     <string name="setting_theme">主题</string>
     <string name="setting_theme_system">系统</string>
@@ -141,11 +138,8 @@
     <string name="app_always">始终</string>
     <string name="app_session">…在当前会话？</string>
     <string name="app_permission_notification">通知</string>
-    <string name="album_title_bookmarks_html">书签（HTML）</string>
     <string name="setting_title_savedWebSites">已保存的网站</string>
     <string name="setting_title_dynColors">动态配色</string>
-    <string name="setting_backup_sumDatabase">起始页、书签、历史记录</string>
-    <string name="setting_backup_sumSettings">应用和网站设置</string>
     <string name="privacy_redirect_use">使用重定向</string>
     <string name="privacy_redirect_title">重定向</string>
     <string name="setting_title_profiles_standard_always">为新域名和标签页切换到标准配置。</string>

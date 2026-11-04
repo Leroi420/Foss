@@ -60,6 +60,7 @@
                         <ImageView
                             android:layout_width="24dp"
                             android:layout_height="24dp"
+                            android:importantForAccessibility="no"
                             android:src="@drawable/icon_settings"
                             app:tint="?attr/colorOnSurfaceVariant" />
 
@@ -90,6 +91,7 @@
                         <ImageView
                             android:layout_width="24dp"
                             android:layout_height="24dp"
+                            android:importantForAccessibility="no"
                             android:src="@drawable/icon_database"
                             app:tint="?attr/colorOnSurfaceVariant" />
 
@@ -121,6 +123,7 @@
                         <ImageView
                             android:layout_width="24dp"
                             android:layout_height="24dp"
+                            android:importantForAccessibility="no"
                             android:src="@drawable/icon_history"
                             app:tint="?attr/colorOnSurfaceVariant" />
 
@@ -151,6 +154,7 @@
                         <ImageView
                             android:layout_width="24dp"
                             android:layout_height="24dp"
+                            android:importantForAccessibility="no"
                             android:src="@drawable/icon_cookie"
                             app:tint="?attr/colorOnSurfaceVariant" />
 
@@ -182,6 +186,7 @@
                         <ImageView
                             android:layout_width="24dp"
                             android:layout_height="24dp"
+                            android:importantForAccessibility="no"
                             android:src="@drawable/icon_dom"
                             app:tint="?attr/colorOnSurfaceVariant" />
 
@@ -212,6 +217,7 @@
                         <ImageView
                             android:layout_width="24dp"
                             android:layout_height="24dp"
+                            android:importantForAccessibility="no"
                             android:src="@drawable/icon_web"
                             app:tint="?attr/colorOnSurfaceVariant" />
 

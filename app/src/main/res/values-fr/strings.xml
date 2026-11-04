@@ -47,7 +47,6 @@
     <string name="dialog_extension_hint">Extension (par exemple : .jpg) :</string>
     <string name="dialog_sign_in_username">Nom d\'utilisateur</string>
     <string name="dialog_sign_in_password">Mot de passe</string>
-    <string name="dialog_title_download">Télécharger le fichier ?</string>
     <string name="dialog_content_ssl_error">Le certificat de ce site n\'est pas fiable. Continuer quand même ?</string>
     <string name="dialog_sortName">Trier par nom</string>
     <string name="dialog_sortIcon">Trier par icône</string>
@@ -66,7 +65,6 @@
     <string name="setting_title_profiles_Security">Sécurité</string>
     <string name="setting_title_images">Images</string>
     <string name="setting_title_cookie">Cookies</string>
-    <string name="setting_summary_cookie_delete">Si cette option est activée, tous les cookies seront supprimés, y compris les cookies de sites de confiance.</string>
     <string name="setting_title_javascript_popUp">Fenêtres contextuelles</string>
     <string name="setting_title_javascript">JavaScript</string>
     <string name="setting_title_adblock">AdBlock</string>
@@ -78,7 +76,6 @@
     <string name="setting_filter">Filtre de signet</string>
     <string name="setting_title_fav">Favoris</string>
     <string name="setting_title_searchEngine">Moteur de recherche personnalisé</string>
-    <string name="setting_title_userAgent">Agent utilisateur personnalisé</string>
     <string name="setting_title_fingerPrint">Protection contre l\'empreinte digitale</string>
     <string name="setting_theme">Thème</string>
     <string name="setting_theme_system">Système</string>
@@ -141,11 +138,8 @@
     <string name="app_session">… dans la session en cours ?</string>
     <string name="app_never">Jamais</string>
     <string name="app_permission_notification">Notifications</string>
-    <string name="album_title_bookmarks_html">Signets (HTML)</string>
     <string name="setting_title_savedWebSites">Sites web enregistrés</string>
     <string name="setting_title_dynColors">Couleurs dynamiques</string>
-    <string name="setting_backup_sumDatabase">Startsite, Signets, histoire</string>
-    <string name="setting_backup_sumSettings">Paramètres des applications et des sites web</string>
     <string name="privacy_redirect_use">Utiliser des redirections</string>
     <string name="privacy_redirect_title">Redirections</string>
     <string name="setting_title_profiles_standard_always">Passer au profil standard pour les nouveaux domaines et onglets.</string>

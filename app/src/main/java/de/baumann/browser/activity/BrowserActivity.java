@@ -121,6 +121,7 @@ import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import de.baumann.browser.R;
+import de.baumann.browser.browser.AdBlock;
 import de.baumann.browser.browser.AlbumController;
 import de.baumann.browser.browser.BannerBlock;
 import de.baumann.browser.browser.BrowserContainer;
@@ -336,6 +337,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
 
         //noinspection InstantiationOfUtilityClass
         new BannerBlock(context);
+        new AdBlock(activity).triggerHostsDownload(activity);
         HelperUtils.initTheme(activity);
 
         // 2. SharedPreferences Konfiguration & Flags
@@ -594,7 +596,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
     }
 
     @Override
-    public void showFileChooser(Context context, ValueCallback<Uri[]> filePathCallback) {
+    public void showFileChooser(ValueCallback<Uri[]> filePathCallback) {
         if (mFilePathCallback != null) {
             mFilePathCallback.onReceiveValue(null);
         }
@@ -1326,7 +1328,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             menuEditFilter.setAdapter(menuEditFilterAdapter);
 
             menuEditFilter.setOnItemClickListener((parent, view2, position, id) -> {
-                newIcon = menuEditFilterList.get(position).getData();
+                newIcon = menuEditFilterList.get(position).data();
                 HelperUtils.setFilterIcons(context, ib_icon, newIcon);
                 dialogFilter.cancel();
             });
@@ -1846,7 +1848,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         gridAdapter.notifyDataSetChanged();
         menu_grid.setOnItemClickListener((parent, view, position, id) -> {
             filter = true;
-            filterBy = gridList.get(position).getData();
+            filterBy = gridList.get(position).data();
             dialog.cancel();
             bottom_navigation.setSelectedItemId(R.id.page_2);
         });
@@ -2634,9 +2636,5 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             System.exit(0);
         }));
         snackbar.show();
-    }
-
-    public static View getView() {
-        return ninjaWebView.getRootView();
     }
 }

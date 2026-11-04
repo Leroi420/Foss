@@ -47,7 +47,6 @@
     <string name="dialog_extension_hint">Kiterjesztés (például: \".jpg\"):</string>
     <string name="dialog_sign_in_username">Felhasználónév</string>
     <string name="dialog_sign_in_password">Jelszó</string>
-    <string name="dialog_title_download">Letölti a fájlt?</string>
     <string name="dialog_content_ssl_error">A weboldal tanúsítványa nem megbízható. Mindenképpen továbblép?</string>
     <string name="dialog_sortName">Rendezés név szerint</string>
     <string name="dialog_sortIcon">Rendezés ikon szerint</string>
@@ -65,7 +64,6 @@
     <string name="setting_title_profiles_Security">Biztonság</string>
     <string name="setting_title_images">Képek</string>
     <string name="setting_title_cookie">Sütik</string>
-    <string name="setting_summary_cookie_delete">Engedélyezve, az összes süti törlésre kerül. A megbízható weboldalakhoz tartozó sütik is.</string>
     <string name="setting_title_javascript_popUp">Popupok</string>
     <string name="setting_title_javascript">JavaScript</string>
     <string name="setting_title_adblock">AdBlock</string>
@@ -77,7 +75,6 @@
     <string name="setting_filter">Könyvjelző szűrő</string>
     <string name="setting_title_fav">Kedvenc</string>
     <string name="setting_title_searchEngine">Egyedi keresőmotor</string>
-    <string name="setting_title_userAgent">Egyedi user agent</string>
     <string name="setting_title_fingerPrint">Ujjlenyomat-védelem</string>
     <string name="setting_theme">Téma</string>
     <string name="setting_theme_system">Rendszer</string>
@@ -141,11 +138,8 @@
     <string name="app_always">Mindig</string>
     <string name="app_session">… az aktuális ülésszakban?</string>
     <string name="app_permission_notification">Értesítések</string>
-    <string name="album_title_bookmarks_html">Könyvjelzők (HTML)</string>
     <string name="setting_title_savedWebSites">Mentett weboldalak</string>
     <string name="setting_title_dynColors">Dinamikus színek</string>
-    <string name="setting_backup_sumDatabase">Kezdőoldal, könyvjelzők, előzmények</string>
-    <string name="setting_backup_sumSettings">Alkalmazás- és weboldal-beállítások</string>
     <string name="privacy_redirect_use">Átirányítások használata</string>
     <string name="privacy_redirect_title">Átirányítások</string>
     <string name="setting_title_profiles_standard_always">Váltson standard profilra az új tartományok és lapok esetében.</string>

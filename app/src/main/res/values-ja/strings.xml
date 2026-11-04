@@ -47,7 +47,6 @@
     <string name="dialog_extension_hint">拡張子 (例: \".jpg\"):</string>
     <string name="dialog_sign_in_username">ユーザー名</string>
     <string name="dialog_sign_in_password">パスワード</string>
-    <string name="dialog_title_download">ファイルをダウンロードしますか?</string>
     <string name="dialog_content_ssl_error">このサーバの証明書は信頼されていません。続行しますか?</string>
     <string name="dialog_sortName">名前順</string>
     <string name="dialog_sortIcon">アイコン順</string>
@@ -66,7 +65,6 @@
     <string name="setting_title_profiles_Security">セキュリティ</string>
     <string name="setting_title_images">画像</string>
     <string name="setting_title_cookie">クッキー</string>
-    <string name="setting_summary_cookie_delete">有効にすると、信頼できる Web サイトも含め全てのクッキーが削除されます。</string>
     <string name="setting_title_javascript_popUp">ポップアップ</string>
     <string name="setting_title_javascript">JavaScript</string>
     <string name="setting_title_adblock">AdBlock</string>
@@ -78,7 +76,6 @@
     <string name="setting_filter">ブックマークフィルター</string>
     <string name="setting_title_fav">スタートページ</string>
     <string name="setting_title_searchEngine">カスタム検索エンジン</string>
-    <string name="setting_title_userAgent">カスタムユーザーエージェント</string>
     <string name="setting_title_fingerPrint">指紋の保護</string>
     <string name="setting_theme">テーマ</string>
     <string name="setting_theme_system">システム</string>
@@ -141,11 +138,8 @@
     <string name="app_never">決して</string>
     <string name="app_always">常に</string>
     <string name="app_permission_notification">お知らせ</string>
-    <string name="album_title_bookmarks_html">ブックマーク (HTML)</string>
     <string name="setting_title_savedWebSites">保存されたウェブサイト</string>
     <string name="setting_title_dynColors">ダイナミックカラー</string>
-    <string name="setting_backup_sumDatabase">スタートサイト、ブックマーク、履歴</string>
-    <string name="setting_backup_sumSettings">アプリとウェブサイトの設定</string>
     <string name="privacy_redirect_title">リダイレクト</string>
     <string name="privacy_redirect_use">リダイレクトの使用</string>
     <string name="setting_title_profiles_standard_always">新しいドメインとタブの標準プロファイルに切り替える。</string>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:tools="http://android.com"
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools2="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto">
@@ -20,6 +21,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
+            android:importantForAccessibility="no"
             android:src="@drawable/icon_show"
             android:backgroundTint="?attr/colorSurfaceContainerHighest"
             app:backgroundTint="?attr/colorOutline"
@@ -66,6 +68,7 @@
                         android:id="@+id/icon_start"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
+                        android:importantForAccessibility="no"
                         android:scaleType="fitCenter"
                         android:background="?attr/colorSurfaceContainer"
                         tools:ignore="ContentDescription" />
@@ -128,7 +131,8 @@
         android:layout_alignParentEnd="true"
         android:layout_marginEnd="@dimen/spacing_large"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        tools2:ignore="RelativeOverlap">
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/fab_overview"
@@ -136,6 +140,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
+            android:importantForAccessibility="no"
             android:src="@drawable/icon_bookmark"
             android:backgroundTint="?attr/colorSurfaceContainerHighest"
             app:backgroundTint="?attr/colorOutline"
@@ -150,6 +155,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
+            android:importantForAccessibility="no"
             android:src="@drawable/icon_profile_standard"
             android:backgroundTint="?attr/colorSurfaceContainerHighest"
             app:backgroundTint="?attr/colorOutline"

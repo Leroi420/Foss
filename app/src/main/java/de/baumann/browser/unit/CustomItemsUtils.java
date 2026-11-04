@@ -15,18 +15,11 @@ public class CustomItemsUtils {
     public final static String KEY_REDIRECTS = "customRedirects";
     public final static String KEY_SEARCHES = "customSearches";
 
-    // Das gemeinsame Datenmodell für Suchen und Weiterleitungen
-    public static class CustomItem {
-        private final String source; // Oder Name/Titel bei Suchen
-        private final String target; // Oder Such-URL bei Suchen
-
-        public CustomItem(String source, String target) {
-            this.source = source;
-            this.target = target;
-        }
-
-        public String getSource() { return source; }
-        public String getTarget() { return target; }
+    /**
+     * @param source Oder Name/Titel bei Suchen
+     * @param target Oder Such-URL bei Suchen
+     */ // Das gemeinsame Datenmodell für Suchen und Weiterleitungen
+        public record CustomItem(String source, String target) {
     }
 
     // --- LOGIK FÜR WEITERLEITUNGEN (REDIRECTS) ---
@@ -77,7 +70,7 @@ public class CustomItemsUtils {
             JSONObject obj = array.getJSONObject(i);
             targetList.add(new CustomItem(obj.getString("source"), obj.getString("target")));
         }
-        targetList.sort(Comparator.comparing(CustomItem::getSource)); // Einmalige Sortierung am Ende
+        targetList.sort(Comparator.comparing(CustomItem::source)); // Einmalige Sortierung am Ende
     }
 
     private static void saveJsonItems(String prefKey, ArrayList<CustomItem> list) throws JSONException {
@@ -85,8 +78,8 @@ public class CustomItemsUtils {
         JSONArray array = new JSONArray();
         for (CustomItem item : list) {
             JSONObject object = new JSONObject();
-            object.put("source", item.getSource());
-            object.put("target", item.getTarget());
+            object.put("source", item.source());
+            object.put("target", item.target());
             array.put(object);
         }
         preferences.edit().putString(prefKey, array.toString()).apply();

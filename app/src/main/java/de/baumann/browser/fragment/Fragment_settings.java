@@ -1,16 +1,19 @@
 package de.baumann.browser.fragment;
 
 import static android.content.ContentValues.TAG;
+
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
+
 import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceGroup;
 import androidx.preference.PreferenceManager;
+
 import java.util.Objects;
 import de.baumann.browser.R;
 import de.baumann.browser.activity.*;
@@ -103,9 +106,6 @@ public class Fragment_settings extends BasePreferenceFragment implements SharedP
         if (key == null) return;
         updatePrefSummary(findPreference(key));
 
-        if (key.equals("sp_ad_block") || key.equals("ab_hosts")) {
-            AdBlock.downloadHosts(getActivity());
-        }
         if (key.equals("sp_theme") || key.equals("useDynamicColor")) {
             sp.edit().putInt("restart_changed", 1).apply();
             updatePrefSummary(findPreference(key));

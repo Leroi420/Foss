@@ -51,7 +51,7 @@ public class AdapterCustomList extends RecyclerView.Adapter<AdapterCustomList.Un
     private final OnSaveListener saveListener;
 
     public interface OnSaveListener {
-        void onSave(ArrayList<CustomItemsUtils.CustomItem> list) throws Exception;
+        void onSave(ArrayList<CustomItemsUtils.CustomItem> list);
     }
 
     // Konstruktor für Redirects
@@ -89,14 +89,14 @@ public class AdapterCustomList extends RecyclerView.Adapter<AdapterCustomList.Un
         context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorSurfaceContainerHighest, typedValue, true);
         holder.albumCardView.setCardBackgroundColor(typedValue.data);
 
-        holder.source.setText(current.getSource());
-        holder.target.setText(current.getTarget());
+        holder.source.setText(current.source());
+        holder.target.setText(current.target());
 
         // ==========================================
         // GEMEINSAMES FAVICON FÜR BEIDE MODI
         // ==========================================
         if (holder.itemIcon != null) {
-            FaviconHelper.setFavicon(context, holder.itemIcon, current.getTarget(), R.id.icon_start, R.drawable.icon_image_broken);
+            FaviconHelper.setFavicon(context, holder.itemIcon, current.target(), R.id.icon_start, R.drawable.icon_image_broken);
         }
 
         // ==========================================
@@ -111,8 +111,8 @@ public class AdapterCustomList extends RecyclerView.Adapter<AdapterCustomList.Un
 
             if (holder.checkboxRedirect != null && holder.textGroup != null) {
                 holder.checkboxRedirect.setOnCheckedChangeListener(null);
-                holder.checkboxRedirect.setChecked(sp.getBoolean(current.getSource(), false));
-                holder.checkboxRedirect.setOnCheckedChangeListener((buttonView, isChecked) -> sp.edit().putBoolean(current.getSource(), isChecked).apply());
+                holder.checkboxRedirect.setChecked(sp.getBoolean(current.source(), false));
+                holder.checkboxRedirect.setOnCheckedChangeListener((buttonView, isChecked) -> sp.edit().putBoolean(current.source(), isChecked).apply());
                 holder.textGroup.setOnClickListener(iV -> showEditDialog(holder, current, sp));
             }
             holder.itemView.setOnClickListener(null);
@@ -120,7 +120,7 @@ public class AdapterCustomList extends RecyclerView.Adapter<AdapterCustomList.Un
             if (holder.checkboxRedirect != null) holder.checkboxRedirect.setVisibility(GONE); // Checkbox aus
             if (holder.remove != null) holder.remove.setVisibility(VISIBLE); // Mülltonne an
 
-            HelperUtils.setHighlightedText(context, holder.target, HelperUtils.domain(current.getTarget()), current.getTarget());
+            HelperUtils.setHighlightedText(context, holder.target, HelperUtils.domain(current.target()), current.target());
             holder.itemView.setOnClickListener(v -> handleSearchClick(current));
         }
 
@@ -136,7 +136,7 @@ public class AdapterCustomList extends RecyclerView.Adapter<AdapterCustomList.Un
 
                     CustomItemsUtils.CustomItem targetRedirect = redirects.get(currentPos);
                     if (adapterType == TYPE_REDIRECTS) {
-                        sp.edit().remove(targetRedirect.getSource()).apply();
+                        sp.edit().remove(targetRedirect.source()).apply();
                     }
                     redirects.remove(currentPos);
                     notifyItemRemoved(currentPos);
@@ -150,7 +150,7 @@ public class AdapterCustomList extends RecyclerView.Adapter<AdapterCustomList.Un
 
     private void handleSearchClick(CustomItemsUtils.CustomItem current) {
         NinjaWebView.getBrowserController().hideSearch();
-        String targetUrl = current.getTarget();
+        String targetUrl = current.target();
         if (targetUrl == null || targetUrl.isEmpty() || searchUrl == null) return;
 
         String encodedQuery;
@@ -158,7 +158,7 @@ public class AdapterCustomList extends RecyclerView.Adapter<AdapterCustomList.Un
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 encodedQuery = URLEncoder.encode(searchUrl, StandardCharsets.UTF_8);
             } else {
-                encodedQuery = URLEncoder.encode(searchUrl, "UTF-8");
+                encodedQuery = URLEncoder.encode(searchUrl, StandardCharsets.UTF_8.name());
             }
         } catch (Exception e) {
             Log.e("CustomSearch", "Encoding failed", e);
@@ -181,8 +181,8 @@ public class AdapterCustomList extends RecyclerView.Adapter<AdapterCustomList.Un
         TextInputEditText source = dialogView.findViewById(R.id.source);
         TextInputEditText target = dialogView.findViewById(R.id.target);
 
-        source.setText(current.getSource());
-        target.setText(current.getTarget());
+        source.setText(current.source());
+        target.setText(current.target());
 
         builder.setTitle(R.string.privacy_redirect_title);
         builder.setIcon(R.drawable.icon_redirect);
@@ -194,7 +194,7 @@ public class AdapterCustomList extends RecyclerView.Adapter<AdapterCustomList.Un
             int currentPos = holder.getBindingAdapterPosition();
             if (currentPos != RecyclerView.NO_POSITION) {
                 CustomItemsUtils.CustomItem oldRedirect = redirects.get(currentPos);
-                sp.edit().remove(oldRedirect.getSource()).apply();
+                sp.edit().remove(oldRedirect.source()).apply();
                 CustomItemsUtils.CustomItem updatedRedirect = new CustomItemsUtils.CustomItem(sourceText, targetText);
                 redirects.set(currentPos, updatedRedirect);
                 sp.edit().putBoolean(sourceText, true).apply();
@@ -231,7 +231,7 @@ public class AdapterCustomList extends RecyclerView.Adapter<AdapterCustomList.Un
         redirects.add(redirect);
         if (adapterType == TYPE_REDIRECTS) {
             SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
-            sp.edit().putBoolean(redirect.getSource(), true).apply();
+            sp.edit().putBoolean(redirect.source(), true).apply();
         }
         notifyItemInserted(getItemCount() - 1);
     }

@@ -18,7 +18,6 @@
     <string name="app_permission_notification">Notifications</string>
     <string name="list_empty">Empty List</string>
     <string name="album_title_bookmarks">Bookmarks</string>
-    <string name="album_title_bookmarks_html">Bookmarks (HTML)</string>
     <string name="album_title_history">History</string>
     <string name="album_title_tab">Opened Tabs</string>
     <string name="create_new">New</string>
@@ -59,7 +58,6 @@
     <string name="dialog_extension_hint">Extension (for example: \".jpg\"):</string>
     <string name="dialog_sign_in_username">Username</string>
     <string name="dialog_sign_in_password">Password</string>
-    <string name="dialog_title_download">Download file?</string>
     <string name="dialog_content_ssl_error">The certificate of the site is not trusted. Proceed anyway?</string>
     <string name="dialog_sortName">Sort by name</string>
     <string name="dialog_sortIcon">Sort by filter</string>
@@ -91,7 +89,6 @@
     <string name="setting_title_images">Images</string>
     <string name="setting_title_cookie">Cookies</string>
     <string name="setting_title_cookie_thirdParty">Third Party Cookies</string>
-    <string name="setting_summary_cookie_delete">If enabled, all cookies will be removed. This includes the cookies from trusted websites.</string>
     <string name="setting_title_javascript_popUp">Popups</string>
     <string name="setting_title_javascript">JavaScript</string>
     <string name="setting_title_adblock">AdBlock</string>
@@ -102,8 +99,10 @@
     <string name="setting_title_data">Backup</string>
     <string name="setting_filter">Bookmark filter</string>
     <string name="setting_title_fav">Favorite</string>
-    <string name="setting_title_searchEngine">Custom search engine</string>
-    <string name="setting_title_userAgent">Custom user agent</string>
+    <string name="setting_title_searchEngine">Own search engine</string>
+
+    <string name="setting_title_userAgent_desktop">Own desktop user agent</string>
+    <string name="setting_title_userAgent_mobile">Own mobile user agent</string>
     <string name="setting_title_fingerPrint">Fingerprint protection</string>
     <string name="setting_theme">Theme</string>
     <string name="setting_theme_system">System</string>
@@ -111,8 +110,6 @@
     <string name="setting_title_confirm_tab_close">Confirm tab close</string>
     <string name="setting_overView_onStart_title">Show on start</string>
     <string name="setting_gestures">Gestures</string>
-    <string name="setting_backup_sumDatabase">Startsite, Bookmarks, history</string>
-    <string name="setting_backup_sumSettings">App- and website settings</string>
     <string name="setting_title_longPress">Long press</string>
     <string name="setting_gesture_up">Swipe up</string>
     <string name="setting_gesture_down">Swipe down</string>

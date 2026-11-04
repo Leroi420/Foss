@@ -106,11 +106,19 @@
             app:useSimpleSummaryProvider="true" />
 
         <de.baumann.browser.preferences.EditTextSwitchPreference
-            android:icon="@drawable/icon_desktop"
+            android:icon="@drawable/icon_mobile"
             android:key="sp_userAgent"
-            android:title="@string/setting_title_userAgent"
+            android:title="@string/setting_title_userAgent_mobile"
             android:widgetLayout="@layout/preference_checkbox_widget"
             app:editTextSwitchKey="userAgentSwitch"
+            app:useSimpleSummaryProvider="true" />
+
+        <de.baumann.browser.preferences.EditTextSwitchPreference
+            android:icon="@drawable/icon_desktop"
+            android:key="sp_userAgent_desktop"
+            android:title="@string/setting_title_userAgent_desktop"
+            android:widgetLayout="@layout/preference_checkbox_widget"
+            app:editTextSwitchKey="userAgentSwitch_desktop"
             app:useSimpleSummaryProvider="true" />
 
         <ListPreference

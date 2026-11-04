@@ -47,7 +47,6 @@
     <string name="dialog_extension_hint">Dateiendung (z.B.: \".jpg\"):</string>
     <string name="dialog_sign_in_username">Benutzername</string>
     <string name="dialog_sign_in_password">Passwort</string>
-    <string name="dialog_title_download">Datei herunterladen?</string>
     <string name="dialog_content_ssl_error">Das Zertifikat der Seite ist nicht vertrauenswürdig. Trotzdem fortfahren?</string>
     <string name="dialog_sortName">Nach Namen sortieren</string>
     <string name="dialog_sortIcon">Nach Filter sortieren</string>
@@ -66,7 +65,6 @@
     <string name="setting_title_profiles_Security">Sicherheit</string>
     <string name="setting_title_images">Bilder</string>
     <string name="setting_title_cookie">Cookies</string>
-    <string name="setting_summary_cookie_delete">Falls aktiviert, werden alle Cookies gelöscht. Auch die von vertrauenswürdigen Websites.</string>
     <string name="setting_title_javascript_popUp">Pop-Ups</string>
     <string name="setting_title_javascript">JavaScript</string>
     <string name="setting_title_adblock">AdBlock</string>
@@ -78,7 +76,6 @@
     <string name="setting_filter">Lesezeichen-Filter</string>
     <string name="setting_title_fav">Startseite</string>
     <string name="setting_title_searchEngine">Eigene Suchmaschine</string>
-    <string name="setting_title_userAgent">Eigener Useragent</string>
     <string name="setting_title_fingerPrint">Fingerabdruck-Schutz</string>
     <string name="setting_theme">Stil</string>
     <string name="setting_theme_system">System</string>
@@ -142,9 +139,6 @@
     <string name="app_session">… in dieser Sitzung?</string>
     <string name="app_permission_notification">Benachrichtigungen</string>
     <string name="setting_title_savedWebSites">Gespeicherte Internetseiten</string>
-    <string name="setting_backup_sumDatabase">Startseite, Lesezeichen, Verlauf</string>
-    <string name="album_title_bookmarks_html">Lesezeichen (HTML)</string>
-    <string name="setting_backup_sumSettings">Anwendungs- und Internetseiteneinstellungen</string>
     <string name="setting_title_dynColors">Dynamische Farben</string>
     <string name="privacy_redirect_use">Benutze Umleitungen</string>
     <string name="privacy_redirect_title">Umleitungen</string>

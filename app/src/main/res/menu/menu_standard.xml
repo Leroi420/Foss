@@ -6,7 +6,6 @@
         android:title="@string/app_always"
         android:icon="@drawable/icon_check" />
     <item
-        android:id="@+id/menu_standardNever"
         android:title="@string/app_never"
         android:icon="@drawable/icon_close" />
     <item

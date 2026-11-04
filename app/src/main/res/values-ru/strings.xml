@@ -47,7 +47,6 @@
     <string name="dialog_extension_hint">Расширение (например: \".jpg\"):</string>
     <string name="dialog_sign_in_username">Имя пользователя</string>
     <string name="dialog_sign_in_password">Пароль</string>
-    <string name="dialog_title_download">Загрузить файл?</string>
     <string name="dialog_content_ssl_error">Сертификат сайта не является доверенным. Всё равно продолжить?</string>
     <string name="dialog_sortName">Сортировать по названию</string>
     <string name="dialog_sortIcon">Сортировать по значку</string>
@@ -66,7 +65,6 @@
     <string name="setting_title_profiles_Security">Безопасность</string>
     <string name="setting_title_images">Изображения</string>
     <string name="setting_title_cookie">Куки</string>
-    <string name="setting_summary_cookie_delete">Если включено, все файлы куки будут удалены. Включая файлы куки доверенных веб-сайтов.</string>
     <string name="setting_title_javascript_popUp">Всплывающие окна</string>
     <string name="setting_title_javascript">JavaScript</string>
     <string name="setting_title_adblock">AdBlock</string>
@@ -78,7 +76,6 @@
     <string name="setting_filter">Фильтр закладок</string>
     <string name="setting_title_fav">Домашняя страница</string>
     <string name="setting_title_searchEngine">Пользовательская поисковая система</string>
-    <string name="setting_title_userAgent">Произвольный юзер-агент</string>
     <string name="setting_title_fingerPrint">Защита отпечатков пальцев</string>
     <string name="setting_theme">Тема</string>
     <string name="setting_theme_system">Система</string>
@@ -141,11 +138,8 @@
     <string name="app_always">Всегда</string>
     <string name="app_session">… на текущей сессии?</string>
     <string name="app_permission_notification">Уведомления</string>
-    <string name="album_title_bookmarks_html">Закладки (HTML)</string>
     <string name="setting_title_savedWebSites">Сохраненные веб-сайты</string>
     <string name="setting_title_dynColors">Динамические цвета</string>
-    <string name="setting_backup_sumDatabase">Стартсайт, Закладки, история</string>
-    <string name="setting_backup_sumSettings">Настройки приложений и веб-сайтов</string>
     <string name="privacy_redirect_use">Используйте перенаправления</string>
     <string name="privacy_redirect_title">Перенаправления</string>
     <string name="setting_title_profiles_standard_always">Переключитесь на стандартный профиль для новых доменов и вкладок.</string>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Offizielle Material Design Spacing-Werte -->
-    <dimen name="spacing_none">0dp</dimen>
     <dimen name="spacing_xxsmall">2dp</dimen>
     <dimen name="spacing_xsmall">4dp</dimen>   <!-- Sehr klein: z.B. Text-Abstände zueinander -->
     <dimen name="spacing_small">8dp</dimen>    <!-- Klein: z.B. vertikale Listen-Abstände -->

@@ -47,7 +47,6 @@
     <string name="dialog_extension_hint">Επέκταση (για παράδειγμα: \".jpg\"):</string>
     <string name="dialog_sign_in_username">Όνομα χρήστη</string>
     <string name="dialog_sign_in_password">Κωδικός πρόσβασης</string>
-    <string name="dialog_title_download">Λήψη του αρχείου;</string>
     <string name="dialog_content_ssl_error">Το πιστοποιητικό του ιστότοπου δεν είναι αξιόπιστο. Συνέχεια πάραυτα;</string>
     <string name="dialog_sortName">Ταξινόμηση κατά όνομα</string>
     <string name="dialog_sortIcon">Ταξινόμηση κατά εικονίδιο</string>
@@ -66,7 +65,6 @@
     <string name="setting_title_profiles_Security">Ασφάλεια</string>
     <string name="setting_title_images">Εικόνες</string>
     <string name="setting_title_cookie">Cookies</string>
-    <string name="setting_summary_cookie_delete">Αν ενεργοποιηθεί, όλα τα cookies θα διαγραφούν. Επίσης τα Cookies των αξιόπιστων ιστοσελίδων.</string>
     <string name="setting_title_javascript_popUp">Αναδυόμενα</string>
     <string name="setting_title_javascript">JavaScript</string>
     <string name="setting_title_adblock">AdBlock</string>
@@ -78,7 +76,6 @@
     <string name="setting_filter">Φίλτρο σελιδοδεικτών</string>
     <string name="setting_title_fav">Αγαπημένο</string>
     <string name="setting_title_searchEngine">Προσαρμοσμένη μηχανή αναζήτησης</string>
-    <string name="setting_title_userAgent">Προσαρμοσμένος user agent</string>
     <string name="setting_title_fingerPrint">Προστασία δακτυλικών αποτυπωμάτων</string>
     <string name="setting_theme">Θέμα</string>
     <string name="setting_theme_system">Σύστημα</string>
@@ -142,11 +139,8 @@
     <string name="app_session">… στην τρέχουσα σύνοδο;</string>
     <string name="app_permission_notification">Ειδοποιήσεις</string>
     <string name="setting_title_savedWebSites">Αποθηκευμένοι ιστότοποι</string>
-    <string name="setting_backup_sumDatabase">Αρχική σελίδα, Σελιδοδείκτες, ιστορία</string>
-    <string name="setting_backup_sumSettings">Ρυθμίσεις εφαρμογών και ιστότοπων</string>
     <string name="privacy_redirect_use">Χρήση ανακατευθύνσεων</string>
     <string name="privacy_redirect_title">Αναδρομολογήσεις</string>
-    <string name="album_title_bookmarks_html">Σελιδοδείκτες (HTML)</string>
     <string name="setting_title_dynColors">Δυναμικά χρώματα</string>
     <string name="setting_title_profiles_standard_always">Εναλλαγή σε τυπικό προφίλ για νέους τομείς και καρτέλες.</string>
     <string name="app_restart">Κατά την επανεκκίνηση</string>

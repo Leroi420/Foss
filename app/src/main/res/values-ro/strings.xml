@@ -47,7 +47,6 @@
     <string name="dialog_extension_hint">Extensie (de exemplu: \".jpg\"):</string>
     <string name="dialog_sign_in_username">Nume de utilizator</string>
     <string name="dialog_sign_in_password">Parolă</string>
-    <string name="dialog_title_download">Descarci fișierul?</string>
     <string name="dialog_content_ssl_error">Certificatul site-ului nu este de încredere. Continui oricum?</string>
     <string name="dialog_sortName">Sortează după nume</string>
     <string name="dialog_sortIcon">Sortează după pictogramă</string>
@@ -66,7 +65,6 @@
     <string name="setting_title_profiles_Security">Securitate</string>
     <string name="setting_title_images">Imagini</string>
     <string name="setting_title_cookie">Cookie-uri</string>
-    <string name="setting_summary_cookie_delete">Dacă este activat, toate cookie-urile vor fi șterse. De asemenea, cookie-urile site-urilor web de încredere.</string>
     <string name="setting_title_javascript_popUp">Ferestre plutitoare</string>
     <string name="setting_title_javascript">JavaScript</string>
     <string name="setting_title_adblock">AdBlock</string>
@@ -78,7 +76,6 @@
     <string name="setting_filter">Filtru marcaje</string>
     <string name="setting_title_fav">Favorit</string>
     <string name="setting_title_searchEngine">Motor de căutare personalizat</string>
-    <string name="setting_title_userAgent">Agent utilizator personalizat</string>
     <string name="setting_title_fingerPrint">Protecție prin amprentă</string>
     <string name="setting_theme">Temă</string>
     <string name="setting_theme_system">Sistem</string>
@@ -141,13 +138,10 @@
     <string name="app_always">Întotdeauna</string>
     <string name="app_session">… în sesiunea curentă?</string>
     <string name="app_permission_notification">Notificări</string>
-    <string name="album_title_bookmarks_html">Marcaje (HTML)</string>
     <string name="setting_title_savedWebSites">Site-uri web salvate</string>
     <string name="setting_title_dynColors">Culori dinamice</string>
-    <string name="setting_backup_sumDatabase">Startsite, Marcaje, istorie</string>
     <string name="privacy_redirect_use">Utilizați redirecționări</string>
     <string name="privacy_redirect_title">Redirecționări</string>
-    <string name="setting_backup_sumSettings">Setări pentru aplicații și site-uri web</string>
     <string name="setting_title_profiles_standard_always">Treceți la profilul standard pentru domenii și file noi.</string>
     <string name="app_restart">La repornire</string>
     <string name="setting_menu">Meniu</string>

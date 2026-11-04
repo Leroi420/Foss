@@ -19,6 +19,7 @@
 
 package de.baumann.browser.unit;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
@@ -359,8 +360,10 @@ public class HelperUtils {
         if (title != null && !title.isEmpty()) {
             snackbarText.append(title).setSpan(new StyleSpan(Typeface.BOLD), 0, title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
-        if (text != null && !text.isEmpty()) {
-            if (snackbarText.length() > 0) snackbarText.append("\n\n");
+        if (!TextUtils.isEmpty(text)) {
+            if (!snackbarText.toString().isEmpty()) {
+                snackbarText.append("\n\n");
+            }
             snackbarText.append(text);
         }
 
@@ -372,7 +375,7 @@ public class HelperUtils {
         context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorPrimaryInverse, typedValue, true);
         int inversePrimaryColor = typedValue.data;
 
-        View customView = LayoutInflater.from(context).inflate(R.layout.custom_snackbar, null);
+        @SuppressLint("InflateParams") View customView = LayoutInflater.from(context).inflate(R.layout.custom_snackbar, null);
         GradientDrawable shape = new GradientDrawable();
         shape.setShape(GradientDrawable.RECTANGLE);
         shape.setColor(backgroundColor);

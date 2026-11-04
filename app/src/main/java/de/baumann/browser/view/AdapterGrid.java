@@ -49,11 +49,11 @@ public class AdapterGrid extends BaseAdapter {
 
         // 2. DATEN-BINDUNG: Muss AUSSERHALB des if-Blocks stehen, damit Scrollen funktioniert!
         GridItem item = list.get(position);
-        String text = item.getTitle();
+        String text = item.title();
         holder.title.setText(text);
 
         try {
-            holder.iconMenu.setImageResource(item.getData());
+            holder.iconMenu.setImageResource(item.data());
         } catch (Exception e) {
             Log.e("FOSS Browser", "Icon-Error: " + e);
         }

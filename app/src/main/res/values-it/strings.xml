@@ -47,7 +47,6 @@
     <string name="dialog_extension_hint">Estensione (per esempio: \".jpg\"):</string>
     <string name="dialog_sign_in_username">Nome utente</string>
     <string name="dialog_sign_in_password">Password</string>
-    <string name="dialog_title_download">Scarica il file?</string>
     <string name="dialog_content_ssl_error">Il certificato del sito non è attendibile. Procedere comunque?</string>
     <string name="dialog_sortName">Ordina per nome</string>
     <string name="dialog_sortIcon">Ordina per icona</string>
@@ -66,7 +65,6 @@
     <string name="setting_title_profiles_Security">Sicurezza</string>
     <string name="setting_title_images">Immagini</string>
     <string name="setting_title_cookie">Cookies</string>
-    <string name="setting_summary_cookie_delete">Se attivata, tutti i cookie verranno eliminati. Anche i cookie di siti web di fiducia.</string>
     <string name="setting_title_javascript_popUp">Popup</string>
     <string name="setting_title_javascript">JavaScript</string>
     <string name="setting_title_adblock">AdBlock</string>
@@ -78,7 +76,6 @@
     <string name="setting_filter">Filtro dei segnalibri</string>
     <string name="setting_title_fav">Preferito</string>
     <string name="setting_title_searchEngine">Motore di ricerca personalizzato</string>
-    <string name="setting_title_userAgent">Agente utente personalizzato</string>
     <string name="setting_title_fingerPrint">Protezione dalle impronte digitali</string>
     <string name="setting_theme">Tema</string>
     <string name="setting_theme_system">Sistema</string>
@@ -143,10 +140,7 @@
     <string name="app_permission_notification">Notifiche</string>
     <string name="setting_title_savedWebSites">Siti web salvati</string>
     <string name="setting_title_dynColors">Colori dinamici</string>
-    <string name="setting_backup_sumDatabase">Sito iniziale, Segnalibri, Storia</string>
-    <string name="setting_backup_sumSettings">Impostazioni di app e siti web</string>
     <string name="privacy_redirect_use">Utilizzare i reindirizzamenti</string>
-    <string name="album_title_bookmarks_html">Segnalibri (HTML)</string>
     <string name="privacy_redirect_title">Reindirizzamenti</string>
     <string name="setting_title_profiles_standard_always">Passare al profilo standard per i nuovi domini e schede.</string>
     <string name="app_restart">Al riavvio</string>

@@ -13,7 +13,7 @@
         android:layout_marginEnd="@dimen/spacing_xsmall"
         android:layout_marginStart="@dimen/spacing_xsmall"
         app:dividerColor="?attr/colorOnSurface" />
-    l
+
     <com.google.android.material.checkbox.MaterialCheckBox
         android:id="@+id/custom_checkbox_widget"
         android:layout_width="wrap_content"
