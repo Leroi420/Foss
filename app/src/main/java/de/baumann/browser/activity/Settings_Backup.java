@@ -10,7 +10,6 @@ import android.os.Looper;
 import android.view.Menu;
 import android.view.View;
 import android.widget.Button;
-import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -33,7 +32,6 @@ import de.baumann.browser.unit.HelperUtils;
 
 public class Settings_Backup extends AppCompatActivity {
 
-    private ProgressBar progressBar;
     private Button btnBackupAll;
     private Button btnRestoreAll;
     private Button btnRestoreDb;
@@ -191,7 +189,6 @@ public class Settings_Backup extends AppCompatActivity {
         assert scrollDividerBottom != null;
         HelperUtils.setupDialogDividers(scrollView, scrollDividerTop, scrollDividerBottom);
 
-        progressBar = findViewById(R.id.progress_bar);
         btnBackupAll = findViewById(R.id.btn_backup_all);
         btnRestoreAll = findViewById(R.id.btn_restore_all);
         btnBackupDb = findViewById(R.id.btn_backup_db);
@@ -246,7 +243,6 @@ public class Settings_Backup extends AppCompatActivity {
     }
 
     private void startRunningState() {
-        progressBar.setVisibility(View.VISIBLE);
         btnBackupAll.setEnabled(false);
         btnRestoreAll.setEnabled(false);
         btnExportBookmarks.setEnabled(false);
@@ -256,7 +252,6 @@ public class Settings_Backup extends AppCompatActivity {
     }
 
     private void stopRunningState() {
-        progressBar.setVisibility(View.GONE);
         btnBackupAll.setEnabled(true);
         btnRestoreAll.setEnabled(true);
         btnExportBookmarks.setEnabled(true);

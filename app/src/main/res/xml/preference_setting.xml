@@ -43,7 +43,6 @@
             android:key="sp_theme"
             android:title="@string/setting_theme" />
 
-        <!-- OPTIMIERT: Titel statt Summary genutzt für einheitliche CheckBoxPreferences -->
         <CheckBoxPreference
             android:icon="@drawable/icon_color"
             android:defaultValue="false"

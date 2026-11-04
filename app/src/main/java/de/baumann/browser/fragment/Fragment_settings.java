@@ -33,6 +33,9 @@ public class Fragment_settings extends BasePreferenceFragment implements SharedP
 
         initSummary(getPreferenceScreen());
 
+        // Initialisiert das Icon direkt beim Laden des Fragments
+        updateStartTabIcon("start_tab", sp);
+
         sp_ad_block = findPreference("ab_hosts");
         if (sp_ad_block != null) sp_ad_block.setSummary(AdBlock.getHostsDate(context));
 
@@ -79,12 +82,11 @@ public class Fragment_settings extends BasePreferenceFragment implements SharedP
             p.setSummaryProvider(pref -> {
                 String text = ((EditTextPreference) pref).getText();
                 if ("urlForPosting".equals(pref.getKey()) && (text == null || text.trim().isEmpty())) {
-                    return getString(R.string.dialog_postOnWebsiteHint); // Dein Standard-String für diese URL
+                    return getString(R.string.dialog_postOnWebsiteHint);
                 }
                 return (text == null || text.trim().isEmpty()) ? getString(R.string.toast_input_empty) : text;
             });
         }
-
 
         if (p instanceof ListPreference listPref) {
             if (p.getSummaryProvider() == null) p.setSummary(listPref.getEntry());
@@ -96,27 +98,46 @@ public class Fragment_settings extends BasePreferenceFragment implements SharedP
 
         ListPreference sp_search_engine = findPreference("sp_search_engine");
         if (sp_search_engine != null) {
-            // 🔥 Das '!' invertiert den Wert: Wenn der Switch TRUE ist, wird setEnabled FALSE (disabled)
             sp_search_engine.setEnabled(!sp.getBoolean("searchEngineSwitch", false));
+        }
+    }
+
+    // Neue, wiederverwendbare Hilfsmethode für das Icon-Update
+    private void updateStartTabIcon(String key, SharedPreferences sharedPreferences) {
+        if (!"start_tab".equals(key)) return;
+
+        Preference myPref = findPreference(key);
+        if (myPref != null) {
+            String value = sharedPreferences.getString(key, "3");
+            switch (value) {
+                case "4" -> myPref.setIcon(R.drawable.icon_history);
+                case "5" -> myPref.setIcon(R.drawable.icon_tab);
+                default -> myPref.setIcon(R.drawable.icon_bookmark); // Deckt "3" und Fallbacks ab
+            }
         }
     }
 
     @Override
     public void onSharedPreferenceChanged(final SharedPreferences sharedPreferences, String key) {
         if (key == null) return;
+
+        // Aktualisiert die Beschreibungstexte (und schaltet die ListPreferences passend an/aus)
         updatePrefSummary(findPreference(key));
+
+        // Wechselt live das Icon, falls "start_tab" geändert wurde
+        updateStartTabIcon(key, sharedPreferences);
 
         if (key.equals("sp_theme") || key.equals("useDynamicColor")) {
             sp.edit().putInt("restart_changed", 1).apply();
-            updatePrefSummary(findPreference(key));
+            // Der doppelte Aufruf von updatePrefSummary(findPreference(key)) an dieser Stelle wurde entfernt!
         }
+
         if ("searchEngineSwitch".equals(key)) {
             ListPreference searchPref = findPreference("sp_search_engine");
             if (searchPref != null) {
                 searchPref.setEnabled(!sharedPreferences.getBoolean(key, false));
             }
         }
-
     }
 
     @Override

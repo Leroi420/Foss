@@ -1,3 +1,15 @@
+### v 25 (WIP)
+
+- fix: code cleanup and improvements
+- fix: layout improvements
+- fix: database improvements
+- fix: download improvemets
+- fix: Adblock and cookie banner blocker improvements
+- fix: Does not play DRM-protected media content #1301
+- fix: crash when pressing bottom bar when "Show on start" is set to "Opened Tabs" #1299
+- 
+
+
 ### v 24 Clara Gertrud Wichmann
 
 *Clara Gertrud Wichmann, also known by the name Clara Meijer-Wichmann, (August 17, 1885 in Hamburg – February 15, 1922 in The Hague) was a German lawyer, journalist, pacifist, and representative of anarcho-syndicalism.*
