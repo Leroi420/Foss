@@ -532,16 +532,21 @@ public class NinjaWebViewClient extends WebViewClient {
     }
     @Override
     public void onFormResubmission(WebView view, @NonNull final Message doNotResend, final Message resend) {
-        HelperUtils.showCustomSnackbarWithTwoActions(
-                context, view, null,
-                view.getTitle(), context.getString(R.string.dialog_content_resubmission),view.getUrl(),
-                R.drawable.icon_check, () -> {
+        HelperUtils.showCustomMaterialDialogWithTwoActions(
+                context,
+                0, // 0 bedeutet: Kein Icon oben neben dem Titel (oder setze z. B. R.drawable.icon_warning)
+                view.getTitle(), // Nutzt den Titel der aktuellen Webseite als Dialog-Überschrift
+                context.getString(R.string.dialog_content_resubmission), // Der Hinweistext
+                view.getUrl(), // Die URL der Seite wird automatisch als klickbarer Link angehängt
+                // Mehrzeilige Funktion für den positiven Button (Absenden wiederholen)
+                () -> {
                     resend.sendToTarget();
-                    return true;
+                    return true; // Schließt den Dialog
                 },
-                R.drawable.icon_close, () -> {
+                // Mehrzeilige Funktion für den negativen Button (Abbrechen / Nicht erneut senden)
+                () -> {
                     doNotResend.sendToTarget();
-                    return true;
+                    return true; // Schließt den Dialog
                 }
         );
     }
@@ -549,32 +554,41 @@ public class NinjaWebViewClient extends WebViewClient {
     @SuppressLint("WebViewClientOnReceivedSslError")
     @Override
     public void onReceivedSslError(WebView view, final SslErrorHandler handler, SslError error) {
-        String message;
         view.stopLoading();
-        message = switch (error.getPrimaryError()) {
-            case SslError.SSL_UNTRUSTED -> "\"Certificate authority is not trusted.\"";
-            case SslError.SSL_EXPIRED -> "\"Certificate has expired.\"";
-            case SslError.SSL_IDMISMATCH -> "\"Certificate Hostname mismatch.\"";
-            case SslError.SSL_NOTYETVALID -> "\"Certificate is not yet valid.\"";
-            case SslError.SSL_DATE_INVALID -> "\"Certificate date is invalid.\"";
-            default -> "\"Certificate is invalid.\"";
+
+        String message = switch (error.getPrimaryError()) {
+            case SslError.SSL_UNTRUSTED -> "Certificate authority is not trusted.";
+            case SslError.SSL_EXPIRED -> "Certificate has expired.";
+            case SslError.SSL_IDMISMATCH -> "Certificate Hostname mismatch.";
+            case SslError.SSL_NOTYETVALID -> "Certificate is not yet valid.";
+            case SslError.SSL_DATE_INVALID -> "Certificate date is invalid.";
+            default -> "Certificate is invalid.";
         };
+
         String text = message + " - " + context.getString(R.string.dialog_content_ssl_error);
 
-        HelperUtils.showCustomSnackbarWithTwoActions(
-                context, view, null,
-                view.getTitle(), text, ninjaWebView.getUrl(),
-                R.drawable.icon_check, () -> {
+        HelperUtils.showCustomMaterialDialogWithTwoActions(
+                context,
+                R.drawable.icon_alert, // 0 für kein Icon (oder z.B. ein Warn-Icon wie R.drawable.ic_security_warning)
+                view.getTitle(), // Nutzt den Seitentitel als Überschrift
+                text, // Zeigt den genauen SSL-Fehler + deinen Hinweistext an
+                ninjaWebView.getUrl(), // Die betroffene URL wird klickbar angehängt
+
+                // Mehrzeilige Funktion für den positiven Button (Risiko akzeptieren & fortfahren)
+                () -> {
                     handler.proceed();
                     ninjaWebView.reload();
-                    return true;
+                    return true; // Schließt den Dialog
                 },
-                R.drawable.icon_close, () -> {
+
+                // Mehrzeilige Funktion für den negativen Button (Abbrechen / Verbindung trennen)
+                () -> {
                     handler.cancel();
-                    return true;
+                    return true; // Schließt den Dialog
                 }
         );
     }
+
 
     @Override
     public void onReceivedHttpAuthRequest(WebView view, @NonNull final HttpAuthHandler handler, String host, String realm) {
@@ -610,10 +624,10 @@ public class NinjaWebViewClient extends WebViewClient {
         AlertDialog dialog = builder.create();
         Activity activity = HelperUtils.getActivity(ninjaWebView.getContext());
         if (activity != null) {
-            HelperUtils.setupCardView(activity, dialogView, ninjaWebView.getTitle(), null, null, dialog, true);
+            HelperUtils.setupCardView(activity, dialogView, ninjaWebView.getTitle(), ninjaWebView.getUrl(), ninjaWebView, null, dialog, true);
         }
-        dialog.show();
         HelperUtils.setupDialog(context, dialog);
+        dialog.show();
 
         // WICHTIG: Wenn der Dialog abgebrochen (weggeklickt) wird, MUSS die WebView Bescheid wissen!
         dialog.setOnCancelListener(dialog1 -> {

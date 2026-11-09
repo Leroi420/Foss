@@ -3,11 +3,14 @@
 - fix: code cleanup and improvements
 - fix: layout improvements
 - fix: database improvements
-- fix: download improvemets
+- fix: download improvements
 - fix: Adblock and cookie banner blocker improvements
 - fix: Does not play DRM-protected media content #1301
 - fix: crash when pressing bottom bar when "Show on start" is set to "Opened Tabs" #1299
-- 
+- fix: Return Separate Option To Delete Browsing History #1297
+- fix: Custom User agent for Mobile and Desktop Mode in Seperate #1294
+- fix: Menu Editing Doesn't Work #1287
+- fix: New Tab Button Opens Another Instance Of The Same Tab #1296
 
 
 ### v 24 Clara Gertrud Wichmann

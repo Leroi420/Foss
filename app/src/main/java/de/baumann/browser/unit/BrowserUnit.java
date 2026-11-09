@@ -184,18 +184,27 @@ public class BrowserUnit {
                 .build();
         // Verzweigung für Snackbar oder direkten Aufruf
         if ("show".equals(dialogSetting)) {
-            HelperUtils.showCustomSnackbarWithTwoActions(
-                    activity, webView, null, text, activity.getString(R.string.app_session), url,
-                    R.drawable.icon_check, () -> {
+            HelperUtils.showCustomMaterialDialogWithTwoActions(
+                    activity,
+                    R.drawable.icon_alert, // 0 für kein Icon oben (oder setze z. B. R.drawable.icon_check)
+                    text, // Nutzt den Text als Titel des Dialogs (wie im alten Code)
+                    activity.getString(R.string.app_session), // Der Beschreibungstext
+                    url, // Die URL wird automatisch klickbar unten angehängt
+
+                    // Mehrzeilige Funktion für den positiven Button (Immer im Hintergrund öffnen)
+                    () -> {
                         sp.edit().putString("openBackground_dialog", "always").apply();
                         displayNotification(activity, mNotifyMgr, buildNotification);
-                        return true;
+                        return true; // Schließt den Dialog
                     },
-                    R.drawable.icon_close, () -> {
+
+                    // Mehrzeilige Funktion für den negativen Button (Niemals im Hintergrund öffnen)
+                    () -> {
                         sp.edit().putString("openBackground_dialog", "never").apply();
-                        return true;
+                        return true; // Schließt den Dialog
                     }
             );
+
         } else {
             displayNotification(activity, mNotifyMgr, buildNotification);
         }

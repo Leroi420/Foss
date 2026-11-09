@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -36,10 +37,20 @@ public class CustomRedirectsDialog extends DialogFragment {
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext());
         View dialogView = View.inflate(getContext(), R.layout.custom_redirects_list, null);
-        RecyclerView recyclerView = dialogView.findViewById(R.id.redirects_recycler);
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(requireContext());
 
+        // 1. RecyclerView finden und LayoutManager im Code setzen (Standard: von oben nach unten)
+        RecyclerView recyclerView = dialogView.findViewById(R.id.redirects_recycler);
+        recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+
+        // 2. UI-Elemente anpassen (Nachricht ausblenden, Spacer einblenden)
+        TextView messageTextView = dialogView.findViewById(R.id.dialog_message_text);
+        if (messageTextView != null) messageTextView.setVisibility(View.GONE);
+
+        View spacer = dialogView.findViewById(R.id.spacer);
+        if (spacer != null) spacer.setVisibility(View.VISIBLE);
+
+        // 3. Daten laden & Adapter setzen
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(requireContext());
         ArrayList<CustomItemsUtils.CustomItem> redirects = new ArrayList<>();
         try {
             redirects = CustomItemsUtils.getRedirects(sp);
@@ -47,7 +58,6 @@ public class CustomRedirectsDialog extends DialogFragment {
             Log.e("Redirects parsing", e.toString());
         }
 
-        // HIER ANGEPASST: context zuerst übergeben und Speicher-Lambda hinzugefügt
         adapter = new AdapterCustomList(requireContext(), redirects, list -> {
             try {
                 CustomItemsUtils.saveRedirects(list);
@@ -57,23 +67,37 @@ public class CustomRedirectsDialog extends DialogFragment {
         });
         recyclerView.setAdapter(adapter);
 
+        // 4. Dialog-Metadaten und Buttons zuweisen
         builder.setTitle(R.string.privacy_redirect_title);
         builder.setIcon(R.drawable.icon_redirect);
+        builder.setView(dialogView);
         builder.setNegativeButton(R.string.app_cancel, null);
         builder.setPositiveButton(R.string.create_new, null);
-        builder.setView(dialogView);
 
+        // 5. Divider initialisieren
+        View scrollDividerBottom = dialogView.findViewById(R.id.scrollDividerBottom);
+        View scrollDividerTop = dialogView.findViewById(R.id.scrollDividerTop);
+        if (scrollDividerBottom != null && scrollDividerTop != null) {
+            HelperUtils.setupDialogDividers(recyclerView, scrollDividerTop, scrollDividerBottom);
+        }
+
+        // 6. Dialog erstellen und formatieren
         AlertDialog dialog = builder.create();
         HelperUtils.setupDialog(requireContext(), dialog);
 
+        // Klick-Verhalten für "Erstellen" überschreiben
         dialog.setOnShowListener(dI -> {
             Button b = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-            b.setOnClickListener(view -> showCreateNewDialog());
+            if (b != null) {
+                b.setOnClickListener(view -> showCreateNewDialog(recyclerView));
+            }
         });
+
         return dialog;
     }
 
-    private void showCreateNewDialog() {
+
+    private void showCreateNewDialog(RecyclerView recyclerView) {
         MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext());
         View dialogView = View.inflate(getContext(), R.layout.create_new_redirect, null);
         TextInputEditText source = dialogView.findViewById(R.id.source);
@@ -82,26 +106,35 @@ public class CustomRedirectsDialog extends DialogFragment {
         TextInputLayout sourceLayout = dialogView.findViewById(R.id.sourceLayout);
         TextInputLayout targetLayout = dialogView.findViewById(R.id.targetLayout);
 
-        sourceLayout.setHint(getString(R.string.source));
-        targetLayout.setHint(getString(R.string.target));
+        if (sourceLayout != null) sourceLayout.setHint(getString(R.string.source));
+        if (targetLayout != null) targetLayout.setHint(getString(R.string.target));
 
         builder.setTitle(R.string.privacy_redirect_title);
         builder.setIcon(R.drawable.icon_redirect);
         builder.setNegativeButton(R.string.app_cancel, null);
+
         builder.setPositiveButton(R.string.app_ok, ((dialogInterface, i) -> {
-            String sourceText = Objects.requireNonNull(source.getText()).toString();
-            String targetText = Objects.requireNonNull(target.getText()).toString();
+            String sourceText = Objects.requireNonNull(source.getText()).toString().trim();
+            String targetText = Objects.requireNonNull(target.getText()).toString().trim();
+
             if (targetText.isEmpty() && sourceText.isEmpty()) {
                 NinjaToast.show(requireContext(), R.string.toast_input_empty);
                 return;
             }
+
             adapter.addRedirect(new CustomItemsUtils.CustomItem(sourceText, targetText));
             try {
                 CustomItemsUtils.saveRedirects(adapter.getRedirects());
+
+                // Automatisches Scrollen ans Ende der Liste erzwingen
+                if (recyclerView != null && adapter != null) {
+                    recyclerView.post(() -> recyclerView.scrollToPosition(adapter.getItemCount() - 1));
+                }
             } catch (JSONException e) {
                 throw new RuntimeException(e);
             }
         }));
+
         builder.setView(dialogView);
         AlertDialog dialog = builder.create();
         dialog.show();

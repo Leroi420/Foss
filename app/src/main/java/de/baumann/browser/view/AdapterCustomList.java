@@ -208,7 +208,7 @@ public class AdapterCustomList extends RecyclerView.Adapter<AdapterCustomList.Un
         HelperUtils.setupDialog(context, dialog);
     }
 
-    private void triggerSave() {
+    public void triggerSave() {
         if (saveListener != null) {
             try {
                 saveListener.onSave(redirects);

@@ -99,7 +99,6 @@
     <string name="setting_gesture_10">أغلق التبويب</string>
     <string name="setting_gesture_11">إظهار مفتاح الجلب</string>
     <string name="hint_database">هذا سيحذف البيانات الحالية. أواصل؟</string>
-    <string name="settings_data_restore">يعيد</string>
     <string name="toast_input_empty">لم تُدخل أي شيء.</string>
     <string name="toast_webview_forward">لا يمكن تحميل الموقع التالي</string>
     <string name="toast_restart">يجب عليك إعادة تشغيل المتصفح الحر\"FOSS Browser\" لتطبيق التغييرات. أغلق الآن؟</string>

@@ -35,7 +35,6 @@ public class Fragment_settings extends BasePreferenceFragment implements SharedP
 
         // Initialisiert das Icon direkt beim Laden des Fragments
         updateStartTabIcon("start_tab", sp);
-
         sp_ad_block = findPreference("ab_hosts");
         if (sp_ad_block != null) sp_ad_block.setSummary(AdBlock.getHostsDate(context));
 
@@ -45,15 +44,7 @@ public class Fragment_settings extends BasePreferenceFragment implements SharedP
         setClick("settings_data", Settings_Backup.class);
         setClick("settings_gesture", Settings_Gesture.class);
         setClick("settings_clear", Settings_Clear.class);
-
-        Preference edit_standard = findPreference("edit_standard");
-        if (edit_standard != null) {
-            edit_standard.setOnPreferenceClickListener(p -> {
-                sp.edit().putString("listToLoad", "standard").apply();
-                startActivity(new Intent(getActivity(), Settings_ProfileList.class));
-                return false;
-            });
-        }
+        setClick("edit_standard", Settings_ProfileList.class);
     }
 
     private void setClick(String key, Class<?> cls) {
@@ -121,15 +112,12 @@ public class Fragment_settings extends BasePreferenceFragment implements SharedP
     public void onSharedPreferenceChanged(final SharedPreferences sharedPreferences, String key) {
         if (key == null) return;
 
-        // Aktualisiert die Beschreibungstexte (und schaltet die ListPreferences passend an/aus)
         updatePrefSummary(findPreference(key));
-
-        // Wechselt live das Icon, falls "start_tab" geändert wurde
         updateStartTabIcon(key, sharedPreferences);
 
-        if (key.equals("sp_theme") || key.equals("useDynamicColor")) {
+        // Schutz vor NullPointerExceptions durch Umdrehen der equals-Abfrage
+        if ("sp_theme".equals(key) || "useDynamicColor".equals(key)) {
             sp.edit().putInt("restart_changed", 1).apply();
-            // Der doppelte Aufruf von updatePrefSummary(findPreference(key)) an dieser Stelle wurde entfernt!
         }
 
         if ("searchEngineSwitch".equals(key)) {
@@ -138,8 +126,16 @@ public class Fragment_settings extends BasePreferenceFragment implements SharedP
                 searchPref.setEnabled(!sharedPreferences.getBoolean(key, false));
             }
         }
+        // NEU: Wenn sich die AdBlock-Quelle ändert, laden wir die Liste sofort im Hintergrund neu
+        if ("ab_hosts".equals(key)) {
+            Context context = getActivity();
+            if (context != null) {
+                // Instanziiert die Klasse und erzwingt den Download von der neuen URL
+                new AdBlock(context).triggerHostsDownload(context);
+            }
+        }
     }
-
+    
     @Override
     public void onResume() {
         super.onResume();

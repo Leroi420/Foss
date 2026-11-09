@@ -2,7 +2,6 @@ package de.baumann.browser.activity;
 
 import de.baumann.browser.R;
 
-import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
@@ -14,20 +13,20 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.widget.NestedScrollView;
+import androidx.preference.PreferenceManager;
 
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.Objects;
 
+import de.baumann.browser.fragment.Fragment_settings_Clear;
 import de.baumann.browser.unit.BrowserUnit;
 import de.baumann.browser.unit.DeleteUtils;
 import de.baumann.browser.unit.HelperUtils;
 
 public class Settings_Clear extends AppCompatActivity {
 
-    private MaterialCheckBox cbCache, cbCookies, cbDatabase, cbSettings, cbOther, cbAutoDelete, cbHistory;
     private SharedPreferences prefs;
 
     @Override
@@ -48,18 +47,8 @@ public class Settings_Clear extends AppCompatActivity {
         assert scrollDividerBottom != null;
         HelperUtils.setupDialogDividers(scrollView, scrollDividerTop, scrollDividerBottom);
 
-        prefs = getSharedPreferences("clear_data_settings", Context.MODE_PRIVATE);
-        cbCache = findViewById(R.id.cb_cache);
-        cbCookies = findViewById(R.id.cb_cookies);
-        cbDatabase = findViewById(R.id.cb_database);
-        cbSettings = findViewById(R.id.cb_settings);
-        cbOther = findViewById(R.id.cb_other_webview);
-        cbAutoDelete = findViewById(R.id.cb_auto_delete_exit);
-        cbHistory = findViewById(R.id.cb_other_history);
+        prefs = PreferenceManager.getDefaultSharedPreferences(this);
         MaterialButton btnClearNow = findViewById(R.id.btn_clear_now);
-        loadPrefs();
-        setupCheckboxListeners();
-
         btnClearNow.setOnClickListener(v -> {
             CoordinatorLayout root = findViewById(R.id.root);
             Snackbar snackbarBottom = Snackbar.make(root, R.string.hint_database, Snackbar.LENGTH_SHORT);
@@ -68,41 +57,29 @@ public class Settings_Clear extends AppCompatActivity {
 
                 DeleteUtils.executeDeletion(
                         this,
-                        cbCache.isChecked(),
-                        cbCookies.isChecked(),
-                        cbDatabase.isChecked(),
-                        cbSettings.isChecked(),
-                        cbOther.isChecked(),
-                        cbHistory.isChecked()
+                        prefs.getBoolean("delete_cache", false),
+                        prefs.getBoolean("delete_cookies", false),
+                        prefs.getBoolean("delete_database", false),
+                        prefs.getBoolean("delete_settings", false),
+                        prefs.getBoolean("delete_other", false),
+                        prefs.getBoolean("delete_history", false)
                 );
 
-                if (cbSettings.isChecked()) {
+                if (prefs.getBoolean("delete_settings", false)) {
                     finish();
                 }
             });
 
             snackbarBottom.show();
         });
-    }
 
-    private void loadPrefs() {
-        cbCache.setChecked(prefs.getBoolean("delete_cache", false));
-        cbCookies.setChecked(prefs.getBoolean("delete_cookies", false));
-        cbDatabase.setChecked(prefs.getBoolean("delete_database", false));
-        cbSettings.setChecked(prefs.getBoolean("delete_settings", false));
-        cbOther.setChecked(prefs.getBoolean("delete_other", false));
-        cbAutoDelete.setChecked(prefs.getBoolean("auto_delete_exit", false));
-        cbHistory.setChecked(prefs.getBoolean("delete_history", false));
-    }
-
-    private void setupCheckboxListeners() {
-        cbCache.setOnCheckedChangeListener((b, checked) -> prefs.edit().putBoolean("delete_cache", checked).apply());
-        cbCookies.setOnCheckedChangeListener((b, checked) -> prefs.edit().putBoolean("delete_cookies", checked).apply());
-        cbHistory.setOnCheckedChangeListener((b, checked) -> prefs.edit().putBoolean("delete_history", checked).apply());
-        cbDatabase.setOnCheckedChangeListener((b, checked) -> prefs.edit().putBoolean("delete_database", checked).apply());
-        cbSettings.setOnCheckedChangeListener((b, checked) -> prefs.edit().putBoolean("delete_settings", checked).apply());
-        cbOther.setOnCheckedChangeListener((b, checked) -> prefs.edit().putBoolean("delete_other", checked).apply());
-        cbAutoDelete.setOnCheckedChangeListener((b, checked) -> prefs.edit().putBoolean("auto_delete_exit", checked).apply());
+        // OPTIMIERUNG: commit() reicht aus, da es sich um das initiale Laden im onCreate handelt
+        if (savedInstanceState == null) {
+            getSupportFragmentManager()
+                    .beginTransaction()
+                    .replace(R.id.content_frame, new Fragment_settings_Clear())
+                    .commit();
+        }
     }
 
     @Override

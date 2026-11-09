@@ -99,7 +99,6 @@
     <string name="setting_gesture_10">Tutup tab</string>
     <string name="setting_gesture_11">Tampilkan pengalihan cepat</string>
     <string name="hint_database">Ini akan menghapus data saat ini. Lanjutkan?</string>
-    <string name="settings_data_restore">Pulihkan</string>
     <string name="toast_input_empty">Anda belum memasukkan apa pun.</string>
     <string name="toast_webview_forward">Tidak bisa memuat situs selanjutnya</string>
     <string name="toast_restart">Anda harus memulai ulang \"FOSS Browser\" untuk mengaplikasikan perubahan. Tutup sekarang?</string>

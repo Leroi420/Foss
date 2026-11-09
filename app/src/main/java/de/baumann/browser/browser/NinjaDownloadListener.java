@@ -159,7 +159,7 @@ public class NinjaDownloadListener implements DownloadListener {
             builder.setNegativeButton(activity.getString(R.string.app_cancel), (dialog1, which) -> dialog1.cancel());
             builder.setView(dialogView);
             AlertDialog dialog = builder.create();
-            HelperUtils.setupCardView(activity, dialogView, filename, url, activity.getString(R.string.menu_save_as), dialog, true);
+            HelperUtils.setupCardView(activity, dialogView, filename, url, webView, activity.getString(R.string.menu_save_as), dialog, true);
             HelperUtils.setupDialog(activity, dialog);
             dialog.show();
         } catch (Exception e) {

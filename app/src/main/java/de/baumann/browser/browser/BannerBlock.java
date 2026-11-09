@@ -1,6 +1,5 @@
 package de.baumann.browser.browser;
 
-import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
@@ -15,7 +14,6 @@ import java.util.Calendar;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import de.baumann.browser.view.NinjaToast;
 
 public class BannerBlock {
     private static final String TAG = "BannerBlock";
@@ -45,21 +43,46 @@ public class BannerBlock {
             return;
         }
 
-        // 2. Wenn aktiv, fortfahren mit Download / Laden der Regeln
+        // 2. Wenn aktiv, prüfen ob der tägliche Check bereits gelaufen ist
+        long lastCheckTime = sp.getLong("banner_last_check_time", 0);
+        long currentTime = System.currentTimeMillis();
+        long oneDayInMillis = 24 * 60 * 60 * 1000L; // 24 Stunden in Millisekunden
+
+        // Wenn seit dem letzten Check weniger als ein Tag vergangen ist, überspringen wir das Update
+        if (currentTime - lastCheckTime < oneDayInMillis) {
+            // Falls die Config im Speicher leer ist, laden wir sie trotzdem aus der lokalen Datei
+            if (configString.isEmpty() && !isLoading) {
+                loadHosts(context);
+            }
+            return;
+        }
+
+        // 3. Fortfahren mit Download / Laden der Regeln (maximal einmal am Tag)
         File file = new File(context.getFilesDir(), FILE_NAME);
+        boolean checkPerformed = false;
 
         if (!file.exists()) {
             downloadBanners(context);
+            checkPerformed = true;
         } else {
             Calendar time = Calendar.getInstance();
             time.add(Calendar.DAY_OF_YEAR, -3);
             if (new java.util.Date(file.lastModified()).before(time.getTime())) {
                 if (sp.getBoolean("profileStandard_adBlock", true)) {
                     downloadBanners(context);
+                    checkPerformed = true;
                 }
             }
         }
-        if (configString.isEmpty() && !isLoading) loadHosts(context);
+
+        // Zeitstempel nur aktualisieren, wenn tatsächlich ein Update-Versuch stattgefunden hat
+        if (checkPerformed) {
+            sp.edit().putLong("banner_last_check_time", currentTime).apply();
+        }
+
+        if (configString.isEmpty() && !isLoading) {
+            loadHosts(context);
+        }
     }
 
     private static void loadHosts(final Context context) {
@@ -91,13 +114,7 @@ public class BannerBlock {
         // HIER ist die zentrale Stelle: Wenn schon geladen wird, sofort abbrechen!
         if (isDownloading) return;
         isDownloading = true;
-
-        // Der Toast wird jetzt garantiert nur genau einmal gefeuert
-        if (context instanceof Activity) {
-            ((Activity) context).runOnUiThread(() -> NinjaToast.show(context, "Downloading cookie-banner-rules."));
-        }
-
-
+        Log.d(TAG, "Downloading Mozilla cookie banner rules...");
         executor.execute(() -> {
             try {
                 Log.d(TAG, "Downloading Mozilla cookie banner rules...");

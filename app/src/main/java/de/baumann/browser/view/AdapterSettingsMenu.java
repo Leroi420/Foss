@@ -3,6 +3,8 @@ package de.baumann.browser.view;
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
+import android.annotation.SuppressLint;
+import android.content.Context;
 import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -32,13 +34,16 @@ public class AdapterSettingsMenu extends RecyclerView.Adapter<AdapterSettingsMen
         return new ViewHolder(view);
     }
 
+    @SuppressLint("DiscouragedApi")
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         MenuItem item = itemList.get(position);
+        Context context = holder.itemView.getContext();
+        String technicalKey = item.getTitle();
+        int stringResId = context.getResources().getIdentifier(technicalKey, "string", context.getPackageName());
 
-        holder.textView.setText(item.getTitle());
+        holder.textView.setText(context.getString(stringResId));
         holder.imageView.setImageResource(item.getIconResId());
-
         // 1. WICHTIG: Eventuelle alte Listener entfernen, bevor der Status gesetzt wird
         holder.checkBox.setVisibility(VISIBLE);
         holder.checkBox.setOnCheckedChangeListener(null);

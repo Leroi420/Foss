@@ -1,5 +1,7 @@
 package de.baumann.browser.view;
 
+import android.annotation.SuppressLint;
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -33,10 +35,15 @@ public class AdapterMenu extends RecyclerView.Adapter<AdapterMenu.ViewHolder> {
         return new ViewHolder(view);
     }
 
+    @SuppressLint("DiscouragedApi")
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         MenuItem item = gridItems.get(position);
-        holder.titleTextView.setText(item.getTitle());
+        Context context = holder.itemView.getContext();
+        // SPRACHSICHER: Wir suchen die echte String-Ressourcen-ID anhand des technischen Keys aus der JSON
+        String technicalKey = item.getTitle();
+        int stringResId = context.getResources().getIdentifier(technicalKey, "string", context.getPackageName());
+        holder.titleTextView.setText(context.getString(stringResId));
         holder.iconImageView.setImageResource(item.getIconResId());
         holder.itemView.setOnClickListener(v -> listener.onItemClick(item));
         holder.cardView.setCardBackgroundColor(android.graphics.Color.TRANSPARENT);

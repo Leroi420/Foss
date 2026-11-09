@@ -19,7 +19,6 @@
 
 package de.baumann.browser.unit;
 
-import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
@@ -28,30 +27,26 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
-import android.content.res.ColorStateList;
-import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
-import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.text.Spannable;
 import android.text.SpannableString;
-import android.text.SpannableStringBuilder;
-import android.text.Spanned;
 import android.text.TextUtils;
+import android.text.method.LinkMovementMethod;
 import android.text.style.ForegroundColorSpan;
-import android.text.style.StyleSpan;
+import android.text.util.Linkify;
 import android.util.TypedValue;
 import android.view.Gravity;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.inputmethod.InputMethodManager;
+import android.webkit.WebView;
 import android.widget.AbsListView;
 import android.widget.EditText;
 import android.widget.GridView;
@@ -69,8 +64,8 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.core.widget.NestedScrollView;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
 import java.util.ArrayList;
@@ -84,13 +79,13 @@ import java.util.regex.Pattern;
 import de.baumann.browser.R;
 import de.baumann.browser.activity.BrowserActivity;
 import de.baumann.browser.activity.Settings_Menu;
-import de.baumann.browser.browser.BrowserController;
 import de.baumann.browser.browser.List_standard;
 import de.baumann.browser.database.FaviconHelper;
 import de.baumann.browser.view.GridItem;
 import de.baumann.browser.view.MenuItem;
 import de.baumann.browser.view.NinjaToast;
 import de.baumann.browser.view.NinjaWebView;
+import de.baumann.browser.view.WebsiteInfoDialog;
 
 public class HelperUtils {
     private static SharedPreferences sp;
@@ -183,13 +178,15 @@ public class HelperUtils {
         if (activity == null || gridList == null) return;
         SharedPreferences preferences = getSp(activity);
 
+        // R.string.setting_theme_system wurde hier entfernt (jetzt 11 Elemente)
         int[] colorResIds = {
                 R.string.color_red, R.string.color_pink, R.string.color_purple, R.string.color_blue,
                 R.string.color_teal, R.string.color_green, R.string.color_lime, R.string.color_yellow,
-                R.string.color_orange, R.string.color_brown, R.string.color_grey, R.string.setting_theme_system
+                R.string.color_orange, R.string.color_brown, R.string.color_grey
         };
 
-        for (int i = 1; i <= 12; i++) {
+        // Die Schleife läuft jetzt nur noch bis 11 (i <= 11)
+        for (int i = 1; i <= 11; i++) {
             String suffix = String.format(java.util.Locale.US, "%02d", i);
             if (preferences.getBoolean("filter_" + suffix, true)) {
                 String defaultColorName = activity.getString(colorResIds[i - 1]);
@@ -198,6 +195,7 @@ public class HelperUtils {
             }
         }
     }
+
 
     public static void setFilterIcons(Context context, MaterialCardView ib_icon, long newIcon) {
         if (context == null || ib_icon == null) return;
@@ -312,29 +310,30 @@ public class HelperUtils {
         }
 
         if (list.isEmpty()) {
-            list.add(new MenuItem(context.getString(R.string.menu_openFav), R.drawable.icon_fav, true));
-            list.add(new MenuItem(context.getString(R.string.menu_fav), R.drawable.icon_fav_plus, true));
-            list.add(new MenuItem(context.getString(R.string.main_menu_new_tabOpen), R.drawable.icon_tab_plus, true));
-            list.add(new MenuItem(context.getString(R.string.main_menu_new_tab), R.drawable.icon_tab_background, true));
-            list.add(new MenuItem(context.getString(R.string.menu_closeTab), R.drawable.icon_tab_remove, true));
-            list.add(new MenuItem(context.getString(R.string.menu_other_searchSite), R.drawable.icon_search_site, true));
-            list.add(new MenuItem(context.getString(R.string.menu_reload), R.drawable.icon_refresh, true));
-            list.add(new MenuItem(context.getString(R.string.menu_share_link), R.drawable.icon_share, true));
-            list.add(new MenuItem(context.getString(R.string.menu_shareClipboard), R.drawable.icon_clipboard, true));
-            list.add(new MenuItem(context.getString(R.string.dialog_postOnWebsite), R.drawable.icon_post, true));
-            list.add(new MenuItem(context.getString(R.string.menu_save_bookmark), R.drawable.icon_bookmark, true));
-            list.add(new MenuItem(context.getString(R.string.menu_save_pdf), R.drawable.icon_file, true));
-            list.add(new MenuItem(context.getString(R.string.menu_save_as), R.drawable.icon_menu_save, true));
-            list.add(new MenuItem(context.getString(R.string.menu_shareOpenWith), R.drawable.icon_share_open_with, true));
-            list.add(new MenuItem(context.getString(R.string.menu_sc), R.drawable.icon_home, true));
-            list.add(new MenuItem(context.getString(R.string.menu_download), R.drawable.icon_download, true));
-            list.add(new MenuItem(context.getString(R.string.setting_label), R.drawable.icon_settings, true));
-            list.add(new MenuItem(context.getString(R.string.menu_restart), R.drawable.icon_restart, true));
-            list.add(new MenuItem(context.getString(R.string.menu_quit), R.drawable.icon_close, true));
-            list.add(new MenuItem(context.getString(R.string.menu_edit), R.drawable.icon_edit, true));
-            list.add(new MenuItem(context.getString(R.string.menu_delete), R.drawable.icon_delete, true));
-            list.add(new MenuItem(context.getString(R.string.menu_delete_entry), R.drawable.icon_delete_alt, true));
-            list.add(new MenuItem(context.getString(R.string.app_help), R.drawable.icon_help, true));
+            // SPRACHSICHER: Wir speichern die festen XML-String-Keys statt den übersetzten Texten!
+            list.add(new MenuItem("menu_openFav", R.drawable.icon_fav, true));
+            list.add(new MenuItem("menu_fav", R.drawable.icon_fav_plus, true));
+            list.add(new MenuItem("main_menu_new_tabOpen", R.drawable.icon_tab_plus, true));
+            list.add(new MenuItem("main_menu_new_tab", R.drawable.icon_tab_background, true));
+            list.add(new MenuItem("menu_closeTab", R.drawable.icon_tab_remove, true));
+            list.add(new MenuItem("menu_other_searchSite", R.drawable.icon_search_site, true));
+            list.add(new MenuItem("menu_reload", R.drawable.icon_refresh, true));
+            list.add(new MenuItem("menu_share_link", R.drawable.icon_share, true));
+            list.add(new MenuItem("menu_shareClipboard", R.drawable.icon_clipboard, true));
+            list.add(new MenuItem("dialog_postOnWebsite", R.drawable.icon_post, true));
+            list.add(new MenuItem("menu_save_bookmark", R.drawable.icon_bookmark, true));
+            list.add(new MenuItem("menu_save_pdf", R.drawable.icon_file, true));
+            list.add(new MenuItem("menu_save_as", R.drawable.icon_menu_save, true));
+            list.add(new MenuItem("menu_shareOpenWith", R.drawable.icon_share_open_with, true));
+            list.add(new MenuItem("menu_sc", R.drawable.icon_home, true));
+            list.add(new MenuItem("menu_download", R.drawable.icon_download, true));
+            list.add(new MenuItem("setting_label", R.drawable.icon_settings, true));
+            list.add(new MenuItem("menu_restart", R.drawable.icon_restart, true));
+            list.add(new MenuItem("menu_quit", R.drawable.icon_close, true));
+            list.add(new MenuItem("menu_edit", R.drawable.icon_edit, true));
+            list.add(new MenuItem("menu_delete", R.drawable.icon_delete, true));
+            list.add(new MenuItem("menu_delete_entry", R.drawable.icon_delete_alt, true));
+            list.add(new MenuItem("app_help", R.drawable.icon_help, true));
 
             try {
                 org.json.JSONArray jsonArray = new org.json.JSONArray();
@@ -351,117 +350,62 @@ public class HelperUtils {
             }
         }
     }
-    public static void showCustomSnackbarWithTwoActions(
-            Context context, View parentView, View anchorView, String title, String text, String link,
-            int firstIconResId, BooleanSupplier firstActionListener,
-            int secondIconResId, BooleanSupplier secondActionListener) {
 
-        SpannableStringBuilder snackbarText = new SpannableStringBuilder();
-        if (title != null && !title.isEmpty()) {
-            snackbarText.append(title).setSpan(new StyleSpan(Typeface.BOLD), 0, title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
+    public static void showCustomMaterialDialogWithTwoActions(
+            Context context, int dialogIconResId, String title, String text, String link,
+            BooleanSupplier positiveActionListener, BooleanSupplier negativeActionListener) {
+
+        // 1. Text und Link für die Nachricht zusammenbauen
+        StringBuilder dialogMessage = new StringBuilder();
         if (!TextUtils.isEmpty(text)) {
-            if (!snackbarText.toString().isEmpty()) {
-                snackbarText.append("\n\n");
+            dialogMessage.append(text);
+        }
+        if (!TextUtils.isEmpty(link)) {
+            if (!android.text.TextUtils.isEmpty(dialogMessage)) {
+                dialogMessage.append("\n\n");
             }
-            snackbarText.append(text);
+            dialogMessage.append(link);
         }
 
-        int currentNightMode = context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-        int backgroundColor = (currentNightMode == Configuration.UI_MODE_NIGHT_YES) ? Color.parseColor("#E0E0E0") : Color.parseColor("#323232");
-        ColorStateList contentColor = ColorStateList.valueOf((currentNightMode == Configuration.UI_MODE_NIGHT_YES) ? Color.BLACK : Color.WHITE);
+        // 2. Dialog mit Titel und dem Standard-Icon aufbauen
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(context)
+                .setTitle(title)
+                .setMessage(dialogMessage.toString())
+                .setCancelable(true);
 
-        TypedValue typedValue = new TypedValue();
-        context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorPrimaryInverse, typedValue, true);
-        int inversePrimaryColor = typedValue.data;
-
-        @SuppressLint("InflateParams") View customView = LayoutInflater.from(context).inflate(R.layout.custom_snackbar, null);
-        GradientDrawable shape = new GradientDrawable();
-        shape.setShape(GradientDrawable.RECTANGLE);
-        shape.setColor(backgroundColor);
-        shape.setCornerRadius(60f);
-        customView.setBackground(shape);
-
-        TextView textView = customView.findViewById(R.id.custom_snackbar_text);
-        TextView urlTextView = customView.findViewById(R.id.custom_snackbar_url);
-        NestedScrollView scrollView = customView.findViewById(R.id.snackbar_scrollview);
-
-        Snackbar snackbar = Snackbar.make(parentView, "", Snackbar.LENGTH_INDEFINITE);
-        if (anchorView != null) snackbar.setAnchorView(anchorView);
-
-        ViewGroup layout = (ViewGroup) snackbar.getView();
-        layout.removeAllViews();
-        layout.setPadding(0, 0, 0, 0);
-        layout.setBackgroundColor(Color.TRANSPARENT);
-
-        if (textView != null) {
-            textView.setText(snackbarText);
-            textView.setTextColor(contentColor.getDefaultColor());
-            textView.setTextIsSelectable(true);
+        // Setzt das normale Icon aus deinem drawable-Ordner, falls übergeben (ungleich 0)
+        if (dialogIconResId != 0) {
+            builder.setIcon(dialogIconResId);
         }
 
-        if (urlTextView != null) {
-            if (link != null && !link.isEmpty()) {
-                urlTextView.setVisibility(View.VISIBLE);
-                urlTextView.setText(link);
-                urlTextView.setTextColor(inversePrimaryColor);
-
-                ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) urlTextView.getLayoutParams();
-                if (params != null) {
-                    params.topMargin = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16, context.getResources().getDisplayMetrics());
-                    urlTextView.setLayoutParams(params);
-                }
-
-                if (!link.startsWith("data:") && !link.startsWith("blob:")) {
-                    urlTextView.setClickable(true);
-                    urlTextView.setFocusable(true);
-                    context.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, typedValue, true);
-                    urlTextView.setBackgroundResource(typedValue.resourceId);
-
-                    urlTextView.setOnClickListener(v -> {
-                        BrowserController browserController = NinjaWebView.getBrowserController();
-                        if (browserController != null) {
-                            browserController.hideOverflow();
-                            browserController.showOverflow(null, urlTextView, 1, title, link, null, null, 0);
-                        }
-                        snackbar.dismiss();
-                    });
-                }
-            } else {
-                urlTextView.setVisibility(View.GONE);
-            }
-        }
-
-        if (scrollView != null && textView != null) {
-            scrollView.post(() -> {
-                int maxPx = (parentView.getHeight() * 2) / 3;
-                if (scrollView.getHeight() > maxPx) {
-                    scrollView.getLayoutParams().height = maxPx;
-                    scrollView.requestLayout();
+        // 3. Positiver Button (OK)
+        if (positiveActionListener != null) {
+            builder.setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                if (positiveActionListener.getAsBoolean()) {
+                    dialog.dismiss();
                 }
             });
         }
 
-        MaterialButton firstButton = customView.findViewById(R.id.custom_btn_one);
-        if (firstButton != null && firstIconResId != 0) {
-            firstButton.setIconResource(firstIconResId);
-            firstButton.setIconTint(contentColor);
-            if (firstActionListener != null) {
-                firstButton.setOnClickListener(v -> { if (firstActionListener.getAsBoolean()) snackbar.dismiss(); });
-            }
+        // 4. Negativer Button (Abbrechen)
+        if (negativeActionListener != null) {
+            builder.setNegativeButton(android.R.string.cancel, (dialog, which) -> {
+                if (negativeActionListener.getAsBoolean()) {
+                    dialog.dismiss();
+                }
+            });
         }
 
-        MaterialButton secondButton = customView.findViewById(R.id.custom_btn_two);
-        if (secondButton != null && secondIconResId != 0) {
-            secondButton.setIconResource(secondIconResId);
-            secondButton.setIconTint(contentColor);
-            if (secondActionListener != null) {
-                secondButton.setOnClickListener(v -> { if (secondActionListener.getAsBoolean()) snackbar.dismiss(); });
-            }
-        }
+        // 5. Dialog anzeigen
+        androidx.appcompat.app.AlertDialog dialog = builder.show();
+        HelperUtils.setupDialog(context, dialog);
 
-        layout.addView(customView, 0);
-        snackbar.show();
+        // 6. Links im Text automatisch klickbar machen
+        TextView messageTextView = dialog.findViewById(android.R.id.message);
+        if (messageTextView != null) {
+            Linkify.addLinks(messageTextView, Linkify.WEB_URLS | Linkify.EMAIL_ADDRESSES);
+            messageTextView.setMovementMethod(LinkMovementMethod.getInstance());
+        }
     }
 
     public static void makeSnackbarRound(Snackbar snackbar) {
@@ -483,13 +427,14 @@ public class HelperUtils {
         snackbar.setTextMaxLines(100);
     }
 
-    public static void setupCardView(Activity activity, View rootLayout, String title, String url, String u, Dialog dialog, boolean show) {
+    public static void setupCardView(Activity activity, View rootLayout, String title, String url, WebView webView, String u, Dialog dialog, boolean show) {
 
         LinearLayout textGroup = rootLayout.findViewById(R.id.textGroup);
         TextView overflowURL = rootLayout.findViewById(R.id.overflowURL);
         TextView overflowMessage = rootLayout.findViewById(R.id.overflowMessage);
         TextView menuTitle = rootLayout.findViewById(R.id.overflowTitle);
         FloatingActionButton buttonProfile = rootLayout.findViewById(R.id.buttonProfile);
+
 
         String onlyURL = (url != null && url.contains("http")) ? url.substring(url.indexOf("http")) : url;
 
@@ -505,14 +450,7 @@ public class HelperUtils {
         }
 
         if (textGroup != null && url != null) {
-            textGroup.setOnClickListener(v -> showCustomSnackbarWithTwoActions(
-                    activity, rootLayout, null, title, "", url,
-                    R.drawable.icon_share, () -> {
-                        NinjaWebView.getBrowserController().shareLink(HelperUtils.domain(url), url);
-                        return true;
-                    },
-                    R.drawable.icon_close, () -> true
-            ));
+            textGroup.setOnClickListener(view -> WebsiteInfoDialog.show(activity, webView, null, title, url));
         }
 
         if (buttonProfile != null && onlyURL != null) {
@@ -533,8 +471,11 @@ public class HelperUtils {
                 SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
                 preferences.edit().putString("profile", "profileStandard").apply();
                 NinjaWebView.getBrowserController().setProfileIcon(buttonProfile, url);
-                NinjaWebView.getBrowserController().reloadWebview();
-                if (!show) {
+                boolean isWhite = new List_standard(activity).isWhite(url);
+                if (!isWhite) {
+                    NinjaWebView.getBrowserController().reloadWebview();
+                }
+                if (dialog != null) {
                     dialog.cancel();
                 }
                 return true;
@@ -670,8 +611,6 @@ public class HelperUtils {
         }
         return null;
     }
-
-
 
     private static void toggleDivider(final View divider, boolean show) {
         // Wenn 'null' übergeben wurde, machen wir einfach gar nichts

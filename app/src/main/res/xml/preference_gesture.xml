@@ -5,6 +5,7 @@
     <PreferenceCategory android:icon="@drawable/icon_bookmark">
 
         <ListPreference
+            android:icon="@drawable/icon_long"
             android:defaultValue="18"
             android:entries="@array/setting_entries_gestures"
             android:entryValues="@array/setting_values_gestures"
@@ -12,6 +13,7 @@
             android:title="@string/setting_title_longPress" />
 
         <ListPreference
+            android:icon="@drawable/icon_up"
             android:defaultValue="04"
             android:entries="@array/setting_entries_gestures"
             android:entryValues="@array/setting_values_gestures"
@@ -19,6 +21,7 @@
             android:title="@string/setting_gesture_up" />
 
         <ListPreference
+            android:icon="@drawable/icon_down"
             android:defaultValue="05"
             android:entries="@array/setting_entries_gestures"
             android:entryValues="@array/setting_values_gestures"
@@ -26,6 +29,7 @@
             android:title="@string/setting_gesture_down" />
 
         <ListPreference
+            android:icon="@drawable/icon_left"
             android:defaultValue="03"
             android:entries="@array/setting_entries_gestures"
             android:entryValues="@array/setting_values_gestures"
@@ -33,6 +37,7 @@
             android:title="@string/setting_gesture_left" />
 
         <ListPreference
+            android:icon="@drawable/icon_right"
             android:defaultValue="02"
             android:entries="@array/setting_entries_gestures"
             android:entryValues="@array/setting_values_gestures"
@@ -44,6 +49,7 @@
     <PreferenceCategory android:icon="@drawable/icon_profile_standard">
 
         <ListPreference
+            android:icon="@drawable/icon_long"
             android:defaultValue="19"
             android:entries="@array/setting_entries_gestures"
             android:entryValues="@array/setting_values_gestures"
@@ -51,6 +57,7 @@
             android:title="@string/setting_title_longPress" />
 
         <ListPreference
+            android:icon="@drawable/icon_up"
             android:defaultValue="16"
             android:entries="@array/setting_entries_gestures"
             android:entryValues="@array/setting_values_gestures"
@@ -58,6 +65,7 @@
             android:title="@string/setting_gesture_up" />
 
         <ListPreference
+            android:icon="@drawable/icon_down"
             android:defaultValue="10"
             android:entries="@array/setting_entries_gestures"
             android:entryValues="@array/setting_values_gestures"
@@ -65,6 +73,7 @@
             android:title="@string/setting_gesture_down" />
 
         <ListPreference
+            android:icon="@drawable/icon_left"
             android:defaultValue="07"
             android:entries="@array/setting_entries_gestures"
             android:entryValues="@array/setting_values_gestures"
@@ -72,6 +81,7 @@
             android:title="@string/setting_gesture_left" />
 
         <ListPreference
+            android:icon="@drawable/icon_right"
             android:defaultValue="06"
             android:entries="@array/setting_entries_gestures"
             android:entryValues="@array/setting_values_gestures"

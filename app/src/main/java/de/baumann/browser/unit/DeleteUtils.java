@@ -2,11 +2,15 @@ package de.baumann.browser.unit;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Log;
 import android.webkit.CookieManager;
 import android.webkit.WebStorage;
 import android.webkit.WebView;
 import android.webkit.WebViewDatabase;
 import android.widget.Toast;
+
+import androidx.preference.PreferenceManager;
+
 import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
@@ -130,7 +134,7 @@ public class DeleteUtils {
 
     // Prüft beim App-Beenden, ob der Auto-Delete aktiv ist und führt ihn aus
     public static void checkAndExecuteAutoDelete(Context context) {
-        SharedPreferences prefs = context.getSharedPreferences("clear_data_settings", Context.MODE_PRIVATE);
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         if (prefs.getBoolean("auto_delete_exit", false)) {
             executeDeletion(
                     context,
@@ -141,6 +145,8 @@ public class DeleteUtils {
                     prefs.getBoolean("delete_other", false),
                     prefs.getBoolean("delete_history", false)
             );
+
+            Log.d("Autodelete", "Downloading Mozilla cookie banner rules...");
             Toast.makeText(context, "Daten beim Beenden automatisch bereinigt", Toast.LENGTH_SHORT).show();
         }
     }

@@ -10,8 +10,8 @@
     <com.google.android.material.divider.MaterialDivider
         android:layout_width="0.5dp"
         android:layout_height="@dimen/favicon_size"
-        android:layout_marginEnd="@dimen/spacing_xsmall"
-        android:layout_marginStart="@dimen/spacing_xsmall"
+        android:layout_marginEnd="@dimen/spacing_medium"
+        android:layout_marginStart="@dimen/spacing_medium"
         app:dividerColor="?attr/colorOnSurface" />
 
     <com.google.android.material.checkbox.MaterialCheckBox

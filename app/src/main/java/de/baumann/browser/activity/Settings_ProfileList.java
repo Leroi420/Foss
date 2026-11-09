@@ -150,7 +150,13 @@ public class Settings_ProfileList extends AppCompatActivity {
                             "_drm", "_desktop"
                     };
                     for (String key : sp.getAll().keySet()) {
+                        // NEU: Überspringe den Eintrag, wenn er mit "default" beginnt
+                        if (key != null && key.startsWith("default")) {
+                            continue;
+                        }
+
                         for (String suffix : suffixes) {
+                            assert key != null;
                             if (key.endsWith(suffix)) {
                                 editor.remove(key);
                                 break;
@@ -158,6 +164,7 @@ public class Settings_ProfileList extends AppCompatActivity {
                         }
                     }
                     editor.apply();
+
                     // 2. Datenbank leeren (Falls keine clearAll-Methode existiert, per Schleife)
                     if (listStandard != null) {
                         for (String domain : list) {

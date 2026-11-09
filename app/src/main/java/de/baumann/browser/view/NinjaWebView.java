@@ -365,11 +365,10 @@ public class NinjaWebView extends WebView implements AlbumController {
                 builderTrack.setView(dialogView);
 
                 AlertDialog dialogTrack = builderTrack.create();
-                HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogView, HelperUtils.domain(url), url, m, dialogTrack, true);
-
+                HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogView, HelperUtils.domain(url), url,this, m, dialogTrack, true);
+                HelperUtils.setupDialog(context, dialogTrack);
                 dialogTrack.show();
                 dialogTrack.setCancelable(false);
-                HelperUtils.setupDialog(context, dialogTrack);
 
                 GridView menu_grid = dialogView.findViewById(R.id.menu_grid);
                 final List<GridItem> gridList = new LinkedList<>();
@@ -418,11 +417,10 @@ public class NinjaWebView extends WebView implements AlbumController {
                             builder.setNegativeButton(context.getString(R.string.app_cancel), (dialog1, which) -> dialog1.cancel());
                             builder.setView(dialogEdit);
                             Dialog dialog = builder.create();
-                            HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogEdit, HelperUtils.domain(urlToLoad), urlToLoad, u, dialog, true);
-
+                            HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogEdit, HelperUtils.domain(urlToLoad), urlToLoad, this, u, dialog, true);
+                            HelperUtils.setupDialog(context, dialog);
                             dialog.setCancelable(false);
                             dialog.show();
-                            HelperUtils.setupDialog(context, dialog);
                             HelperUtils.showSoftKeyboard(input);
                             break;
                     }
@@ -450,10 +448,10 @@ public class NinjaWebView extends WebView implements AlbumController {
             String unSecure = url;
 
             AlertDialog dialog = builder.create();
-            HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogView, HelperUtils.domain(url), url, context.getString(R.string.toast_unsecured), dialog, true);
+            HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogView, HelperUtils.domain(url), url, this, context.getString(R.string.toast_unsecured), dialog, true);
+            HelperUtils.setupDialog(context, dialog);
             dialog.show();
             dialog.setCancelable(false);
-            HelperUtils.setupDialog(context, dialog);
 
             GridView menu_grid = dialogView.findViewById(R.id.menu_grid);
             final List<GridItem> gridList = new LinkedList<>();

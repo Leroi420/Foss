@@ -100,7 +100,6 @@
     <string name="setting_gesture_10">Затворите картицу</string>
     <string name="setting_gesture_11">Прикажи брзи прекидач</string>
     <string name="hint_database">Ово ће избрисати тренутне податке. Наставити?</string>
-    <string name="settings_data_restore">Обновити</string>
     <string name="toast_input_empty">Нисте ништа унели.</string>
     <string name="toast_webview_forward">Није могуће учитати следећу страницу</string>
     <string name="toast_restart">Морате поново покренути „ФОСС претраживач“ да бисте применили промене. Затвори сада?</string>

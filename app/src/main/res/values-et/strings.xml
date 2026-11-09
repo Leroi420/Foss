@@ -118,7 +118,6 @@
     <string name="setting_gesture_11">Näita kiirvalikut</string>
     <string name="title_appDatabase">Andmebaas</string>
     <string name="hint_database">Sellega kustutad olemasolevad andmed. Kas jätkame?</string>
-    <string name="settings_data_restore">Taasta</string>
     <string name="toast_input_empty">Palun sisesta midagi.</string>
     <string name="toast_webview_forward">Järgmist veebisaiti ei õnnestu laadida.</string>
     <string name="toast_quit">Kas sulgeme FOSS Brauseri?</string>

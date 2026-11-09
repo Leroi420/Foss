@@ -32,8 +32,8 @@ public class Settings_Menu extends AppCompatActivity {
     private AdapterSettingsMenu adapter;
     private SharedPreferences sharedPreferences;
 
-    public static final String PREF_NAME = "MenuPreferences";
-    public static final String KEY_LIST = "MenuList";
+    public static final String PREF_NAME = "Menu_Preferences";
+    public static final String KEY_LIST = "Menu_List";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
