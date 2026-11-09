@@ -50,6 +50,12 @@
             android:summary="@string/setting_title_dynColors" />
 
         <CheckBoxPreference
+            android:icon="@drawable/icon_show"
+            android:defaultValue="false"
+            android:key="start_overview"
+            android:summary="@string/setting_overView_onStart" />
+
+        <CheckBoxPreference
             android:icon="@drawable/icon_close"
             android:defaultValue="true"
             android:key="sp_close_browser_confirm"

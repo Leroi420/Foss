@@ -35,8 +35,12 @@ public class Fragment_settings extends BasePreferenceFragment implements SharedP
 
         // Initialisiert das Icon direkt beim Laden des Fragments
         updateStartTabIcon("start_tab", sp);
+
+        // NEU: Initialisiert die AdBlock-Summary direkt beim Start inklusive des aktuellen Listenwerts
         sp_ad_block = findPreference("ab_hosts");
-        if (sp_ad_block != null) sp_ad_block.setSummary(AdBlock.getHostsDate(context));
+        if (sp_ad_block != null) {
+            updateAdBlockSummary();
+        }
 
         setClick("settings_profile", Settings_Profile.class);
         setClick("settings_menu", Settings_Menu.class);
@@ -81,7 +85,11 @@ public class Fragment_settings extends BasePreferenceFragment implements SharedP
 
         if (p instanceof ListPreference listPref) {
             if (p.getSummaryProvider() == null) p.setSummary(listPref.getEntry());
-            if (sp_ad_block != null) sp_ad_block.setSummary(AdBlock.getHostsDate(requireContext()));
+
+            // Wenn die geänderte Preference die AdBlock-Liste selbst ist, aktualisieren wir sie
+            if ("ab_hosts".equals(p.getKey())) {
+                updateAdBlockSummary();
+            }
         }
 
         ListPreference theme = findPreference("sp_theme");
@@ -93,18 +101,27 @@ public class Fragment_settings extends BasePreferenceFragment implements SharedP
         }
     }
 
-    // Neue, wiederverwendbare Hilfsmethode für das Icon-Update
+    // Gekürzte und modernisierte Version mit Java Pattern Matching für den Switch
     private void updateStartTabIcon(String key, SharedPreferences sharedPreferences) {
         if (!"start_tab".equals(key)) return;
 
         Preference myPref = findPreference(key);
         if (myPref != null) {
-            String value = sharedPreferences.getString(key, "3");
-            switch (value) {
-                case "4" -> myPref.setIcon(R.drawable.icon_history);
-                case "5" -> myPref.setIcon(R.drawable.icon_tab);
-                default -> myPref.setIcon(R.drawable.icon_bookmark); // Deckt "3" und Fallbacks ab
-            }
+            int iconRes = switch (sharedPreferences.getString(key, "3")) {
+                case "4" -> R.drawable.icon_history;
+                case "5" -> R.drawable.icon_tab;
+                default  -> R.drawable.icon_bookmark;
+            };
+            myPref.setIcon(iconRes);
+        }
+    }
+
+    // Ausgelagerte Hilfsmethode, um Code-Duplikate zu vermeiden
+    private void updateAdBlockSummary() {
+        if (sp_ad_block instanceof ListPreference listPref) {
+            sp_ad_block.setSummary(AdBlock.getHostsDate(requireContext()) + ":\n" + listPref.getEntry());
+        } else if (sp_ad_block != null) {
+            sp_ad_block.setSummary(AdBlock.getHostsDate(requireContext()));
         }
     }
 
@@ -115,7 +132,6 @@ public class Fragment_settings extends BasePreferenceFragment implements SharedP
         updatePrefSummary(findPreference(key));
         updateStartTabIcon(key, sharedPreferences);
 
-        // Schutz vor NullPointerExceptions durch Umdrehen der equals-Abfrage
         if ("sp_theme".equals(key) || "useDynamicColor".equals(key)) {
             sp.edit().putInt("restart_changed", 1).apply();
         }
@@ -126,16 +142,15 @@ public class Fragment_settings extends BasePreferenceFragment implements SharedP
                 searchPref.setEnabled(!sharedPreferences.getBoolean(key, false));
             }
         }
-        // NEU: Wenn sich die AdBlock-Quelle ändert, laden wir die Liste sofort im Hintergrund neu
+
         if ("ab_hosts".equals(key)) {
             Context context = getActivity();
             if (context != null) {
-                // Instanziiert die Klasse und erzwingt den Download von der neuen URL
                 new AdBlock(context).triggerHostsDownload(context);
             }
         }
     }
-    
+
     @Override
     public void onResume() {
         super.onResume();

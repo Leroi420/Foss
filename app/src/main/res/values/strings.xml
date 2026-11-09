@@ -96,6 +96,7 @@
     <string name="setting_label">Settings</string>
     <string name="setting_menu">Menu</string>
     <string name="setting_overView_onStart_title">Show on start</string>
+    <string name="setting_overView_onStart">Show overview on start</string>
     <string name="setting_summary_tabsReload">Reload last opened tabs, when starting FOSS Browser.</string>
     <string name="setting_summary_tabsRestore">Restore tabs, when FOSS Browser gets killed by the system.</string>
     <string name="setting_theme">Theme</string>
