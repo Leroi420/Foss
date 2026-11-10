@@ -51,6 +51,7 @@
         <item>@string/menu_download</item>
         <item>@string/album_title_bookmarks</item>
         <item>@string/album_title_history</item>
+        <item>@string/setting_gesture_12</item>
     </string-array>
 
     <string-array name="setting_values_gestures">
@@ -80,6 +81,7 @@
         <item>29</item>
         <item>30</item>
         <item>31</item>
+        <item>32</item>
     </string-array>
 
     <!-- Start tab -->

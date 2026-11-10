@@ -152,6 +152,7 @@
     <string name="setting_gesture_09">Neuen Tab öffnen</string>
     <string name="setting_gesture_10">Tab schließen</string>
     <string name="setting_gesture_11">Schnellumschalter anzeigen</string>
+    <string name="setting_gesture_12">Infodialog</string>
     <string name="setting_gesture_down">Nach unten wischen</string>
     <string name="setting_gesture_left">Nach links wischen</string>
     <string name="setting_gesture_right">Nach rechts wischen</string>

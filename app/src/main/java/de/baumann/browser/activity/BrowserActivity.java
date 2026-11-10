@@ -2233,105 +2233,104 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             case "01":
                 break;
             case "02":
-                if (BrowserActivity.ninjaWebView.canGoForward()) {
-                    BrowserActivity.ninjaWebView.stopLoading();
-                    final WebBackForwardList mWebBackForwardList = BrowserActivity.ninjaWebView.copyBackForwardList();
+                if (ninjaWebView.canGoForward()) {
+                    ninjaWebView.stopLoading();
+                    final WebBackForwardList mWebBackForwardList = ninjaWebView.copyBackForwardList();
                     final String historyUrl = mWebBackForwardList.getItemAtIndex(mWebBackForwardList.getCurrentIndex() + 1).getUrl();
-                    BrowserActivity.ninjaWebView.initPreferences(historyUrl);
-                    BrowserActivity.ninjaWebView.goForward();
+                    ninjaWebView.initPreferences(historyUrl);
+                    ninjaWebView.goForward();
                 }
                 else NinjaToast.show(this, R.string.toast_webview_forward);
                 break;
             case "03":
                 if (null != fullscreenHolder || null != customView || null != videoView) {
                     Log.v(TAG, "FOSS Browser in fullscreen mode");
-                } else if (BrowserActivity.ninjaWebView.canGoBack()){
-                    this.sp.edit().putBoolean("backPressed", true).apply();
-                    BrowserActivity.ninjaWebView.goBack();
-                } else this.removeAlbum(this.currentAlbumController);
+                } else if (ninjaWebView.canGoBack()){
+                    sp.edit().putBoolean("backPressed", true).apply();
+                    ninjaWebView.goBack();
+                } else this.removeAlbum(currentAlbumController);
                 break;
             case "04":
-                BrowserActivity.ninjaWebView.pageUp(true);
+                ninjaWebView.pageUp(true);
                 break;
             case "05":
-                BrowserActivity.ninjaWebView.pageDown(true);
+                ninjaWebView.pageDown(true);
                 break;
             case "06":
-                this.showAlbum(this.nextAlbumController(false));
+                showAlbum(nextAlbumController(false));
                 break;
             case "07":
-                this.showAlbum(this.nextAlbumController(true));
+                showAlbum(nextAlbumController(true));
                 break;
             case "08":
-                this.showOverview();
+                new Handler(Looper.getMainLooper()).postDelayed(this::showOverview, 100);
                 break;
             case "09":
-                this.addAlbum(this.getString(R.string.app_name), Objects.requireNonNull(this.sp.getString("favoriteURL", "https://codeberg.org/Gaukler_Faun/FOSS_Browser/wiki")), true);
+                addAlbum(getString(R.string.app_name), Objects.requireNonNull(sp.getString("favoriteURL", "https://codeberg.org/Gaukler_Faun/FOSS_Browser/wiki")), true);
                 break;
             case "10":
-                this.removeAlbum(this.currentAlbumController);
+                removeAlbum(currentAlbumController);
                 break;
             case "11":
-                this.overViewTab = this.getString(R.string.album_title_tab);
-                this.setSelectedTab();
-                this.showOverview();
+                overViewTab = getString(R.string.album_title_tab);
+                setSelectedTab();
+                new Handler(Looper.getMainLooper()).postDelayed(this::showOverview, 100);
                 break;
             case "12":
-                this.shareLink(BrowserActivity.ninjaWebView.getTitle(), Objects.requireNonNull(BrowserActivity.ninjaWebView.getUrl()));
+                shareLink(ninjaWebView.getTitle(), Objects.requireNonNull(ninjaWebView.getUrl()));
                 break;
             case "13":
-                this.searchOnSite();
+                searchOnSite();
                 break;
             case "14":
-                this.saveBookmark(BrowserActivity.ninjaWebView.getTitle(), url);
+                saveBookmark(ninjaWebView.getTitle(), url);
                 break;
             case "16":
-                BrowserActivity.ninjaWebView.reload();
+                ninjaWebView.reload();
                 break;
             case "17":
-                BrowserActivity.ninjaWebView.loadUrl(Objects.requireNonNull(this.sp.getString("favoriteURL", "https://codeberg.org/Gaukler_Faun/FOSS_Browser/wiki")));
+                ninjaWebView.loadUrl(Objects.requireNonNull(sp.getString("favoriteURL", "https://codeberg.org/Gaukler_Faun/FOSS_Browser/wiki")));
                 break;
             case "18":
-                this.bottom_navigation.setSelectedItemId(R.id.page_2);
-                this.showOverview();
-                this.showDialogFilter();
+                bottom_navigation.setSelectedItemId(R.id.page_2);
+                showDialogFilter();
                 break;
             case "19":
-                this.showDialogFastToggle(BrowserActivity.ninjaWebView.getTitle(), BrowserActivity.ninjaWebView.getUrl(), this.fab_menu);
+                showDialogFastToggle(BrowserActivity.ninjaWebView.getTitle(), ninjaWebView.getUrl(), fab_menu);
                 break;
             case "22":
-                this.sp.edit().putBoolean("sp_screenOn", !this.sp.getBoolean("sp_screenOn", false)).apply();
-                this.triggerRebirth(BrowserActivity.context);
+                sp.edit().putBoolean("sp_screenOn", !sp.getBoolean("sp_screenOn", false)).apply();
+                triggerRebirth(context);
                 break;
             case "24":
-                this.copyLink(BrowserActivity.ninjaWebView.getUrl());
+                copyLink(ninjaWebView.getUrl());
                 break;
             case "25":
-                final Intent settings = new Intent(this, Settings_Activity.class);
-                this.startActivity(settings);
+                final Intent settings = new Intent(context, Settings_Activity.class);
+                startActivity(settings);
                 break;
             case "26":
-                this.doubleTapsQuit();
+                doubleTapsQuit();
                 break;
             case "27":
-                this.sp.edit().putString("profile", "profileStandard").apply();
-                BrowserActivity.ninjaWebView.reload();
+                sp.edit().putString("profile", "profileStandard").apply();
+                ninjaWebView.reload();
                 break;
             case "29":
-                this.startActivity(Intent.createChooser(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS), null));
+                startActivity(Intent.createChooser(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS), null));
                 break;
             case "30":
-                this.overViewTab = this.getString(R.string.album_title_bookmarks);
-                this.setSelectedTab();
-                this.showOverview();
+                overViewTab = getString(R.string.album_title_bookmarks);
+                setSelectedTab();
+                new Handler(Looper.getMainLooper()).postDelayed(this::showOverview, 100);
                 break;
             case "31":
-                this.overViewTab = this.getString(R.string.album_title_history);
-                this.setSelectedTab();
-                this.showOverview();
+                overViewTab = getString(R.string.album_title_history);
+                setSelectedTab();
+                new Handler(Looper.getMainLooper()).postDelayed(this::showOverview, 100);
                 break;
             case "32":
-                BrowserActivity.ninjaWebView.loadUrl(this.sp.getString("favoriteURL", "https://codeberg.org/Gaukler_Faun/FOSS_Browser/wiki"));
+                WebsiteInfoDialog.show(activity, ninjaWebView, null, ninjaWebView.getTitle(), url);
                 break;
         }
     }

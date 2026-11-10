@@ -196,7 +196,6 @@ public class HelperUtils {
         }
     }
 
-
     public static void setFilterIcons(Context context, MaterialCardView ib_icon, long newIcon) {
         if (context == null || ib_icon == null) return;
         int iconIndex = (int) (newIcon & 15);

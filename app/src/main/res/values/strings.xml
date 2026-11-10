@@ -153,6 +153,7 @@
     <string name="setting_gesture_09">Open new tab</string>
     <string name="setting_gesture_10">Close tab</string>
     <string name="setting_gesture_11">Show fast toggle</string>
+    <string name="setting_gesture_12">Info dialog</string>
     <string name="setting_gesture_down">Swipe down</string>
     <string name="setting_gesture_left">Swipe left</string>
     <string name="setting_gesture_right">Swipe right</string>

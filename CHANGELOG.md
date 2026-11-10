@@ -11,6 +11,10 @@
 - fix: Custom User agent for Mobile and Desktop Mode in Seperate #1294
 - fix: Menu Editing Doesn't Work #1287
 - fix: New Tab Button Opens Another Instance Of The Same Tab #1296
+- fix: Back Gesture Always Closes App #1285
+- new: search for date
+- new: URL-info dialog (click on titke in menus)
+- new: delete all saved websites at once in settings
 
 
 ### v 24 Clara Gertrud Wichmann

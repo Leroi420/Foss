@@ -37,20 +37,6 @@
             android:layout_above="@+id/scrollDividerBottom"
             android:divider="@null" />
 
-        <TextView
-            android:id="@+id/whitelist_empty"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center|top"
-            android:layout_margin="20dp"
-            android:layout_below="@+id/scrollDividerTop"
-            android:layout_above="@+id/scrollDividerBottom"
-            android:gravity="center"
-            android:text="@string/list_empty"
-            android:textAppearance="?attr/textAppearanceBodyLarge"
-            android:textAllCaps="false"
-            android:visibility="gone" />
-
         <View
             android:id="@+id/scrollDividerBottom"
             android:layout_width="match_parent"

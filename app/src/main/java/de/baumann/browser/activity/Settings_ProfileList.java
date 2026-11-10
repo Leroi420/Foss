@@ -66,7 +66,6 @@ public class Settings_ProfileList extends AppCompatActivity {
         action.open(false);
         list = action.listDomains(RecordUnit.TABLE_STANDARD);
         action.close();
-        listView.setEmptyView(findViewById(R.id.whitelist_empty));
         //noinspection NullableProblems
         adapter = new AdapterProfileList(this, list) {
             @Override
