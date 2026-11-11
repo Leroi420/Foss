@@ -16,7 +16,7 @@
 - new: search for date
 - new: URL-info dialog (click on titke in menus)
 - new: delete all saved websites at once in settings
-- new: cat mode
+- new: cat mode 😺
 
 
 ### v 24 Clara Gertrud Wichmann
