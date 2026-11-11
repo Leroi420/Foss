@@ -5,6 +5,7 @@
 - fix: database improvements
 - fix: download improvements
 - fix: Adblock and cookie banner blocker improvements
+- fix: restore database
 - fix: Does not play DRM-protected media content #1301
 - fix: crash when pressing bottom bar when "Show on start" is set to "Opened Tabs" #1299
 - fix: Return Separate Option To Delete Browsing History #1297
@@ -15,6 +16,7 @@
 - new: search for date
 - new: URL-info dialog (click on titke in menus)
 - new: delete all saved websites at once in settings
+- new: cat mode
 
 
 ### v 24 Clara Gertrud Wichmann

@@ -79,6 +79,12 @@
             android:key="sp_restoreTabs"
             android:summary="@string/setting_summary_tabsRestore" />
 
+        <CheckBoxPreference
+            android:icon="@drawable/icon_cat"
+            android:defaultValue="false"
+            android:key="cat_mode_enabled"
+            android:summary="@string/cat_mode_enabled" />
+
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/setting_title_browser">

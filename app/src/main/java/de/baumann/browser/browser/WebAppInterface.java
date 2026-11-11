@@ -6,7 +6,6 @@ import android.os.Environment;
 import android.util.Base64;
 import android.util.Log;
 import android.webkit.JavascriptInterface;
-import android.widget.Toast;
 
 import androidx.annotation.Keep;
 
@@ -14,7 +13,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 
 import de.baumann.browser.R;
-import de.baumann.browser.view.NinjaToast;
+import de.baumann.browser.view.CatToast;
 
 @Keep
 public class WebAppInterface {
@@ -56,12 +55,12 @@ public class WebAppInterface {
                 fos.flush();
             }
             String text = mContext.getString(R.string.app_done) + ". " + mContext.getString(R.string.menu_download) + "?";
-            NinjaToast.show(mContext, text);
+            CatToast.show(mContext, text, 1);
         } catch (Exception e) {
             Log.e("FOSS Browser", "Blob-Speicherfehler: " + e.getMessage());
             if (mContext instanceof Activity activity) {
                 activity.runOnUiThread(() ->
-                        Toast.makeText(mContext, mContext.getString(R.string.app_error) + ": " + e.getLocalizedMessage(), Toast.LENGTH_SHORT).show()
+                        CatToast.show(mContext,  mContext.getString(R.string.app_error) + ": " + e.getLocalizedMessage(), 2)
                 );
             }
         }

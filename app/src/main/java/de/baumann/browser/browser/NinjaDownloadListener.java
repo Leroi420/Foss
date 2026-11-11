@@ -28,7 +28,7 @@ import java.time.format.DateTimeFormatter;
 import de.baumann.browser.R;
 import de.baumann.browser.unit.BrowserUnit;
 import de.baumann.browser.unit.HelperUtils;
-import de.baumann.browser.view.NinjaToast;
+import de.baumann.browser.view.CatToast;
 import de.baumann.browser.view.NinjaWebView;
 
 public class NinjaDownloadListener implements DownloadListener {
@@ -102,7 +102,7 @@ public class NinjaDownloadListener implements DownloadListener {
 
                 final String finalFileName = title + extInput;
                 if (title.isEmpty() || extInput.isEmpty() || extInput.equals(".")) {
-                    NinjaToast.show(activity, activity.getString(R.string.toast_input_empty));
+                    CatToast.show(activity, activity.getString(R.string.toast_input_empty), 3);
                     return;
                 }
                 // VERARBEITUNG NACH DEM OK-KLICK
@@ -194,7 +194,7 @@ public class NinjaDownloadListener implements DownloadListener {
                 if (webView != null) {
                     webView.post(() -> {
                         String text = context.getString(R.string.app_done) + ". " + context.getString(R.string.menu_download) + "?";
-                        NinjaToast.show(context, text);
+                        CatToast.show(context, text, 1);
                     });
                 }
             } catch (Exception e) {

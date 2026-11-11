@@ -57,7 +57,7 @@ public class NinjaWebView extends WebView implements AlbumController {
     private Context context;
     private boolean stopped;
     private AdapterTabs album;
-    private AlbumController predecessor = null;
+    private AlbumController predecessor;
     private NinjaWebViewClient webViewClient;
     private NinjaWebChromeClient webChromeClient;
     private NinjaDownloadListener downloadListener;
@@ -66,7 +66,7 @@ public class NinjaWebView extends WebView implements AlbumController {
     private Bitmap favicon;
     private static SharedPreferences sp;
     private boolean foreground;
-    private static BrowserController browserController = null;
+    private static BrowserController browserController;
 
     public NinjaWebView(Context context, AttributeSet attrs) {
         super(context, attrs);

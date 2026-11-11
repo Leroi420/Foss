@@ -37,8 +37,8 @@ import de.baumann.browser.database.Record;
 import de.baumann.browser.database.RecordAction;
 import de.baumann.browser.unit.BrowserUnit;
 import de.baumann.browser.unit.HelperUtils;
-import de.baumann.browser.unit.RecordUnit;
-import de.baumann.browser.view.NinjaToast;
+import de.baumann.browser.database.RecordUnit;
+import de.baumann.browser.view.CatToast;
 import de.baumann.browser.view.NinjaWebView;
 
 public class NinjaWebViewClient extends WebViewClient {
@@ -58,7 +58,7 @@ public class NinjaWebViewClient extends WebViewClient {
     @Override
     public boolean onRenderProcessGone (WebView view, RenderProcessGoneDetail detail){
         String text = context.getString(R.string.app_error) + ": " + detail.toString();
-        NinjaToast.show(context, text);
+        CatToast.show(context, text, 2);
         view.reload();
         return true;
     }
@@ -415,7 +415,6 @@ public class NinjaWebViewClient extends WebViewClient {
                     """, null);
 
             //Spoof screen resolution, color depth: set values like in Tor browser, random values for device memory, hardwareConcurrency, remove battery, network connection, keyboard, media devices info, prevent sendBeacon
-
             //noinspection ConcatenationWithEmptyString
             view.evaluateJavascript("" +
                     "Object.defineProperty(window, 'devicePixelRatio',{value:1});" +
@@ -481,7 +480,7 @@ public class NinjaWebViewClient extends WebViewClient {
         final Uri uri = request.getUrl();
         String url = uri.toString();
         if (url.startsWith("http:") || url.startsWith("https:")) {
-            //view.loadUrl(url);
+
             String mCurrentUrl = sp.getString("mCurrentUrl", "");
             if(url.equals(mCurrentUrl) && sp.getBoolean("backPressed", false)) {
                 String historyUrl="";
@@ -503,12 +502,6 @@ public class NinjaWebViewClient extends WebViewClient {
 
             // 2. Sicherheits-Check für alle anderen file:// URLs
             if (url.startsWith("file://")) {
-                // Option A: Einfach blockieren, damit es nicht abstürzt
-                // return true;
-
-                // Option B: Wenn du lokale Dateien absichtlich teilen willst,
-                // musst du sie über den FileProvider jagen (wie in der vorherigen Nachricht beschrieben).
-                // Für den Google-Fehler reicht es aber, das oben in Schritt 1 abzufangen.
                 return true;
             }
 
@@ -534,19 +527,18 @@ public class NinjaWebViewClient extends WebViewClient {
     public void onFormResubmission(WebView view, @NonNull final Message doNotResend, final Message resend) {
         HelperUtils.showCustomMaterialDialogWithTwoActions(
                 context,
-                0, // 0 bedeutet: Kein Icon oben neben dem Titel (oder setze z. B. R.drawable.icon_warning)
-                view.getTitle(), // Nutzt den Titel der aktuellen Webseite als Dialog-Überschrift
-                context.getString(R.string.dialog_content_resubmission), // Der Hinweistext
-                view.getUrl(), // Die URL der Seite wird automatisch als klickbarer Link angehängt
-                // Mehrzeilige Funktion für den positiven Button (Absenden wiederholen)
+                R.drawable.icon_alert,
+                view.getTitle(),
+                context.getString(R.string.dialog_content_resubmission),
+                view.getUrl(),
+
                 () -> {
                     resend.sendToTarget();
-                    return true; // Schließt den Dialog
+                    return true;
                 },
-                // Mehrzeilige Funktion für den negativen Button (Abbrechen / Nicht erneut senden)
                 () -> {
                     doNotResend.sendToTarget();
-                    return true; // Schließt den Dialog
+                    return true;
                 }
         );
     }
@@ -569,22 +561,20 @@ public class NinjaWebViewClient extends WebViewClient {
 
         HelperUtils.showCustomMaterialDialogWithTwoActions(
                 context,
-                R.drawable.icon_alert, // 0 für kein Icon (oder z.B. ein Warn-Icon wie R.drawable.ic_security_warning)
-                view.getTitle(), // Nutzt den Seitentitel als Überschrift
-                text, // Zeigt den genauen SSL-Fehler + deinen Hinweistext an
-                ninjaWebView.getUrl(), // Die betroffene URL wird klickbar angehängt
+                R.drawable.icon_alert,
+                view.getTitle(),
+                text,
+                ninjaWebView.getUrl(),
 
-                // Mehrzeilige Funktion für den positiven Button (Risiko akzeptieren & fortfahren)
                 () -> {
                     handler.proceed();
                     ninjaWebView.reload();
-                    return true; // Schließt den Dialog
+                    return true;
                 },
 
-                // Mehrzeilige Funktion für den negativen Button (Abbrechen / Verbindung trennen)
                 () -> {
                     handler.cancel();
-                    return true; // Schließt den Dialog
+                    return true;
                 }
         );
     }

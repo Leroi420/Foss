@@ -118,7 +118,7 @@ public class CustomRedirectsDialog extends DialogFragment {
             String targetText = Objects.requireNonNull(target.getText()).toString().trim();
 
             if (targetText.isEmpty() && sourceText.isEmpty()) {
-                NinjaToast.show(requireContext(), R.string.toast_input_empty);
+                CatToast.show(requireContext(), R.string.toast_input_empty, 3);
                 return;
             }
 

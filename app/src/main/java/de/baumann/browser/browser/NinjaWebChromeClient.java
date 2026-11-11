@@ -34,7 +34,7 @@ import de.baumann.browser.R;
 import de.baumann.browser.activity.BrowserActivity;
 import de.baumann.browser.unit.BrowserUnit;
 import de.baumann.browser.unit.HelperUtils;
-import de.baumann.browser.view.NinjaToast;
+import de.baumann.browser.view.CatToast;
 import de.baumann.browser.view.NinjaWebView;
 
 public class NinjaWebChromeClient extends WebChromeClient {
@@ -102,7 +102,7 @@ public class NinjaWebChromeClient extends WebChromeClient {
     @Override
     public boolean onConsoleMessage(ConsoleMessage consoleMessage) {
         if (consoleMessage.message().contains("NotAllowedError: Write permission denied.")) {  //this error occurs when user copies to clipboard
-            NinjaToast.show(ninjaWebView.getContext(), R.string.app_error_copy);
+            CatToast.show(ninjaWebView.getContext(), R.string.app_error_copy, 2);
             return true;
         }
         return false;

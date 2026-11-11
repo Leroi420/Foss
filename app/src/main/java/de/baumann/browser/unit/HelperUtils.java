@@ -81,9 +81,9 @@ import de.baumann.browser.activity.BrowserActivity;
 import de.baumann.browser.activity.Settings_Menu;
 import de.baumann.browser.browser.List_standard;
 import de.baumann.browser.database.FaviconHelper;
+import de.baumann.browser.view.CatToast;
 import de.baumann.browser.view.GridItem;
 import de.baumann.browser.view.MenuItem;
-import de.baumann.browser.view.NinjaToast;
 import de.baumann.browser.view.NinjaWebView;
 import de.baumann.browser.view.WebsiteInfoDialog;
 
@@ -434,7 +434,6 @@ public class HelperUtils {
         TextView menuTitle = rootLayout.findViewById(R.id.overflowTitle);
         FloatingActionButton buttonProfile = rootLayout.findViewById(R.id.buttonProfile);
 
-
         String onlyURL = (url != null && url.contains("http")) ? url.substring(url.indexOf("http")) : url;
 
         if (overflowURL != null) overflowURL.setText(onlyURL);
@@ -462,7 +461,7 @@ public class HelperUtils {
                 if (show) {
                     NinjaWebView.getBrowserController().showDialogFastToggle(HelperUtils.domain(url), url, buttonProfile);
                 } else {
-                    NinjaToast.show(activity, "\uD83D\uDC31 It is how it is.");
+                    CatToast.show(activity, "It is how it is.", 4);
                 }
             });
 

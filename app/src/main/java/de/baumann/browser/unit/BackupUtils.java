@@ -25,6 +25,7 @@ import java.util.zip.ZipOutputStream;
 
 import de.baumann.browser.database.Record;
 import de.baumann.browser.database.RecordAction;
+import de.baumann.browser.database.RecordUnit;
 
 public class BackupUtils {
     private static final String TAG = "BackupUtils";
@@ -109,10 +110,21 @@ public class BackupUtils {
             Log.w(TAG, "Datenbank-Verzeichnis existiert nicht.");
             return false;
         }
+
+        // Filtert alle Dateien, die mit "Ninja4.db" beginnen
+        File[] dbFiles = dbDir.listFiles((dir, name) -> name.startsWith("Ninja4.db"));
+        if (dbFiles == null || dbFiles.length == 0) {
+            Log.w(TAG, "Keine passenden Ninja4.db Dateien zum Sichern gefunden.");
+            return false;
+        }
+
         try (OutputStream outputStream = context.getContentResolver().openOutputStream(targetUri);
              ZipOutputStream zipOut = new ZipOutputStream(outputStream)) {
-            // Packt den Inhalt flach mit dem Ordnernamen "databases" als Basis
-            zipFileOrDirectory(dbDir, "databases", zipOut);
+
+            for (File file : dbFiles) {
+                // Speichert die Dateien im Zip unter "databases/Dateiname"
+                zipFileOrDirectory(file, "databases/" + file.getName(), zipOut);
+            }
             return true;
         } catch (IOException e) {
             Log.e(TAG, "Fehler beim Datenbank-Backup", e);
@@ -124,32 +136,35 @@ public class BackupUtils {
         File dbDir = new File(appDataDir, "databases");
         if (appDataDir == null) return false;
 
-        try (InputStream inputStream = context.getContentResolver().openInputStream(sourceUri)) {
-            if (inputStream == null) return false;
-
-            if (dbDir.exists()) {
-                try {
-                    deleteRecursive(dbDir.toPath());
-                } catch (IOException e) {
-                    System.err.println("Datenbank-Verzeichnis konnte nicht gelöscht werden: " + e.getMessage());
+        if (!dbDir.exists()) {
+            if (!dbDir.mkdirs()) {
+                Log.e(TAG, "Datenbank-Verzeichnis konnte nicht erstellt werden.");
+                return false;
+            }
+        } else {
+            File[] oldFiles = dbDir.listFiles((dir, name) -> name.startsWith("Ninja4.db"));
+            if (oldFiles != null) {
+                for (File oldFile : oldFiles) {
+                    if (!oldFile.delete()) {
+                        Log.w(TAG, "Alte Datei konnte nicht gelöscht werden: " + oldFile.getName());
+                    }
                 }
             }
+        }
+
+        try (InputStream inputStream = context.getContentResolver().openInputStream(sourceUri)) {
+            if (inputStream == null) return false;
 
             try (ZipInputStream zipIn = new ZipInputStream(inputStream)) {
                 ZipEntry entry = zipIn.getNextEntry();
                 boolean dataExtracted = false;
-
                 while (entry != null) {
                     String entryName = entry.getName();
-                    if (!entryName.isEmpty()) {
+                    if (entryName.startsWith("databases/Ninja4.db")) {
                         File outFile = new File(appDataDir, entryName);
-                        if (entry.isDirectory()) {
-                            // Erstellt das Verzeichnis (und alle Elternordner falls nötig)
-                            Files.createDirectories(outFile.toPath());
-                        } else {
+                        if (!entry.isDirectory()) {
                             File parent = outFile.getParentFile();
                             if (parent != null) {
-                                // Erstellt das Elternverzeichnis automatisch, falls es noch nicht existiert
                                 Files.createDirectories(parent.toPath());
                             }
                             try (FileOutputStream fos = new FileOutputStream(outFile)) {
@@ -165,6 +180,26 @@ public class BackupUtils {
                     zipIn.closeEntry();
                     entry = zipIn.getNextEntry();
                 }
+
+                // Wenn der Restore erfolgreich war, passen wir die Version an und löschen Einträge
+                if (dataExtracted) {
+                    try {
+                        // 1. ABSOLUTEN PFAD VERWENDEN: Holt den exakten Pfad zur entpackten Ninja4.db
+                        File dbFile = context.getDatabasePath("Ninja4.db");
+                        android.database.sqlite.SQLiteDatabase db = android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(dbFile, null);
+                        // 2. Alte Tabellen entfernen
+                        db.execSQL("DROP TABLE IF EXISTS GRID");
+                        db.execSQL("DROP TABLE IF EXISTS JAVASCRIPT");
+                        db.execSQL("DROP TABLE IF EXISTS COOKIE");
+                        db.delete("REMOTE", null, null);
+                        // 4. Version auf 5 zwingen
+                        db.setVersion(5);
+                        db.close();
+                        Log.i(TAG, "Datenbank-Restore erfolgreich: v5 erzwungen und STANDARD geleert.");
+                    } catch (Exception dbEx) {
+                        Log.e(TAG, "Fehler beim Bereinigen der Datenbank nach dem Restore", dbEx);
+                    }
+                }
                 return dataExtracted;
             }
         } catch (IOException e) {
@@ -172,6 +207,7 @@ public class BackupUtils {
             return false;
         }
     }
+
     public static boolean exportBookmarksToUri(Context context, Uri targetUri) {
         RecordAction action = new RecordAction(context);
         try {

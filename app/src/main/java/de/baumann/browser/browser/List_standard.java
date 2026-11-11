@@ -7,7 +7,7 @@ import java.util.List;
 
 import de.baumann.browser.database.RecordAction;
 import de.baumann.browser.unit.HelperUtils;
-import de.baumann.browser.unit.RecordUnit;
+import de.baumann.browser.database.RecordUnit;
 
 public class List_standard {
 
@@ -51,4 +51,16 @@ public class List_standard {
         action.close();
         listStandard.remove(domain);
     }
+
+    public synchronized void clearDomains() {
+        RecordAction action = new RecordAction(context);
+        action.open(true);
+        // 1. Löscht alle Einträge der Tabelle in der Datenbank
+        action.clearTable(RecordUnit.TABLE_STANDARD);
+        action.close();
+
+        // 2. Leert die Liste im Arbeitsspeicher
+        listStandard.clear();
+    }
+
 }

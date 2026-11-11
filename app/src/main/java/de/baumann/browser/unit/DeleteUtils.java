@@ -7,7 +7,6 @@ import android.webkit.CookieManager;
 import android.webkit.WebStorage;
 import android.webkit.WebView;
 import android.webkit.WebViewDatabase;
-import android.widget.Toast;
 
 import androidx.preference.PreferenceManager;
 
@@ -145,9 +144,7 @@ public class DeleteUtils {
                     prefs.getBoolean("delete_other", false),
                     prefs.getBoolean("delete_history", false)
             );
-
-            Log.d("Autodelete", "Downloading Mozilla cookie banner rules...");
-            Toast.makeText(context, "Daten beim Beenden automatisch bereinigt", Toast.LENGTH_SHORT).show();
+            Log.d("Autodelete", "Data cleared on start");
         }
     }
 }

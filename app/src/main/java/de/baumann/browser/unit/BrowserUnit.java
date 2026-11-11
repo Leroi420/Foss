@@ -33,6 +33,7 @@ import java.util.regex.Pattern;
 import de.baumann.browser.R;
 import de.baumann.browser.activity.BrowserActivity;
 import de.baumann.browser.database.RecordAction;
+import de.baumann.browser.database.RecordUnit;
 
 public class BrowserUnit {
 

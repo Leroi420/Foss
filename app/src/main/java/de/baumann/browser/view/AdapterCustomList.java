@@ -170,7 +170,7 @@ public class AdapterCustomList extends RecyclerView.Adapter<AdapterCustomList.Un
         if (BrowserUnit.isURL(finalUrl)) {
             BrowserUnit.intentURL(context, Uri.parse(finalUrl));
         } else {
-            NinjaToast.show(BrowserActivity.getAppContext(), R.string.app_error);
+            CatToast.show(BrowserActivity.getAppContext(), R.string.app_error, 2);
         }
     }
 

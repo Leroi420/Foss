@@ -16,8 +16,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
 
-import de.baumann.browser.unit.RecordUnit;
-
 public class RecordAction {
     public static final int HISTORY_ITEM = 0;
     public static final int BOOKMARK_ITEM = 2;

@@ -7,7 +7,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -22,6 +21,7 @@ import java.util.concurrent.Executors;
 import de.baumann.browser.R;
 import de.baumann.browser.unit.BackupUtils;
 import de.baumann.browser.unit.HelperUtils;
+import de.baumann.browser.view.CatToast;
 
 public class Fragment_settings_Backup extends PreferenceFragmentCompat {
 
@@ -47,7 +47,7 @@ public class Fragment_settings_Backup extends PreferenceFragmentCompat {
                             boolean success = BackupUtils.backupAllData(requireContext(), uri);
                             mainHandler.post(() -> {
                                 stopRunningState();
-                                showToast(success ? getString(R.string.app_done) : getString(R.string.app_error));
+                                CatToast.show(getContext(), success ? R.string.app_done : R.string.app_error, success ? 1 : 2);
                             });
                         });
                     }
@@ -72,10 +72,10 @@ public class Fragment_settings_Backup extends PreferenceFragmentCompat {
                                 mainHandler.post(() -> {
                                     stopRunningState();
                                     if (success) {
-                                        showToast(getString(R.string.menu_restart));
+                                        CatToast.show(getContext(), getString(R.string.menu_restart), 1);
                                         mainHandler.postDelayed(() -> BackupUtils.triggerAppRestart(requireActivity()), 1000);
                                     } else {
-                                        showToast(getString(R.string.app_error));
+                                        CatToast.show(getContext(), getString(R.string.app_error), 2);
                                     }
                                 });
                             });
@@ -98,7 +98,7 @@ public class Fragment_settings_Backup extends PreferenceFragmentCompat {
                             boolean success = BackupUtils.backupDatabasesOnly(requireContext(), uri);
                             mainHandler.post(() -> {
                                 stopRunningState();
-                                showToast(success ? "Datenbank-Backup erfolgreich gespeichert!" : "Fehler beim Datenbank-Backup.");
+                                CatToast.show(getContext(), success ? R.string.app_done : R.string.app_error, success ? 1 : 2);
                             });
                         });
                     }
@@ -121,12 +121,7 @@ public class Fragment_settings_Backup extends PreferenceFragmentCompat {
                                 boolean success = BackupUtils.restoreDatabasesOnly(requireContext(), uri);
                                 mainHandler.post(() -> {
                                     stopRunningState();
-                                    if (success) {
-                                        showToast(getString(R.string.menu_restart));
-                                        mainHandler.postDelayed(() -> BackupUtils.triggerAppRestart(requireActivity()), 1000);
-                                    } else {
-                                        showToast(getString(R.string.app_error));
-                                    }
+                                    CatToast.show(getContext(), success ? R.string.menu_restart : R.string.app_error, success ? 1 : 2);
                                 });
                             });
                         });
@@ -148,7 +143,7 @@ public class Fragment_settings_Backup extends PreferenceFragmentCompat {
                             boolean success = BackupUtils.exportBookmarksToUri(requireContext(), uri);
                             mainHandler.post(() -> {
                                 stopRunningState();
-                                showToast(success ? getString(R.string.app_done) : getString(R.string.app_error));
+                                CatToast.show(getContext(), success ? R.string.app_done : R.string.app_error, success ? 1 : 2);
                             });
                         });
                     }
@@ -172,7 +167,7 @@ public class Fragment_settings_Backup extends PreferenceFragmentCompat {
                                 boolean success = BackupUtils.importBookmarksFromUri(requireContext(), uri);
                                 mainHandler.post(() -> {
                                     stopRunningState();
-                                    showToast(success ? getString(R.string.app_done) : getString(R.string.app_error));
+                                    CatToast.show(getContext(), success ? R.string.app_done : R.string.app_error, success ? 1 : 2);
                                 });
                             });
                         });
@@ -274,12 +269,6 @@ public class Fragment_settings_Backup extends PreferenceFragmentCompat {
         if (prefRestoreDb != null) prefRestoreDb.setEnabled(enabled);
         if (prefExportBookmarks != null) prefExportBookmarks.setEnabled(enabled);
         if (prefImportBookmarks != null) prefImportBookmarks.setEnabled(enabled);
-    }
-
-    private void showToast(String message) {
-        if (getContext() != null) {
-            Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
-        }
     }
 
     @Override

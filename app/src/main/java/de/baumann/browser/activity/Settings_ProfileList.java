@@ -34,9 +34,9 @@ import de.baumann.browser.database.FaviconHelper;
 import de.baumann.browser.database.RecordAction;
 import de.baumann.browser.unit.BrowserUnit;
 import de.baumann.browser.unit.HelperUtils;
-import de.baumann.browser.unit.RecordUnit;
-import de.baumann.browser.view.NinjaToast;
+import de.baumann.browser.database.RecordUnit;
 import de.baumann.browser.view.AdapterProfileList;
+import de.baumann.browser.view.CatToast;
 
 public class Settings_ProfileList extends AppCompatActivity {
 
@@ -102,7 +102,7 @@ public class Settings_ProfileList extends AppCompatActivity {
                                 editor.remove(domain + key);
                             }
                             editor.apply();
-                            NinjaToast.show(Settings_ProfileList.this, R.string.app_done);
+                            CatToast.show(Settings_ProfileList.this, R.string.app_done, 1);
                         } catch (Exception e) {
                             Log.i(TAG, "dialogCustomSearches:" + e);
                         }
@@ -163,20 +163,15 @@ public class Settings_ProfileList extends AppCompatActivity {
                         }
                     }
                     editor.apply();
-
-                    // 2. Datenbank leeren (Falls keine clearAll-Methode existiert, per Schleife)
-                    if (listStandard != null) {
-                        for (String domain : list) {
-                            listStandard.removeDomain(domain);
-                        }
-                    }
+                    // 2. Datenbank leeren
+                    listStandard.clearDomains();
                     // 3. Lokale Liste leeren
                     list.clear();
                     // 4. UI/Adapter aktualisieren
                     if (adapter != null) { // Ersetze 'adapter' mit dem Namen deiner Adapter-Variable
                         adapter.notifyDataSetChanged();
                     }
-                    NinjaToast.show(Settings_ProfileList.this, R.string.app_done);
+                    CatToast.show(this, R.string.app_done, 1);
                 } catch (Exception e) {
                     Log.i(TAG, "clearAllFromMenu: " + e);
                 }

@@ -109,6 +109,7 @@
     <string name="setting_title_font">Font size</string>
     <string name="setting_title_screenOn">Keep screen on</string>
     <string name="setting_title_ui">Behavior/UI</string>
+    <string name="cat_mode_enabled">Enable cat mode. 😻</string>
 
     <!-- Settings (Privacy, Security & Core Functions) -->
     <string name="hint_DRM_Media">Allow DRM protected media playback?</string>

@@ -38,19 +38,16 @@ public class Record {
         this.title = title != null ? title : "";
     }
 
-    public String getUrl() { // CamelCase angepasst
+    public String getUrl() {
         return url;
     }
 
     public String getDomain() {
-        // Sicherstellung, dass niemals null an die HelperUtils übergeben wird
-        if (url == null || url.isEmpty()) {
-            return "";
-        }
+        if (url == null || url.isEmpty()) return "";
         return HelperUtils.domain(url);
     }
 
-    public void setUrl(String url) { // CamelCase angepasst
+    public void setUrl(String url) {
         this.url = url != null ? url : "";
     }
 
