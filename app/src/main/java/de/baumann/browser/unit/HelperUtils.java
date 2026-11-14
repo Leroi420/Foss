@@ -27,9 +27,11 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
+import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.Icon;
@@ -63,6 +65,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.preference.PreferenceManager;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.core.widget.NestedScrollView;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.card.MaterialCardView;
@@ -642,4 +645,33 @@ public class HelperUtils {
         }
         return null;
     }
+
+    public static void setupGridRecyclerView(Context context, View dialogView, RecyclerView.Adapter<?> adapter) {
+        final RecyclerView recyclerView = dialogView.findViewById(R.id.recyclerViewGrid);
+        if (recyclerView == null) return;
+
+        final View scrollDividerTop = dialogView.findViewById(R.id.scrollDividerTop);
+        final View scrollDividerBottom = dialogView.findViewById(R.id.scrollDividerBottom);
+        if (scrollDividerTop != null && scrollDividerBottom != null) {
+            setupDialogDividers(recyclerView, scrollDividerTop, scrollDividerBottom);
+        }
+
+        final int orientation = context.getResources().getConfiguration().orientation;
+        final int spanCount = (orientation == Configuration.ORIENTATION_LANDSCAPE) ? 2 : 1;
+        recyclerView.setLayoutManager(new GridLayoutManager(context, spanCount));
+
+        final int topSpacing = context.getResources().getDimensionPixelSize(R.dimen.spacing_medium);
+        recyclerView.addItemDecoration(new RecyclerView.ItemDecoration() {
+            @Override
+            public void getItemOffsets(@NonNull Rect outRect, @NonNull View view,
+                                       @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+                int position = parent.getChildAdapterPosition(view);
+                if (position != RecyclerView.NO_POSITION && position < spanCount) {
+                    outRect.top = topSpacing;
+                }
+            }
+        });
+        recyclerView.setAdapter(adapter);
+    }
+
 }

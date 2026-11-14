@@ -17,7 +17,7 @@ import android.webkit.WebHistoryItem;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.EditText;
-import android.widget.GridView;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -364,21 +364,22 @@ public class NinjaWebView extends WebView implements AlbumController {
                 });
                 builderTrack.setView(dialogView);
 
+                final TextView overflowMessage = dialogView.findViewById(R.id.overflowMessage);
+                overflowMessage.setText(m);
+                overflowMessage.setVisibility(View.VISIBLE);
+
                 AlertDialog dialogTrack = builderTrack.create();
                 HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogView, HelperUtils.domain(url), url,this, m, dialogTrack, true);
                 HelperUtils.setupDialog(context, dialogTrack);
                 dialogTrack.show();
                 dialogTrack.setCancelable(false);
 
-                GridView menu_grid = dialogView.findViewById(R.id.menu_grid);
                 final List<GridItem> gridList = new LinkedList<>();
-                gridList.add(gridList.size(), item_01);
-                gridList.add(gridList.size(), item_02);
-                gridList.add(gridList.size(), item_03);
-                AdapterGrid gridAdapter = new AdapterGrid(context, gridList);
-                menu_grid.setAdapter(gridAdapter);
-                gridAdapter.notifyDataSetChanged();
-                menu_grid.setOnItemClickListener((parent, view, position, id) -> {
+                gridList.add(item_01);
+                gridList.add(item_02);
+                gridList.add(item_03);
+
+                final AdapterGrid gridAdapter = new AdapterGrid(context, gridList, (item, position) -> {
                     switch (position) {
                         case 0:
                             dialogTrack.cancel();
@@ -425,6 +426,9 @@ public class NinjaWebView extends WebView implements AlbumController {
                             break;
                     }
                 });
+
+                HelperUtils.setupGridRecyclerView(context, dialogView, gridAdapter);
+
             }
 
         } else if (url.startsWith("http://") && sp.getString("dialog_neverAsk", "no").equals("no")) {
@@ -444,6 +448,10 @@ public class NinjaWebView extends WebView implements AlbumController {
             });
             builder.setView(dialogView);
 
+            final TextView overflowMessage = dialogView.findViewById(R.id.overflowMessage);
+            overflowMessage.setText(context.getString(R.string.toast_unsecured));
+            overflowMessage.setVisibility(View.VISIBLE);
+
             String secure = url.replace("http://", "https://");
             String unSecure = url;
 
@@ -453,15 +461,12 @@ public class NinjaWebView extends WebView implements AlbumController {
             dialog.show();
             dialog.setCancelable(false);
 
-            GridView menu_grid = dialogView.findViewById(R.id.menu_grid);
             final List<GridItem> gridList = new LinkedList<>();
-            gridList.add(gridList.size(), item_01);
-            gridList.add(gridList.size(), item_02);
-            gridList.add(gridList.size(), item_03);
-            AdapterGrid gridAdapter = new AdapterGrid(context, gridList);
-            menu_grid.setAdapter(gridAdapter);
-            gridAdapter.notifyDataSetChanged();
-            menu_grid.setOnItemClickListener((parent, view, position, id) -> {
+            gridList.add(item_01);
+            gridList.add(item_02);
+            gridList.add(item_03);
+
+            final AdapterGrid gridAdapter = new AdapterGrid(context, gridList, (item, position) -> {
                 switch (position) {
                     case 0:
                         dialog.cancel();
@@ -474,12 +479,16 @@ public class NinjaWebView extends WebView implements AlbumController {
                         super.loadUrl(BrowserUnit.queryWrapper(context, unSecure), getRequestHeaders());
                         break;
                     case 2:
+                        dialog.cancel();
                         sp.edit().putString("dialog_neverAsk", "yes").apply();
                         initPreferences(BrowserUnit.queryWrapper(context, unSecure));
                         super.loadUrl(BrowserUnit.queryWrapper(context, unSecure), getRequestHeaders());
                         break;
                 }
             });
+
+            HelperUtils.setupGridRecyclerView(context, dialogView, gridAdapter);
+
         } else {
             initPreferences(BrowserUnit.queryWrapper(context, urlToLoad));
             super.loadUrl(BrowserUnit.queryWrapper(context, urlToLoad), getRequestHeaders());

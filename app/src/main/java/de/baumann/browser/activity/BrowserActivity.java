@@ -63,7 +63,6 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.GridView;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -1384,11 +1383,6 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             final View dialogViewFilter = View.inflate(context, R.layout.dialog_menu, null);
             dialogViewFilter.findViewById(R.id.item_CardViewItem).setVisibility(View.GONE);
 
-            final GridView menuEditFilter = dialogViewFilter.findViewById(R.id.menu_grid);
-            final List<GridItem> menuEditFilterList = new ArrayList<>();
-            HelperUtils.addFilterItems(activity, menuEditFilterList);
-            menuEditFilter.setAdapter(new AdapterGrid(context, menuEditFilterList));
-
             final MaterialAlertDialogBuilder builderFilter = new MaterialAlertDialogBuilder(context)
                     .setView(dialogViewFilter)
                     .setTitle(R.string.setting_filter)
@@ -1402,19 +1396,19 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             final AlertDialog dialogFilter = builderFilter.create();
             HelperUtils.setupDialog(context, dialogFilter);
 
-            menuEditFilter.setOnItemClickListener((parent, view2, position, id) -> {
-                newIcon = menuEditFilterList.get(position).data();
+            final List<GridItem> menuEditFilterList = new ArrayList<>();
+            HelperUtils.addFilterItems(activity, menuEditFilterList);
+
+            final AdapterGrid filterAdapter = new AdapterGrid(context, menuEditFilterList, true, (item, position) -> {
+                newIcon = item.data();
                 HelperUtils.setFilterIcons(context, ib_icon, newIcon);
                 dialogFilter.dismiss();
             });
+            HelperUtils.setupGridRecyclerView(context, dialogViewFilter, filterAdapter);
 
-            dialogFilter.setOnDismissListener(dialogInterface ->
-                    sp.edit().putString("showFilterDialogX", "false").apply()
-            );
-
-            sp.edit().putString("showFilterDialogX", "true").apply();
             dialogFilter.show();
         });
+
 
         newIcon = recordList.get(location).getIconColor();
         HelperUtils.setFilterIcons(context, ib_icon, newIcon);
@@ -1446,7 +1440,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             dialog_overflow.cancel();
         }
 
-        final View dialogView = View.inflate(context, R.layout.dialog_menu_overflow, null);
+        final View dialogView = View.inflate(context, R.layout.dialog_menu, null);
         final MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(context);
         builder.setView(dialogView);
         dialog_overflow = builder.create();
@@ -1928,29 +1922,17 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         final CardView cardView = dialogView.findViewById(R.id.item_CardViewItem);
         cardView.setVisibility(GONE);
 
-        final GridView menu_grid = dialogView.findViewById(R.id.menu_grid);
-        List<GridItem> gridList = new LinkedList<>();
-        sp.edit().putString("showFilterDialogX", "true").apply();
+        final List<GridItem> gridList = new LinkedList<>();
         HelperUtils.addFilterItems(activity, gridList);
 
-        final AdapterGrid gridAdapter = new AdapterGrid(context, gridList);
-        menu_grid.setAdapter(gridAdapter);
-
-        gridAdapter.notifyDataSetChanged();
-        menu_grid.setOnItemClickListener((parent, view, position, id) -> {
+        final AdapterGrid gridAdapter = new AdapterGrid(context, gridList, true, (item, position) -> {
             filter = true;
-            filterBy = gridList.get(position).data();
+            filterBy = item.data();
             dialog.cancel();
             bottom_navigation.setSelectedItemId(R.id.page_2);
         });
-        dialog.setOnCancelListener(dialogInterface -> sp.edit().putString("showFilterDialogX", "false").apply());
 
-
-        final View scrollDividerBottom = dialogView.findViewById(R.id.scrollDividerBottom);
-        final View scrollDividerTop = dialogView.findViewById(R.id.scrollDividerTop);
-        if (null != scrollDividerBottom && null != scrollDividerTop) {
-            HelperUtils.setupDialogDividers(menu_grid, scrollDividerTop, scrollDividerBottom);
-        }
+        HelperUtils.setupGridRecyclerView(context, dialogView, gridAdapter);
 
     }
 
@@ -2113,39 +2095,38 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                 final View dialogView = View.inflate(activity, R.layout.dialog_menu, null);
                 builderTrack.setPositiveButton(context.getString(R.string.app_cancel), (dialog, which) -> dialog.cancel());
                 builderTrack.setView(dialogView);
+
+                final TextView overflowMessage = dialogView.findViewById(R.id.overflowMessage);
+                overflowMessage.setText(context.getString(R.string.toast_unsecured));
+                overflowMessage.setVisibility(View.VISIBLE);
+
                 final AlertDialog dialogTrack = builderTrack.create();
                 HelperUtils.setupDialog(context, dialogTrack);
                 HelperUtils.setupCardView(activity, dialogView, title, url, ninjaWebView, m, dialogTrack, true);
                 dialogTrack.show();
 
-                final GridView menu_grid = dialogView.findViewById(R.id.menu_grid);
-                List<GridItem> gridList = new LinkedList<>();
-                gridList.add(gridList.size(), item_01);
-                gridList.add(gridList.size(), item_02);
-                gridList.add(gridList.size(), item_03);
-                final AdapterGrid gridAdapter = new AdapterGrid(context, gridList);
-                menu_grid.setAdapter(gridAdapter);
-                gridAdapter.notifyDataSetChanged();
-                menu_grid.setOnItemClickListener((parent, view, position, id) -> {
-                    switch (position) {
+                final List<GridItem> gridList = new LinkedList<>();
+                gridList.add(item_01);
+                gridList.add(item_02);
+                gridList.add(item_03);
 
+                final AdapterGrid gridAdapter = new AdapterGrid(context, gridList, (item, position) -> {
+                    switch (position) {
                         case 0:
                             dialogTrack.cancel();
-                            final Intent sharingIntentClean;
-                            sharingIntentClean = new Intent(Intent.ACTION_SEND);
+                            final Intent sharingIntentClean = new Intent(Intent.ACTION_SEND);
                             sharingIntentClean.setType("text/plain");
                             sharingIntentClean.putExtra(Intent.EXTRA_SUBJECT, title);
                             sharingIntentClean.putExtra(Intent.EXTRA_TEXT, urlClean);
-                            context.startActivity(Intent.createChooser(sharingIntentClean, (context.getString(R.string.menu_share_link))));
+                            context.startActivity(Intent.createChooser(sharingIntentClean, context.getString(R.string.menu_share_link)));
                             break;
                         case 1:
                             dialogTrack.cancel();
-                            final Intent sharingIntent;
-                            sharingIntent = new Intent(Intent.ACTION_SEND);
+                            final Intent sharingIntent = new Intent(Intent.ACTION_SEND);
                             sharingIntent.setType("text/plain");
                             sharingIntent.putExtra(Intent.EXTRA_SUBJECT, title);
                             sharingIntent.putExtra(Intent.EXTRA_TEXT, url);
-                            context.startActivity(Intent.createChooser(sharingIntent, (context.getString(R.string.menu_share_link))));
+                            context.startActivity(Intent.createChooser(sharingIntent, context.getString(R.string.menu_share_link)));
                             break;
                         case 2:
                             dialogTrack.cancel();
@@ -2169,12 +2150,11 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                             builder.setPositiveButton(activity.getString(R.string.app_ok), (dialog, which) -> {
                                 dialog.dismiss();
                                 final String newValue = Objects.requireNonNull(input.getText()).toString();
-                                final Intent sharingIntentEdit;
-                                sharingIntentEdit = new Intent(Intent.ACTION_SEND);
+                                final Intent sharingIntentEdit = new Intent(Intent.ACTION_SEND);
                                 sharingIntentEdit.setType("text/plain");
                                 sharingIntentEdit.putExtra(Intent.EXTRA_SUBJECT, title);
                                 sharingIntentEdit.putExtra(Intent.EXTRA_TEXT, newValue);
-                                context.startActivity(Intent.createChooser(sharingIntentEdit, (context.getString(R.string.menu_share_link))));
+                                context.startActivity(Intent.createChooser(sharingIntentEdit, context.getString(R.string.menu_share_link)));
                             });
                             builder.setNegativeButton(activity.getString(R.string.app_cancel), (dialog1, which) -> dialog1.cancel());
                             builder.setView(dialogEdit);
@@ -2185,13 +2165,10 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                             break;
                     }
                 });
+
+                HelperUtils.setupGridRecyclerView(context, dialogView, gridAdapter);
+
             }
-        } else {
-            final Intent sharingIntent = new Intent(Intent.ACTION_SEND);
-            sharingIntent.setType("text/plain");
-            sharingIntent.putExtra(Intent.EXTRA_SUBJECT, title);
-            sharingIntent.putExtra(Intent.EXTRA_TEXT, url);
-            context.startActivity(Intent.createChooser(sharingIntent, (context.getString(R.string.menu_share_link))));
         }
     }
 
