@@ -1,4 +1,6 @@
-### v 25 (WIP)
+### v 25 Dorothy Day (WIP)
+
+*Dorothy Day (1897–1980) gründete die Catholic Worker-Bewegung und lebte einen radikalen Anarchopazifismus, indem sie Kapitalismus, Staat und Kriegsdienst konsequent ablehnte.*
 
 - fix: code cleanup and improvements
 - fix: layout improvements

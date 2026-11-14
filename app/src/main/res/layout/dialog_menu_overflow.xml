@@ -6,14 +6,7 @@
     android:orientation="vertical"
     tools:ignore="ContentDescription">
 
-    <include
-        layout="@layout/include_title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/spacing_large"
-        android:layout_marginEnd="@dimen/spacing_large"
-        android:layout_marginTop="@dimen/spacing_large"
-        android:layout_marginBottom="@dimen/spacing_medium" />
+    <include layout="@layout/include_title"  />
 
     <View
         android:id="@+id/scrollDividerTop"

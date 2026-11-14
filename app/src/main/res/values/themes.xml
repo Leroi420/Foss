@@ -1,21 +1,36 @@
 <resources>
 
+    <!-- Wallpaper Dynamic Theme (Auto Day/Night) -->
     <style name="AppTheme_wallpaper" parent="Theme.Material3.DynamicColors.DayNight">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
+        <item name="android:textColorHighlight">?attr/colorPrimaryContainer</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+        <item name="editTextStyle">@style/CustomTextInputEditText</item>
+        <item name="autoCompleteTextViewStyle">@style/CustomAutoCompleteTextView</item>
     </style>
 
+    <!-- Wallpaper Dynamic Theme (Fest auf Day) -->
     <style name="AppTheme_wallpaper_day" parent="Theme.Material3.DynamicColors.Light">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
+        <item name="android:textColorHighlight">?attr/colorPrimaryContainer</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+        <item name="editTextStyle">@style/CustomTextInputEditText</item>
+        <item name="autoCompleteTextViewStyle">@style/CustomAutoCompleteTextView</item>
     </style>
 
+    <!-- Wallpaper Dynamic Theme (Fest auf Night) -->
     <style name="AppTheme_wallpaper_night" parent="Theme.Material3.DynamicColors.Dark">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
+        <item name="android:textColorHighlight">?attr/colorPrimaryContainer</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+        <item name="editTextStyle">@style/CustomTextInputEditText</item>
+        <item name="autoCompleteTextViewStyle">@style/CustomAutoCompleteTextView</item>
     </style>
 
-    <!-- Bereinigtes DayNight-Theme ohne "_light_" im Namen -->
+    <!-- Statisches Day-Theme -->
     <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/md_theme_primary</item>
         <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
@@ -49,6 +64,21 @@
         <item name="colorSurfaceContainer">@color/md_theme_surfaceContainer</item>
         <item name="colorSurfaceContainerHigh">@color/md_theme_surfaceContainerHigh</item>
         <item name="colorSurfaceContainerHighest">@color/md_theme_surfaceContainerHighest</item>
+
+        <!-- Textauswahl & Griffe -->
+        <item name="android:textColorHighlight">@color/md_theme_primaryContainer</item>
+        <item name="colorControlActivated">@color/md_theme_primary</item>
+        <item name="editTextStyle">@style/CustomTextInputEditText</item>
+        <item name="autoCompleteTextViewStyle">@style/CustomAutoCompleteTextView</item>
+    </style>
+
+    <!-- Custom Styles für TextInputEditText & Dropdowns -->
+    <style name="CustomTextInputEditText" parent="Widget.Material3.TextInputEditText.OutlinedBox">
+        <item name="android:textColorHighlight">?attr/colorPrimaryContainer</item>
+    </style>
+
+    <style name="CustomAutoCompleteTextView" parent="Widget.Material3.AutoCompleteTextView.OutlinedBox">
+        <item name="android:textColorHighlight">?attr/colorPrimaryContainer</item>
     </style>
 
 </resources>

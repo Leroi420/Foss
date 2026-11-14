@@ -3,149 +3,131 @@ package de.baumann.browser.browser;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
+
 import androidx.preference.PreferenceManager;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
-import java.io.*;
+
+import java.io.BufferedInputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.net.URL;
 import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
-import java.util.Calendar;
+import java.nio.file.Files;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
-public class BannerBlock {
+public final class BannerBlock {
+
     private static final String TAG = "BannerBlock";
     private static final String FILE_NAME = "banners.txt";
+    private static final String RULES_URL = "https://githubusercontent.com";
+    private static final int BUFFER_SIZE = 8192;
+    private static final long ONE_DAY_MS = 24 * 60 * 60 * 1000L;
+    private static final long THREE_DAYS_MS = 3 * ONE_DAY_MS;
+
     private static volatile String configString = "";
-    private static volatile boolean isLoading = false;
-    private static volatile boolean isDownloading = false; // Zentrale Sperre gegen Mehrfach-Downloads
+    private static final AtomicBoolean isLoading = new AtomicBoolean();
+    private static final AtomicBoolean isDownloading = new AtomicBoolean();
     private static final ExecutorService executor = Executors.newSingleThreadExecutor();
 
-    public BannerBlock(Context context) {
-        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
+    private BannerBlock() {}
 
-        // 1. Prüfen, ob ein Eintrag auf '_deny_cookie_banners' und 'true' steht
+    public static void init(Context context) {
+        Context appContext = context.getApplicationContext();
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(appContext);
+
         boolean isEnabled = false;
         for (Map.Entry<String, ?> entry : sp.getAll().entrySet()) {
-            if (entry.getKey().endsWith("_deny_cookie_banners") && entry.getValue() instanceof Boolean) {
-                if ((Boolean) entry.getValue()) {
-                    isEnabled = true;
-                    break;
-                }
+            if (entry.getKey().endsWith("_deny_cookie_banners") && Boolean.TRUE.equals(entry.getValue())) {
+                isEnabled = true;
+                break;
             }
         }
 
-        // Falls kein passender True-Eintrag existiert, bricht der Blocker sofort ab
         if (!isEnabled) {
-            configString = ""; // Cache leeren, falls es vorher aktiv war
+            configString = "";
             return;
         }
 
-        // 2. Wenn aktiv, prüfen ob der tägliche Check bereits gelaufen ist
+        long now = System.currentTimeMillis();
         long lastCheckTime = sp.getLong("banner_last_check_time", 0);
-        long currentTime = System.currentTimeMillis();
-        long oneDayInMillis = 24 * 60 * 60 * 1000L; // 24 Stunden in Millisekunden
 
-        // Wenn seit dem letzten Check weniger als ein Tag vergangen ist, überspringen wir das Update
-        if (currentTime - lastCheckTime < oneDayInMillis) {
-            // Falls die Config im Speicher leer ist, laden wir sie trotzdem aus der lokalen Datei
-            if (configString.isEmpty() && !isLoading) {
-                loadHosts(context);
-            }
-            return;
-        }
+        if (now - lastCheckTime >= ONE_DAY_MS) {
+            File file = new File(appContext.getFilesDir(), FILE_NAME);
+            boolean shouldDownload = !file.exists()
+                    || (now - file.lastModified() > THREE_DAYS_MS && sp.getBoolean("profileStandard_adBlock", true));
 
-        // 3. Fortfahren mit Download / Laden der Regeln (maximal einmal am Tag)
-        File file = new File(context.getFilesDir(), FILE_NAME);
-        boolean checkPerformed = false;
-
-        if (!file.exists()) {
-            downloadBanners(context);
-            checkPerformed = true;
-        } else {
-            Calendar time = Calendar.getInstance();
-            time.add(Calendar.DAY_OF_YEAR, -3);
-            if (new java.util.Date(file.lastModified()).before(time.getTime())) {
-                if (sp.getBoolean("profileStandard_adBlock", true)) {
-                    downloadBanners(context);
-                    checkPerformed = true;
-                }
+            if (shouldDownload) {
+                downloadBanners(appContext);
+                sp.edit().putLong("banner_last_check_time", now).apply();
             }
         }
 
-        // Zeitstempel nur aktualisieren, wenn tatsächlich ein Update-Versuch stattgefunden hat
-        if (checkPerformed) {
-            sp.edit().putLong("banner_last_check_time", currentTime).apply();
-        }
-
-        if (configString.isEmpty() && !isLoading) {
-            loadHosts(context);
+        if (configString.isEmpty()) {
+            loadHosts(appContext);
         }
     }
 
-    private static void loadHosts(final Context context) {
-        if (isLoading) return;
-        isLoading = true;
+    private static void loadHosts(final Context appContext) {
+        if (!isLoading.compareAndSet(false, true)) return;
 
         executor.execute(() -> {
-            File file = new File(context.getFilesDir(), FILE_NAME);
-            if (!file.exists()) { isLoading = false; return; }
-            // Verwende ein stabiles, abwärtskompatibles Einlesen der Datei
-            try (FileInputStream fis = new FileInputStream(file)) {
-                byte[] bytes = new byte[(int) file.length()];
-                int read = fis.read(bytes);
-                if (read != -1) {
-                    String jsonDataString = new String(bytes, StandardCharsets.UTF_8);
-                    JSONArray data = new JSONObject(jsonDataString).getJSONArray("data");
-                    configString = data.toString().replaceAll("\\\\\"", "\\\\\\\\\"");
-                    Log.d(TAG, "Cookie banner rules loaded successfully.");
-                }
+            try {
+                File file = new File(appContext.getFilesDir(), FILE_NAME);
+                if (!file.exists()) return;
+
+                byte[] fileBytes = Files.readAllBytes(file.toPath());
+                String jsonDataString = new String(fileBytes, StandardCharsets.UTF_8);
+                JSONArray data = new JSONObject(jsonDataString).getJSONArray("data");
+                configString = data.toString();
+                Log.d(TAG, "Cookie banner rules loaded successfully.");
             } catch (Exception e) {
                 Log.e(TAG, "Error loading banner hosts", e);
             } finally {
-                isLoading = false;
+                isLoading.set(false);
             }
         });
     }
 
-    public static void downloadBanners(final Context context) {
-        // HIER ist die zentrale Stelle: Wenn schon geladen wird, sofort abbrechen!
-        if (isDownloading) return;
-        isDownloading = true;
-        Log.d(TAG, "Downloading Mozilla cookie banner rules...");
+    public static void downloadBanners(final Context appContext) {
+        if (!isDownloading.compareAndSet(false, true)) return;
+
         executor.execute(() -> {
             try {
                 Log.d(TAG, "Downloading Mozilla cookie banner rules...");
-                // KORREKTUR: Vollständiger Link zur echten JSON-Datei gesetzt
-                URLConnection ucon = new URL("https://githubusercontent.com/mozilla/cookie-banner-rules-list/main/cookie-banner-rules-list.json").openConnection();
+                URLConnection ucon = new URL(RULES_URL).openConnection();
                 ucon.setConnectTimeout(10000);
                 ucon.setReadTimeout(5000);
 
-                File bannerFile = new File(context.getFilesDir(), FILE_NAME);
+                File bannerFile = new File(appContext.getFilesDir(), FILE_NAME);
                 try (InputStream is = ucon.getInputStream();
-                     BufferedInputStream inStream = new BufferedInputStream(is, 8192);
+                     BufferedInputStream inStream = new BufferedInputStream(is, BUFFER_SIZE);
                      FileOutputStream outStream = new FileOutputStream(bannerFile)) {
-                    byte[] buff = new byte[8192];
+                    byte[] buff = new byte[BUFFER_SIZE];
                     int len;
                     while ((len = inStream.read(buff)) != -1) {
                         outStream.write(buff, 0, len);
                     }
                     outStream.flush();
                 }
-                loadHosts(context);
-                Log.w(TAG, "Mozilla cookie banner rules updated on storage.");
-            } catch (IOException e) {
+                loadHosts(appContext);
+                Log.i(TAG, "Mozilla cookie banner rules updated on storage.");
+            } catch (Exception e) {
                 Log.w(TAG, "Error updating Mozilla cookie banner rules", e);
             } finally {
-                isDownloading = false; // Sperre wieder freigeben, wenn fertig (oder bei Fehler)
+                isDownloading.set(false);
             }
         });
     }
 
     private static String getBaseJsLogic() {
-        return "var config = JSON.parse('" + configString + "');\n" +
+        return "var config = JSON.parse(" + JSONObject.quote(configString) + ");\n" +
                 "var curDom = window.location.hostname;\n" +
                 "var match = (item) => !item.domains || item.domains.length === 0 || item.domains.some(d => curDom.endsWith('.' + d) || curDom === d);\n";
     }

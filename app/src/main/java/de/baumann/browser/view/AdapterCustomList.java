@@ -96,7 +96,7 @@ public class AdapterCustomList extends RecyclerView.Adapter<AdapterCustomList.Un
         // GEMEINSAMES FAVICON FÜR BEIDE MODI
         // ==========================================
         if (holder.itemIcon != null) {
-            FaviconHelper.setFavicon(context, holder.itemIcon, current.target(), R.id.icon_start, R.drawable.icon_image_broken);
+            FaviconHelper.setFavicon(context, holder.itemIcon, current.target(), R.id.icon_start);
         }
 
         // ==========================================

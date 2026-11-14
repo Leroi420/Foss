@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?><!-- res/layout/view_item_card.xml -->
 <com.google.android.material.card.MaterialCardView
     style="@style/Widget.Material3.CardView.Outlined"
-    android:backgroundTint="?attr/colorSurfaceContainerHighest"
+    android:backgroundTint="?attr/colorSecondaryContainer"
     android:id="@+id/item_CardViewItem"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/spacing_large"
-    app:cardCornerRadius="@dimen/spacing_large"
+    app:cardCornerRadius="0dp"
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools">
 
     <RelativeLayout
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/spacing_medium">
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/item_cardView"
@@ -23,14 +23,14 @@
             android:layout_height="@dimen/spacing_xlarge"
             android:layout_alignParentStart="true"
             android:layout_centerInParent="true"
-            android:layout_marginStart="@dimen/spacing_medium"
-            android:backgroundTint="@android:color/transparent">
+            android:layout_marginStart="@dimen/spacing_medium">
 
             <ImageView
                 android:id="@+id/icon_start"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:scaleType="fitCenter"
+                android:background="?attr/colorSecondaryContainer"
                 tools:ignore="ContentDescription" />
 
         </com.google.android.material.card.MaterialCardView>
@@ -40,10 +40,9 @@
             android:layout_height="wrap_content"
             android:id="@+id/textGroup"
             android:orientation="vertical"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="@dimen/spacing_medium"
-            android:layout_marginTop="@dimen/spacing_medium"
-            android:layout_marginStart="@dimen/spacing_medium"
+            android:layout_centerVertical="true"
+            android:layout_marginStart="@dimen/spacing_large"
+            android:layout_marginEnd="@dimen/spacing_large"
             android:layout_toStartOf="@+id/buttonProfile"
             android:layout_toEndOf="@id/item_cardView">
 
@@ -72,19 +71,16 @@
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/buttonProfile"
-            style="@style/Widget.Material3.Button.IconButton.Outlined"
+            style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
-            android:layout_marginEnd="@dimen/spacing_small"
             android:importantForAccessibility="no"
             app:icon="@drawable/icon_settings"
             app:maxImageSize="@dimen/icon_size_small"
             app:fabCustomSize="@dimen/button_size_small"
             app:elevation="0dp"
-            android:backgroundTint="?attr/colorSurfaceDim"
-            app:backgroundTint="?attr/colorOutline"
-            app:borderWidth="0.5dp"
+            android:backgroundTint="?attr/colorPrimaryInverse"
             android:layout_alignParentEnd="true"
             android:src="@drawable/icon_settings" />
 

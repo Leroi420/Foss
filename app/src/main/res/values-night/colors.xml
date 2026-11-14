@@ -1,36 +1,65 @@
 <resources>
+    <!-- DARK THEME: FOSS-Browser (Tiefes Olivbraun & Gedämpftes Dunkel-Messing) -->
+    <!-- Gedämpftes, ruhiges Messing-Oliv für Icons, URLs & aktive Buttons -->
+    <color name="md_theme_primary">#B3AD74</color>
+    <color name="md_theme_onPrimary">#262403</color>
+    <color name="md_theme_primaryContainer">#3B3810</color>
+    <color name="md_theme_onPrimaryContainer">#D4CE9C</color>
 
+    <!-- Gedämpftes Dunkel-Oliv für Auswahl-Pille, Tab-Badge & sekundäre Elemente -->
+    <color name="md_theme_secondary">#B7B28E</color>
+    <color name="md_theme_onSecondary">#27250E</color>
+    <color name="md_theme_secondaryContainer">#3C3A1E</color>
+    <color name="md_theme_onSecondaryContainer">#D6D1B3</color>
 
-    <color name="md_theme_primary">#C8CC78</color>
-    <color name="md_theme_onPrimary">#313300</color>
-    <color name="md_theme_primaryContainer">#3C3F00</color>
-    <color name="md_theme_onPrimaryContainer">#D1D480</color>
-    <color name="md_theme_secondary">#FFFEFF</color>
-    <color name="md_theme_onSecondary">#313125</color>
-    <color name="md_theme_secondaryContainer">#D6D4C3</color>
-    <color name="md_theme_onSecondaryContainer">#3F3F33</color>
-    <color name="md_theme_tertiary">#FFB68B</color>
-    <color name="md_theme_onTertiary">#522300</color>
-    <color name="md_theme_tertiaryContainer">#A5653C</color>
-    <color name="md_theme_onTertiaryContainer">#FFFFFF</color>
-    <color name="md_theme_error">#FFB4AB</color>
-    <color name="md_theme_onError">#690005</color>
-    <color name="md_theme_errorContainer">#93000A</color>
-    <color name="md_theme_onErrorContainer">#FFDAD6</color>
-    <color name="md_theme_background">#14140E</color>
-    <color name="md_theme_onBackground">#E5E2D9</color>
-    <color name="md_theme_surface">#14140E</color>
-    <color name="md_theme_onSurface">#E5E2D9</color>
-    <color name="md_theme_surfaceVariant">#48483A</color>
-    <color name="md_theme_onSurfaceVariant">#C9C7B5</color>
-    <color name="md_theme_outline">#929181</color>
-    <color name="md_theme_outlineVariant">#48483A</color>
-    <color name="md_theme_inversePrimary">#5F621A</color>
-    <color name="md_theme_surfaceDim">#14140E</color>
-    <color name="md_theme_surfaceBright">#3A3933</color>
-    <color name="md_theme_surfaceContainerLowest">#0E0E09</color>
-    <color name="md_theme_surfaceContainerLow">#1C1C16</color>
-    <color name="md_theme_surfaceContainer">#20201A</color>
-    <color name="md_theme_surfaceContainerHigh">#2B2A24</color>
-    <color name="md_theme_surfaceContainerHighest">#35352E</color>
+    <!-- Gedämpftes Wald-Salbei als dritter Akzent -->
+    <color name="md_theme_tertiary">#95BDA3</color>
+    <color name="md_theme_onTertiary">#082B19</color>
+    <color name="md_theme_tertiaryContainer">#1F412E</color>
+    <color name="md_theme_onTertiaryContainer">#B4DBC1</color>
+
+    <!-- Fehlerfarben (warmes, erdiges Rotbraun für das Dark Theme) -->
+    <color name="md_theme_error">#DCA088</color>
+    <color name="md_theme_onError">#451908</color>
+    <color name="md_theme_errorContainer">#5E2A17</color>
+    <color name="md_theme_onErrorContainer">#F5DDD3</color>
+
+    <!-- Tiefe, warme Hintergründe -->
+    <color name="md_theme_background">#16150E</color>
+    <color name="md_theme_onBackground">#E6E2D7</color>
+    <color name="md_theme_surface">#16150E</color>
+    <color name="md_theme_onSurface">#E6E2D7</color>
+
+    <color name="md_theme_surfaceVariant">#434137</color>
+    <color name="md_theme_onSurfaceVariant">#C9C5B7</color>
+
+    <!-- Erdige Linien -->
+    <color name="md_theme_outline">#8E8B7E</color>
+    <color name="md_theme_outlineVariant">#434137</color>
+    <color name="md_theme_inversePrimary">#2B290A</color>
+
+    <!-- Dunkle Container-Abstufungen -->
+    <color name="md_theme_surfaceDim">#16150E</color>
+    <color name="md_theme_surfaceBright">#3C3B33</color>
+    <color name="md_theme_surfaceContainerLowest">#10100A</color>
+    <color name="md_theme_surfaceContainerLow">#1E1D16</color>
+    <color name="md_theme_surfaceContainer">#22211A</color>
+    <color name="md_theme_surfaceContainerHigh">#2D2C24</color>
+    <color name="md_theme_surfaceContainerHighest">#38372F</color>
+
+    <!-- Textauswahl & Link-Tap-Highlight -->
+    <color name="md_theme_primaryHighlight">#4DB3AD74</color>
+
+    <!-- 11 Pastell-Filterfarben für den Dark Mode -->
+    <color name="grey">#4A4942</color>
+    <color name="brown">#5C4B3B</color>
+    <color name="orange">#694B33</color>
+    <color name="yellow">#635830</color>
+    <color name="lime">#525932</color>
+    <color name="green">#3C5638</color>
+    <color name="teal">#35544E</color>
+    <color name="blue">#3C4E5D</color>
+    <color name="purple">#51455E</color>
+    <color name="pink">#61424E</color>
+    <color name="red">#66413D</color>
 </resources>

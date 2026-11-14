@@ -1,7 +1,5 @@
 package de.baumann.browser.browser;
 
-import static android.content.ContentValues.TAG;
-
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -24,11 +22,14 @@ import android.webkit.WebViewClient;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 
+import androidx.annotation.NonNull;
 import androidx.preference.PreferenceManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 import de.baumann.browser.R;
 import de.baumann.browser.activity.BrowserActivity;
@@ -39,19 +40,15 @@ import de.baumann.browser.view.NinjaWebView;
 
 public class NinjaWebChromeClient extends WebChromeClient {
 
+    private static final String TAG = "NinjaWebChromeClient";
     private final NinjaWebView ninjaWebView;
-
     private final BrowserActivity activity;
 
-    public NinjaWebChromeClient(NinjaWebView ninjaWebView) {
+    public NinjaWebChromeClient(@NonNull NinjaWebView ninjaWebView) {
         super();
         this.ninjaWebView = ninjaWebView;
         Context context = ninjaWebView.getContext();
-        if (context instanceof BrowserActivity) {
-            this.activity = (BrowserActivity) context;
-        } else {
-            this.activity = null;
-        }
+        this.activity = (context instanceof BrowserActivity) ? (BrowserActivity) context : null;
     }
 
     @Override
@@ -77,20 +74,21 @@ public class NinjaWebChromeClient extends WebChromeClient {
 
     @Override
     public boolean onJsPrompt(WebView view, String url, String message, String defaultValue, final JsPromptResult result) {
-        final EditText input = new EditText(ninjaWebView.getContext());
+        Context context = ninjaWebView.getContext();
+        final EditText input = new EditText(context);
         input.setText(defaultValue);
-        FrameLayout container = new FrameLayout(ninjaWebView.getContext());
+
+        FrameLayout container = new FrameLayout(context);
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT
         );
-        int margin = (int) (20 * ninjaWebView.getContext().getResources().getDisplayMetrics().density);
-        params.leftMargin = margin;
-        params.rightMargin = margin;
+        int margin = (int) (20 * context.getResources().getDisplayMetrics().density);
+        params.setMargins(margin, 0, margin, 0);
         input.setLayoutParams(params);
         container.addView(input);
 
-        new MaterialAlertDialogBuilder(ninjaWebView.getContext())
+        new MaterialAlertDialogBuilder(context)
                 .setTitle(message)
                 .setView(container)
                 .setCancelable(false)
@@ -99,9 +97,11 @@ public class NinjaWebChromeClient extends WebChromeClient {
                 .show();
         return true;
     }
+
     @Override
     public boolean onConsoleMessage(ConsoleMessage consoleMessage) {
-        if (consoleMessage.message().contains("NotAllowedError: Write permission denied.")) {  //this error occurs when user copies to clipboard
+        if (consoleMessage != null && consoleMessage.message() != null
+                && consoleMessage.message().contains("NotAllowedError: Write permission denied.")) {
             CatToast.show(ninjaWebView.getContext(), R.string.app_error_copy, 2);
             return true;
         }
@@ -114,39 +114,46 @@ public class NinjaWebChromeClient extends WebChromeClient {
         String url = ninjaWebView.getUrl();
         String title = ninjaWebView.getTitle();
         ninjaWebView.updateTitle(progress);
-        assert title != null;
-        if (title.isEmpty()) ninjaWebView.updateTitle(HelperUtils.domain(url), url);
-        else ninjaWebView.updateTitle(title,url);
+
+        // Sicherer Null-Check statt unsicherem "assert"
+        if (title == null || title.isEmpty()) {
+            ninjaWebView.updateTitle(HelperUtils.domain(url), url);
+        } else {
+            ninjaWebView.updateTitle(title, url);
+        }
     }
+
     @Override
     public boolean onCreateWindow(WebView view, boolean dialog, boolean userGesture, Message resultMsg) {
         Context context = view.getContext();
         NinjaWebView newWebView = new NinjaWebView(context);
         view.addView(newWebView);
+
         WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
         transport.setWebView(newWebView);
         resultMsg.sendToTarget();
+
         newWebView.setWebViewClient(new WebViewClient() {
             @Override
-            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            public boolean shouldOverrideUrlLoading(WebView popupView, WebResourceRequest request) {
                 try {
                     BrowserUnit.intentURL(context, request.getUrl());
                 } catch (Exception e) {
-                    Log.i(TAG, "shouldOverrideUrlLoading Exception:" + e);
-                    Intent intent = new Intent(Intent.ACTION_VIEW);
-                    intent.setData(Uri.parse(request.getUrl().toString()));
+                    Log.i(TAG, "shouldOverrideUrlLoading Exception: " + e);
+                    Intent intent = new Intent(Intent.ACTION_VIEW, request.getUrl());
                     context.startActivity(Intent.createChooser(intent, request.getUrl().toString()));
+                } finally {
+                    // Temporäre WebView wieder entfernen und zerstören (verhindert Memory-Leaks)
+                    view.removeView(popupView);
+                    popupView.destroy();
                 }
                 return true;
             }
 
             @Override
-            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
-                // 1. Logge den Fehler oder benachrichtige den Nutzer (Toast / Snackbar)
-                // Log.e("WebView", "Render-Prozess abgestürzt! Ursache: " + detail.didCrash());
-                // 2. Wichtig: Den alten WebView aus dem Layout entfernen oder neu initialisieren,
-                // da er nicht mehr benutzbar ist.
-                // 3. 'true' zurückgeben signalisiert Android: "Ich habe den Fehler abgefangen, stürze die App NICHT ab."
+            public boolean onRenderProcessGone(WebView popupView, RenderProcessGoneDetail detail) {
+                view.removeView(popupView);
+                popupView.destroy();
                 return true;
             }
         });
@@ -155,86 +162,92 @@ public class NinjaWebChromeClient extends WebChromeClient {
 
     @Override
     public void onShowCustomView(View view, CustomViewCallback callback) {
-        NinjaWebView.getBrowserController().onShowCustomView(view, callback);
+        if (NinjaWebView.getBrowserController() != null) {
+            NinjaWebView.getBrowserController().onShowCustomView(view, callback);
+        }
         super.onShowCustomView(view, callback);
     }
+
     @Override
     public void onHideCustomView() {
-        NinjaWebView.getBrowserController().onHideCustomView();
+        if (NinjaWebView.getBrowserController() != null) {
+            NinjaWebView.getBrowserController().onHideCustomView();
+        }
         super.onHideCustomView();
     }
+
     @Override
     public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
-        NinjaWebView.getBrowserController().showFileChooser(filePathCallback);
-        return true;
+        if (NinjaWebView.getBrowserController() != null) {
+            NinjaWebView.getBrowserController().showFileChooser(filePathCallback);
+            return true;
+        }
+        return false;
     }
+
     @Override
     public void onPermissionRequest(final PermissionRequest request) {
-        // 1. Zuerst prüfen, ob die Webseite geschützte Medien (DRM) abspielen will
-        if (containsResource(request.getResources(), PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID)) {
+        List<String> resources = Arrays.asList(request.getResources());
 
-            SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(activity);
+        // 1. DRM-Prüfung
+        if (resources.contains(PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID)) {
+            SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(ninjaWebView.getContext());
             String profile = sp.getString("profile", "profileStandard");
 
             if (sp.getBoolean(profile + "_drm", true)) {
-                // DRM-Berechtigung direkt ohne System-Prompt gewähren
                 request.grant(new String[]{PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID});
             } else {
-                // WICHTIG: Wenn DRM im Profil AUS ist, der WebView sauber absagen!
                 request.deny();
             }
-            return; // Methode IMMER beenden, da DRM final abgehandelt ist
+            return;
         }
 
-        // 2. Deine bestehende Logik für Kamera und Mikrofon
-        final boolean needsCamera = containsResource(request.getResources(), PermissionRequest.RESOURCE_VIDEO_CAPTURE);
-        final boolean needsMicrophone = containsResource(request.getResources(), PermissionRequest.RESOURCE_AUDIO_CAPTURE);
+        if (activity == null) {
+            request.deny();
+            return;
+        }
 
-        // Szenario 1: Webseite will BEIDES (Kamera & Mikrofon)
+        // 2. Kamera und Mikrofon
+        final boolean needsCamera = resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE);
+        final boolean needsMicrophone = resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE);
+
         if (needsCamera && needsMicrophone) {
             activity.requestCameraPermission(isCameraGranted -> activity.requestMicrophonePermission(isMicGranted -> {
-                ArrayList<String> grantedResources = new ArrayList<>();
-                if (isCameraGranted) grantedResources.add(PermissionRequest.RESOURCE_VIDEO_CAPTURE);
-                if (isMicGranted) grantedResources.add(PermissionRequest.RESOURCE_AUDIO_CAPTURE);
-                if (!grantedResources.isEmpty()) {
-                    request.grant(grantedResources.toArray(new String[0]));
+                ArrayList<String> granted = new ArrayList<>();
+                if (isCameraGranted) granted.add(PermissionRequest.RESOURCE_VIDEO_CAPTURE);
+                if (isMicGranted) granted.add(PermissionRequest.RESOURCE_AUDIO_CAPTURE);
+
+                if (!granted.isEmpty()) {
+                    request.grant(granted.toArray(new String[0]));
                 } else {
                     request.deny();
                 }
             }));
-        }
-        else if (needsCamera) {
-            activity.requestCameraPermission(isCameraGranted -> {
-                if (isCameraGranted) {
-                    request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
-                } else {
-                    request.deny();
-                }
+        } else if (needsCamera) {
+            activity.requestCameraPermission(isGranted -> {
+                if (isGranted) request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                else request.deny();
             });
-        }
-        else if (needsMicrophone) {
-            activity.requestMicrophonePermission(isMicGranted -> {
-                if (isMicGranted) {
-                    request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
-                } else {
-                    request.deny();
-                }
+        } else if (needsMicrophone) {
+            activity.requestMicrophonePermission(isGranted -> {
+                if (isGranted) request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                else request.deny();
             });
+        } else {
+            // Unbekannte Anfragen immer sauber ablehnen, damit die Seite nicht hängt
+            request.deny();
         }
     }
 
-    // Kleine Hilfsmethode, um die Schleife sauber zu ersetzen
-    private boolean containsResource(String[] resources, String targetResource) {
-        if (resources == null) return false;
-        for (String res : resources) {
-            if (res.equals(targetResource)) return true;
-        }
-        return false;
-    }
     @Override
     public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
-        activity.requestLocationPermission(isGranted -> callback.invoke(origin, isGranted, false));
+        if (activity != null) {
+            activity.requestLocationPermission(isGranted -> callback.invoke(origin, isGranted, false));
+        } else {
+            callback.invoke(origin, false, false);
+        }
     }
+
     @Override
     public void onReceivedIcon(WebView view, Bitmap icon) {
         ninjaWebView.setFavicon(icon);

@@ -77,7 +77,7 @@ public class Settings_ProfileList extends AppCompatActivity {
                 tv.setVisibility(GONE);
                 // 1. Domain-String VOR dem Löschen aus der Liste sichern (Verhindert Index-Fehler)
                 String domain = list.get(position);
-                FaviconHelper.setFavicon(this.getContext(), v, domain, R.id.icon_start, R.drawable.icon_image_broken);
+                FaviconHelper.setFavicon(this.getContext(), v, domain, R.id.icon_start);
 
                 deleteEntry.setOnClickListener(v1 -> {
                     Snackbar snackbarDelete = Snackbar.make(v1, R.string.hint_database, Snackbar.LENGTH_SHORT);

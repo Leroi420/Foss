@@ -40,6 +40,7 @@ import android.text.TextUtils;
 import android.text.method.LinkMovementMethod;
 import android.text.style.ForegroundColorSpan;
 import android.text.util.Linkify;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -206,12 +207,14 @@ public class HelperUtils {
                 R.color.purple, R.color.pink, R.color.red
         };
 
-        if (iconIndex >= 1 && iconIndex <= 11) {
-            ib_icon.setCardBackgroundColor(ContextCompat.getColor(context, colors[iconIndex]));
+        if (iconIndex >= 1 && iconIndex < colors.length) {
+            int rawColor = ContextCompat.getColor(context, colors[iconIndex]);
+            int harmonizedColor = com.google.android.material.color.MaterialColors.harmonizeWithPrimary(context, rawColor);
+            ib_icon.setCardBackgroundColor(harmonizedColor);
         } else if (iconIndex == 0) {
-            TypedValue typedValue = new TypedValue();
-            context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorSecondaryContainer, typedValue, true);
-            ib_icon.setCardBackgroundColor(typedValue.data);
+            int defaultColor = com.google.android.material.color.MaterialColors.getColor(ib_icon, com.google.android.material.R.attr.colorSurfaceContainerHighest);
+            int harmonizedColor = com.google.android.material.color.MaterialColors.harmonizeWithPrimary(context, defaultColor);
+            ib_icon.setCardBackgroundColor(harmonizedColor);
         }
     }
 
@@ -241,39 +244,42 @@ public class HelperUtils {
         if (dialog.getWindow() != null) dialog.getWindow().setGravity(Gravity.BOTTOM);
     }
 
+    public static void setHighlightedText(@NonNull Context context, @NonNull TextView tv, @NonNull String textToHighlight) {
+        setHighlightedText(context, tv, textToHighlight, null);
+    }
+
     public static void setHighlightedText(@NonNull Context context, @NonNull TextView tv, @NonNull String textToHighlight, @Nullable String url) {
+        // 1. Immer zuerst setzen, damit auch recycelte Views ohne Treffer sauber abgeschnitten werden
+        tv.setSingleLine(true);
+        tv.setEllipsize(TextUtils.TruncateAt.END);
+
         if (textToHighlight.isEmpty()) return;
 
-        tv.setEllipsize(TextUtils.TruncateAt.END);
-        tv.setSingleLine(true);
-
         String text = tv.getText().toString();
-        SpannableString wordToSpan = new SpannableString(text);
-        boolean isWhite = false;
+        String lowerText = text.toLowerCase(Locale.ROOT);
+        String lowerSearch = textToHighlight.toLowerCase(Locale.ROOT);
 
-        // OPTIMIERUNG: Nur prüfen, wenn überhaupt eine URL übergeben wurde
+        int index = lowerText.indexOf(lowerSearch);
+        if (index == -1) return; // Jetzt darf hier gefahrlos abgebrochen werden
+
+        boolean isWhite = false;
         if (url != null) {
             try {
                 isWhite = new List_standard(context).isWhite(url);
             } catch (Exception e) {
-                android.util.Log.e("HelperUtils", "Error loading lists: " + e);
+                Log.e("HelperUtils", "Error loading lists", e);
             }
         }
 
         int attr = (url == null || isWhite) ? androidx.appcompat.R.attr.colorError : com.google.android.material.R.attr.colorOnSurface;
         int color = resolveThemeColor(context, attr);
 
-        String lowerText = text.toLowerCase(Locale.ROOT);
-        String lowerSearch = textToHighlight.toLowerCase(Locale.ROOT);
+        SpannableString wordToSpan = new SpannableString(text);
         int len = lowerSearch.length();
 
-        // Schleife läuft nur, wenn der Text auch wirklich existiert
-        if (len > 0) {
-            int index = lowerText.indexOf(lowerSearch);
-            while (index != -1) {
-                wordToSpan.setSpan(new ForegroundColorSpan(color), index, index + len, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-                index = lowerText.indexOf(lowerSearch, index + len);
-            }
+        while (index != -1) {
+            wordToSpan.setSpan(new ForegroundColorSpan(color), index, index + len, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            index = lowerText.indexOf(lowerSearch, index + len);
         }
 
         tv.setText(wordToSpan, TextView.BufferType.SPANNABLE);
@@ -454,7 +460,7 @@ public class HelperUtils {
         if (buttonProfile != null && onlyURL != null) {
             NinjaWebView.getBrowserController().setProfileIcon(buttonProfile, onlyURL);
         }
-        FaviconHelper.setFavicon(activity, rootLayout, onlyURL, R.id.icon_start, R.drawable.icon_image_broken);
+        FaviconHelper.setFavicon(activity, rootLayout, onlyURL, R.id.icon_start);
 
         if (buttonProfile != null && url != null) {
             buttonProfile.setOnClickListener(v -> {

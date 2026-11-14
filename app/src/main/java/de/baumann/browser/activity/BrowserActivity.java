@@ -31,6 +31,7 @@ import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.database.Cursor;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
@@ -127,6 +128,7 @@ import de.baumann.browser.browser.BrowserContainer;
 import de.baumann.browser.browser.BrowserController;
 import de.baumann.browser.browser.List_standard;
 import de.baumann.browser.browser.NinjaDownloadListener;
+import de.baumann.browser.browser.NinjaWebViewClient;
 import de.baumann.browser.database.FaviconHelper;
 import de.baumann.browser.database.Record;
 import de.baumann.browser.database.RecordAction;
@@ -336,7 +338,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         context = this;
         sp = PreferenceManager.getDefaultSharedPreferences(context);
 
-        new BannerBlock(context);
+        BannerBlock.init(context);
         new AdBlock(context);
         HelperUtils.initTheme(activity);
 
@@ -528,7 +530,6 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         }
         return false;
     }
-
     @Override
     public synchronized void showAlbum(final AlbumController controller) {
         if (null == controller) return;
@@ -539,6 +540,8 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         currentAlbumController.activate();
 
         final View av = (View) controller;
+        av.animate().cancel(); // Laufende Animationen auf dem Ziel-Tab abbrechen
+
         if (null != av.getBackground()) {
             contentFrame.setBackground(av.getBackground());
         }
@@ -546,28 +549,53 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             ((ViewGroup) av.getParent()).removeView(av);
         }
 
-        // 2. Ansicht mit weicher Überblendung austauschen (falls mehrere Tabs offen sind)
+        // Alle vorhandenen Fehler-Overlays aus dem contentFrame entfernen
+        for (int i = contentFrame.getChildCount() - 1; i >= 0; i--) {
+            View child = contentFrame.getChildAt(i);
+            child.animate().cancel();
+            if (child.getId() == R.id.error_layout_root) {
+                contentFrame.removeViewAt(i);
+            }
+        }
+
+        // 2. Ansicht austauschen
         if (contentFrame.isLaidOut() && 0 < contentFrame.getChildCount() && 1 < BrowserContainer.size()) {
             final View oldView = contentFrame.getChildAt(0);
             oldView.animate()
                     .alpha(0f)
-                    .setDuration(250)
+                    .setDuration(200)
                     .withEndAction(() -> contentFrame.removeView(oldView))
                     .start();
 
             av.setAlpha(0f);
             contentFrame.addView(av);
-            av.animate().alpha(1f).setDuration(250).start();
+            av.animate().alpha(1f).setDuration(200).start();
         } else {
-            // Sofortiger Austausch ohne Animation
             contentFrame.removeAllViews();
             contentFrame.addView(av);
             av.setAlpha(1f);
         }
 
-        // 3. Adresszeile aktualisieren
+        // 3. Prüfen, ob der neue Tab selbst einen Fehler hat
+        if (av instanceof NinjaWebView webView && webView.getWebViewClient() instanceof NinjaWebViewClient client) {
+            if (client.hasError() && client.getErrorLayout() != null) {
+                av.setVisibility(View.INVISIBLE);
+                View errView = client.getErrorLayout();
+                if (errView.getParent() instanceof ViewGroup oldParent) {
+                    oldParent.removeView(errView);
+                }
+                contentFrame.addView(errView);
+                errView.setVisibility(View.VISIBLE);
+                errView.bringToFront();
+            } else {
+                av.setVisibility(View.VISIBLE);
+            }
+        }
+
+        // 4. Adresszeile aktualisieren
         try {
-            updateOmniBox(); } catch (final Exception ignored) {}
+            updateOmniBox();
+        } catch (final Exception ignored) {}
     }
 
     @Override
@@ -734,23 +762,16 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         listView = dialogOverview.findViewById(R.id.list_overView);
 
         final AtomicInteger intPage = new AtomicInteger();
-        // 1. Theme-Farben für Badges auslesen
-        final TypedValue typedValue = new TypedValue();
-        context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorPrimaryInverse, typedValue, true);
-        final int color = typedValue.data;
-        final TypedValue typedValue2 = new TypedValue();
-        context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorOnSurface, typedValue2, true);
-        final int color2 = typedValue2.data;
-        // 2. Tab-Badge konfigurieren
-        final var pageZeroBadge = bottom_navigation.getOrCreateBadge(R.id.page_0);
-        pageZeroBadge.setBackgroundColor(color);
-        pageZeroBadge.setBadgeTextColor(color2);
-        pageZeroBadge.setHorizontalOffset(0);
-        pageZeroBadge.setVerticalOffset(0);
+        var pageZeroBadge = bottom_navigation.getOrCreateBadge(R.id.page_0);
 
-        if (1 < BrowserContainer.size()) {
+        // DP in Pixel umrechnen für alle Bildschirmgrößen
+        float density = context.getResources().getDisplayMetrics().density;
+        pageZeroBadge.setHorizontalOffset(Math.round(0 * density)); // 6dp weiter nach links (ins Icon hinein)
+        pageZeroBadge.setVerticalOffset(Math.round(5 * density));   // 8dp weiter nach unten (näher ans Icon)
+        if (BrowserContainer.size() > 1) {
             pageZeroBadge.setNumber(BrowserContainer.size());
         }
+
         // 3. Navigation-Listener für die Übersicht festlegen
         bottom_navigation.setOnItemSelectedListener(menuItem -> {
 
@@ -1003,12 +1024,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         list_search = dialogViewSearch.findViewById(R.id.list_search);
         progressBar = findViewById(R.id.menu_progress_bar);
         badgeDrawable = BadgeDrawable.create(context);
-
-        final TypedValue typedValue = new TypedValue();
-        context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorPrimaryInverse, typedValue, true);
-        badgeDrawable.setBackgroundColor(typedValue.data);
-        context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorOnSurface, typedValue, true);
-        badgeDrawable.setBadgeTextColor(typedValue.data);
+        TypedValue typedValue = new TypedValue();
         badgeDrawable.setHorizontalOffsetWithText(56);
         badgeDrawable.setVerticalOffset(56);
 
@@ -1155,7 +1171,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             }
             Handler handler = new Handler(Looper.getMainLooper());
             handler.postDelayed(() -> {
-                FaviconHelper.setFavicon(context, contentView, url, R.id.icon_start, R.drawable.icon_image_broken);
+                FaviconHelper.setFavicon(context, contentView, url, R.id.icon_start);
                 progressBar.setVisibility(GONE);
             }, 250); // Hier endet das postDelayed mit der Zeitangabe
         }
@@ -1346,6 +1362,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
     }
 
     private void setupEditSubMenu(final String title, final String url, final List<Record> recordList, final int location, final RecordAction action) {
+
         final MaterialAlertDialogBuilder builderSubMenuEdit = new MaterialAlertDialogBuilder(context);
         final View dialogViewSubMenu = View.inflate(context, R.layout.dialog_edit, null);
 
@@ -1364,42 +1381,39 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         ib_icon.setVisibility(isBookmark ? VISIBLE : GONE);
 
         ib_icon.setOnClickListener(v -> {
-            final MaterialAlertDialogBuilder builderFilter = new MaterialAlertDialogBuilder(context);
             final View dialogViewFilter = View.inflate(context, R.layout.dialog_menu, null);
-            builderFilter.setView(dialogViewFilter);
-            builderFilter.setTitle(R.string.setting_filter).setIcon(R.drawable.icon_filter);
-
-            final AlertDialog dialogFilter = builderFilter.create();
-            dialogFilter.show();
-            HelperUtils.setupDialog(context, dialogFilter);
-            dialogViewFilter.findViewById(R.id.item_CardViewItem).setVisibility(GONE);
+            dialogViewFilter.findViewById(R.id.item_CardViewItem).setVisibility(View.GONE);
 
             final GridView menuEditFilter = dialogViewFilter.findViewById(R.id.menu_grid);
-            List<GridItem> menuEditFilterList = new LinkedList<>();
-            sp.edit().putString("showFilterDialogX", "true").apply();
+            final List<GridItem> menuEditFilterList = new ArrayList<>();
             HelperUtils.addFilterItems(activity, menuEditFilterList);
+            menuEditFilter.setAdapter(new AdapterGrid(context, menuEditFilterList));
 
-            final int spacing = context.getResources().getDimensionPixelSize(R.dimen.spacing_small);
-            final AdapterGrid menuEditFilterAdapter = new AdapterGrid(context, menuEditFilterList);
-            menuEditFilter.setNumColumns(2);
-            menuEditFilter.setHorizontalSpacing(spacing);
-            menuEditFilter.setVerticalSpacing(spacing);
-            menuEditFilter.setAdapter(menuEditFilterAdapter);
+            final MaterialAlertDialogBuilder builderFilter = new MaterialAlertDialogBuilder(context)
+                    .setView(dialogViewFilter)
+                    .setTitle(R.string.setting_filter)
+                    .setIcon(R.drawable.icon_filter)
+                    .setPositiveButton(R.string.menu_delete, (dialog, which) -> {
+                        newIcon = 0;
+                        HelperUtils.setFilterIcons(context, ib_icon, newIcon);
+                        dialog.dismiss();
+                    });
+
+            final AlertDialog dialogFilter = builderFilter.create();
+            HelperUtils.setupDialog(context, dialogFilter);
 
             menuEditFilter.setOnItemClickListener((parent, view2, position, id) -> {
                 newIcon = menuEditFilterList.get(position).data();
                 HelperUtils.setFilterIcons(context, ib_icon, newIcon);
-                dialogFilter.cancel();
+                dialogFilter.dismiss();
             });
 
-            final int spacing_large = context.getResources().getDimensionPixelSize(R.dimen.spacing_large);
-            final LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    WRAP_CONTENT,
-                    WRAP_CONTENT
+            dialogFilter.setOnDismissListener(dialogInterface ->
+                    sp.edit().putString("showFilterDialogX", "false").apply()
             );
-            params.setMargins(spacing_large, spacing_large, spacing_large, spacing_large);
-            menuEditFilter.setLayoutParams(params);
-            dialogFilter.setOnCancelListener(dialogInterface -> sp.edit().putString("showFilterDialogX", "false").apply());
+
+            sp.edit().putString("showFilterDialogX", "true").apply();
+            dialogFilter.show();
         });
 
         newIcon = recordList.get(location).getIconColor();
@@ -1438,7 +1452,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         dialog_overflow = builder.create();
         HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogView, title, url, ninjaWebView, null, dialog_overflow, true);
         HelperUtils.setupDialog(context, dialog_overflow);
-        FaviconHelper.setFavicon(context, dialogView, url, R.id.icon_start, R.drawable.icon_image_broken);
+        FaviconHelper.setFavicon(context, dialogView, url, R.id.icon_start);
         dialog_overflow.show();
 
         final String jsonReceived = getIntent().getStringExtra("SELECTED_DATA");
@@ -1473,6 +1487,18 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         final int orientation = getResources().getConfiguration().orientation;
         final int spanCount = (Configuration.ORIENTATION_LANDSCAPE == orientation) ? 2 : 1;
         recyclerView.setLayoutManager(new GridLayoutManager(this, spanCount));
+
+        final int topSpacing = getResources().getDimensionPixelSize(R.dimen.spacing_medium);
+        recyclerView.addItemDecoration(new RecyclerView.ItemDecoration() {
+            @Override
+            public void getItemOffsets(@NonNull Rect outRect, @NonNull View view,
+                                       @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+                int position = parent.getChildAdapterPosition(view);
+                if (position != RecyclerView.NO_POSITION && position < spanCount) {
+                    outRect.top = topSpacing;
+                }
+            }
+        });
 
         for (final MenuItem item : selectedItemsList) {
             // Nutzt jetzt die sprachsicheren XML-Ressourcen-Keys statt übersetzter Texte
@@ -1894,8 +1920,10 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         builder.setTitle(R.string.setting_filter);
         builder.setIcon(R.drawable.icon_filter);
         builder.setView(dialogView);
+        builder.setNegativeButton(R.string.app_cancel, (d, w) -> d.cancel());
         final AlertDialog dialog = builder.create();
         dialog.show();
+
         HelperUtils.setupDialog(context, dialog);
         final CardView cardView = dialogView.findViewById(R.id.item_CardViewItem);
         cardView.setVisibility(GONE);
@@ -1905,17 +1933,8 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         sp.edit().putString("showFilterDialogX", "true").apply();
         HelperUtils.addFilterItems(activity, gridList);
 
-        final int spacing = context.getResources().getDimensionPixelSize(R.dimen.spacing_small);
         final AdapterGrid gridAdapter = new AdapterGrid(context, gridList);
-        menu_grid.setNumColumns(2);
-        menu_grid.setHorizontalSpacing(spacing);
-        menu_grid.setVerticalSpacing(spacing);
         menu_grid.setAdapter(gridAdapter);
-
-        if (menu_grid.getLayoutParams() instanceof final ViewGroup.MarginLayoutParams p) {
-            p.setMargins(56, 56, 56, 56);
-            menu_grid.requestLayout();
-        }
 
         gridAdapter.notifyDataSetChanged();
         menu_grid.setOnItemClickListener((parent, view, position, id) -> {
@@ -1925,6 +1944,14 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             bottom_navigation.setSelectedItemId(R.id.page_2);
         });
         dialog.setOnCancelListener(dialogInterface -> sp.edit().putString("showFilterDialogX", "false").apply());
+
+
+        final View scrollDividerBottom = dialogView.findViewById(R.id.scrollDividerBottom);
+        final View scrollDividerTop = dialogView.findViewById(R.id.scrollDividerTop);
+        if (null != scrollDividerBottom && null != scrollDividerTop) {
+            HelperUtils.setupDialogDividers(menu_grid, scrollDividerTop, scrollDividerBottom);
+        }
+
     }
 
     // ==========================================
@@ -2665,10 +2692,12 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
 
         if (!foreground) ninjaWebView.deactivate();
         else {
-            hideOverview();
+            for (Dialog d : new Dialog[]{dialog_overflow, dialogSearch, dialogCustomSearches, dialogOverview}) {
+                if (d != null && d.isShowing()) d.cancel();
+            }
             ninjaWebView.setBrowserController(this);
             ninjaWebView.activate();
-            dialogOverview.cancel();
+            hideOverview();
             showAlbum(ninjaWebView);
         }
         final View albumView = ninjaWebView.getAlbumView();

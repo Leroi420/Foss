@@ -516,7 +516,7 @@ public class NinjaWebView extends WebView implements AlbumController {
 
     public synchronized void updateTitle(String title, String url) {
         album.setAlbumTitle(title, url);
-        FaviconHelper.setFavicon(context, album.getAlbumView(), url, R.id.icon_start, R.drawable.icon_image_broken);
+        FaviconHelper.setFavicon(context, album.getAlbumView(), url, R.id.icon_start);
     }
 
     @Override

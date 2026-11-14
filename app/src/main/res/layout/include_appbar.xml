@@ -17,15 +17,12 @@
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/fab_showAppBar"
-            style="@style/Widget.Material3.Button.IconButton.Outlined"
+            style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:importantForAccessibility="no"
             android:src="@drawable/icon_show"
-            android:backgroundTint="?attr/colorSurfaceContainerHighest"
-            app:backgroundTint="?attr/colorOutline"
-            app:borderWidth="0.5dp"
             app:maxImageSize="@dimen/icon_size"
             app:fabCustomSize="@dimen/button_size"
             tools:ignore="ContentDescription"/>
@@ -136,30 +133,24 @@
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/fab_overview"
-            style="@style/Widget.Material3.Button.IconButton.Outlined"
+            style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:importantForAccessibility="no"
             android:src="@drawable/icon_bookmark"
-            android:backgroundTint="?attr/colorSurfaceContainerHighest"
-            app:backgroundTint="?attr/colorOutline"
-            app:borderWidth="0.5dp"
             app:maxImageSize="@dimen/icon_size"
             app:fabCustomSize="@dimen/button_size"
             tools:ignore="ContentDescription" />
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/fab_menu"
-            style="@style/Widget.Material3.Button.IconButton.Outlined"
+            style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:importantForAccessibility="no"
             android:src="@drawable/icon_profile_standard"
-            android:backgroundTint="?attr/colorSurfaceContainerHighest"
-            app:backgroundTint="?attr/colorOutline"
-            app:borderWidth="0.5dp"
             app:maxImageSize="@dimen/icon_size"
             app:fabCustomSize="@dimen/button_size"
             tools:ignore="ContentDescription" />

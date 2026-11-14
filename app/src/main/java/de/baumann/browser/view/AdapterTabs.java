@@ -2,7 +2,6 @@ package de.baumann.browser.view;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.graphics.Typeface;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -44,7 +43,7 @@ public class AdapterTabs {
         albumUrl.setText(url);
         HelperUtils.setHighlightedText(context, albumUrl, HelperUtils.domain(url), url);
         // NEU: Lädt das Favicon für den Tab parallel im Hintergrund über deine schnelle Methode
-        FaviconHelper.setFavicon(context, albumView, url, R.id.icon_start, R.drawable.icon_image_broken);
+        FaviconHelper.setFavicon(context, albumView, url, R.id.icon_start);
     }
 
     void setBrowserController(BrowserController browserController) {
@@ -75,10 +74,9 @@ public class AdapterTabs {
 
     public void activate() {
         TypedValue typedValue = new TypedValue();
-        context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorPrimaryInverse, typedValue, true);
+        context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorSecondaryContainer, typedValue, true);
         int color = typedValue.data;
         albumCardView.setCardBackgroundColor(color);
-        albumTitle.setTypeface(null, Typeface.BOLD);
         albumView.setOnClickListener(view -> {
             albumCardView.setCardBackgroundColor(color);
             browserController.hideOverview();
@@ -90,7 +88,6 @@ public class AdapterTabs {
         context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorSurfaceContainerHighest, typedValue, true);
         int color = typedValue.data;
         albumCardView.setCardBackgroundColor(color);
-        albumTitle.setTypeface(null, Typeface.NORMAL);
         albumView.setOnClickListener(view -> {
             browserController.showAlbum(albumController);
             browserController.hideOverview();

@@ -38,8 +38,6 @@ public class WebsiteInfoDialog {
 
         View dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_website_info, null);
         TextView textAltText = dialogView.findViewById(R.id.text_alt_text);
-        View spacerAltText = dialogView.findViewById(R.id.spacer_alt_text);
-
         TextView textTitle = dialogView.findViewById(R.id.text_title);
         TextView textLink = dialogView.findViewById(R.id.text_link);
         final TextView textTechnicalBlock = dialogView.findViewById(R.id.text_technical_block);
@@ -50,10 +48,8 @@ public class WebsiteInfoDialog {
         if (hatAltText) {
             textAltText.setText(altText);
             textAltText.setVisibility(View.VISIBLE);
-            spacerAltText.setVisibility(View.VISIBLE);
         } else {
             textAltText.setVisibility(View.GONE);
-            spacerAltText.setVisibility(View.GONE);
         }
 
         // 2. Titel und Link setzen

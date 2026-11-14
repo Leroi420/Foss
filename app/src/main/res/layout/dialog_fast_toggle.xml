@@ -9,20 +9,16 @@
     tools:ignore="ContentDescription"
     xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <include
-        layout="@layout/include_title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/spacing_large"
-        android:layout_marginEnd="@dimen/spacing_large"
-        android:layout_marginTop="@dimen/spacing_large"
-        android:layout_marginBottom="@dimen/spacing_xsmall" />
+    <include layout="@layout/include_title"  />
 
     <LinearLayout
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:layout_gravity="center_horizontal">
+        android:gravity="center_horizontal"
+        android:layout_marginTop="-12dp"
+        android:paddingBottom="@dimen/spacing_medium"
+        android:background="?attr/colorSecondaryContainer">
 
         <Button
             android:id="@+id/ib_save"
@@ -83,7 +79,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             tools:ignore="ContentDescription"
-            android:layout_marginBottom="@dimen/spacing_large">
+            android:layout_marginBottom="@dimen/spacing_large"
+            android:paddingHorizontal="@dimen/spacing_small">
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -112,7 +109,7 @@
                         android:layout_height="?android:attr/listPreferredItemHeightSmall"
                         android:scaleType="fitCenter"
                         android:src="@drawable/icon_java"
-                        android:layout_marginEnd="@dimen/spacing_small"
+                        android:layout_marginEnd="@dimen/spacing_large"
                         android:layout_alignParentStart="true" />
 
                     <CheckBox
@@ -138,7 +135,7 @@
                         android:layout_height="?android:attr/listPreferredItemHeightSmall"
                         android:scaleType="fitCenter"
                         android:src="@drawable/icon_popup"
-                        android:layout_marginEnd="@dimen/spacing_small"
+                        android:layout_marginEnd="@dimen/spacing_large"
                         android:layout_alignParentStart="true" />
                     <CheckBox
                         android:ellipsize="end"
@@ -163,7 +160,7 @@
                         android:layout_height="?android:attr/listPreferredItemHeightSmall"
                         android:scaleType="fitCenter"
                         android:src="@drawable/icon_location"
-                        android:layout_marginEnd="@dimen/spacing_small"
+                        android:layout_marginEnd="@dimen/spacing_large"
                         android:layout_alignParentStart="true" />
                     <CheckBox
                         android:ellipsize="end"
@@ -188,7 +185,7 @@
                         android:layout_height="?android:attr/listPreferredItemHeightSmall"
                         android:scaleType="fitCenter"
                         android:src="@drawable/icon_camera"
-                        android:layout_marginEnd="@dimen/spacing_small"
+                        android:layout_marginEnd="@dimen/spacing_large"
                         android:layout_alignParentStart="true" />
                     <CheckBox
                         android:ellipsize="end"
@@ -213,7 +210,7 @@
                         android:layout_height="?android:attr/listPreferredItemHeightSmall"
                         android:scaleType="fitCenter"
                         android:src="@drawable/icon_microphone"
-                        android:layout_marginEnd="@dimen/spacing_small"
+                        android:layout_marginEnd="@dimen/spacing_large"
                         android:layout_alignParentStart="true" />
                     <CheckBox
                         android:ellipsize="end"
@@ -249,7 +246,7 @@
                         android:layout_height="?android:attr/listPreferredItemHeightSmall"
                         android:scaleType="fitCenter"
                         android:src="@drawable/icon_history"
-                        android:layout_marginEnd="@dimen/spacing_small"
+                        android:layout_marginEnd="@dimen/spacing_large"
                         android:layout_alignParentStart="true" />
                     <CheckBox
                         android:ellipsize="end"
@@ -274,7 +271,7 @@
                         android:layout_height="?android:attr/listPreferredItemHeightSmall"
                         android:scaleType="fitCenter"
                         android:src="@drawable/icon_cookie"
-                        android:layout_marginEnd="@dimen/spacing_small"
+                        android:layout_marginEnd="@dimen/spacing_large"
                         android:layout_alignParentStart="true" />
                     <CheckBox
                         android:ellipsize="end"
@@ -299,7 +296,7 @@
                         android:layout_height="?android:attr/listPreferredItemHeightSmall"
                         android:scaleType="fitCenter"
                         android:src="@drawable/icon_cookie"
-                        android:layout_marginEnd="@dimen/spacing_small"
+                        android:layout_marginEnd="@dimen/spacing_large"
                         android:layout_alignParentStart="true" />
                     <CheckBox
                         android:ellipsize="end"
@@ -324,7 +321,7 @@
                         android:layout_height="?android:attr/listPreferredItemHeightSmall"
                         android:scaleType="fitCenter"
                         android:src="@drawable/icon_cookie"
-                        android:layout_marginEnd="@dimen/spacing_small"
+                        android:layout_marginEnd="@dimen/spacing_large"
                         android:layout_alignParentStart="true" />
                     <CheckBox
                         android:ellipsize="end"
@@ -349,7 +346,7 @@
                         android:layout_height="?android:attr/listPreferredItemHeightSmall"
                         android:scaleType="fitCenter"
                         android:src="@drawable/icon_dom"
-                        android:layout_marginEnd="@dimen/spacing_small"
+                        android:layout_marginEnd="@dimen/spacing_large"
                         android:layout_alignParentStart="true" />
                     <CheckBox
                         android:ellipsize="end"
@@ -374,7 +371,7 @@
                         android:layout_height="?android:attr/listPreferredItemHeightSmall"
                         android:scaleType="fitCenter"
                         android:src="@drawable/icon_adblock"
-                        android:layout_marginEnd="@dimen/spacing_small"
+                        android:layout_marginEnd="@dimen/spacing_large"
                         android:layout_alignParentStart="true"
                         tools:ignore="TooManyViews" />
                     <CheckBox
@@ -400,7 +397,7 @@
                         android:layout_height="?android:attr/listPreferredItemHeightSmall"
                         android:scaleType="fitCenter"
                         android:src="@drawable/icon_fingerprint"
-                        android:layout_marginEnd="@dimen/spacing_small"
+                        android:layout_marginEnd="@dimen/spacing_large"
                         android:layout_alignParentStart="true" />
                     <CheckBox
                         android:ellipsize="end"
@@ -425,7 +422,7 @@
                         android:layout_height="?android:attr/listPreferredItemHeightSmall"
                         android:scaleType="fitCenter"
                         android:src="@drawable/icon_tracking"
-                        android:layout_marginEnd="@dimen/spacing_small"
+                        android:layout_marginEnd="@dimen/spacing_large"
                         android:layout_alignParentStart="true" />
                     <CheckBox
                         android:ellipsize="end"
@@ -461,7 +458,7 @@
                         android:layout_height="?android:attr/listPreferredItemHeightSmall"
                         android:scaleType="fitCenter"
                         android:src="@drawable/icon_image"
-                        android:layout_marginEnd="@dimen/spacing_small"
+                        android:layout_marginEnd="@dimen/spacing_large"
                         android:layout_alignParentStart="true" />
                     <CheckBox
                         android:ellipsize="end"
@@ -486,7 +483,7 @@
                         android:layout_height="?android:attr/listPreferredItemHeightSmall"
                         android:scaleType="fitCenter"
                         android:src="@drawable/icon_savedata"
-                        android:layout_marginEnd="@dimen/spacing_small"
+                        android:layout_marginEnd="@dimen/spacing_large"
                         android:layout_alignParentStart="true" />
                     <CheckBox
                         android:ellipsize="end"
@@ -522,7 +519,7 @@
                         android:layout_height="?android:attr/listPreferredItemHeightSmall"
                         android:scaleType="fitCenter"
                         android:src="@drawable/icon_movie"
-                        android:layout_marginEnd="@dimen/spacing_small"
+                        android:layout_marginEnd="@dimen/spacing_large"
                         android:layout_alignParentStart="true" />
                     <CheckBox
                         android:ellipsize="end"
@@ -548,7 +545,7 @@
                         android:layout_height="?android:attr/listPreferredItemHeightSmall"
                         android:scaleType="fitCenter"
                         android:src="@drawable/icon_night"
-                        android:layout_marginEnd="@dimen/spacing_small"
+                        android:layout_marginEnd="@dimen/spacing_large"
                         android:layout_alignParentStart="true" />
                     <CheckBox
                         android:ellipsize="end"
@@ -573,7 +570,7 @@
                         android:layout_height="?android:attr/listPreferredItemHeightSmall"
                         android:scaleType="fitCenter"
                         android:src="@drawable/icon_desktop"
-                        android:layout_marginEnd="@dimen/spacing_small"
+                        android:layout_marginEnd="@dimen/spacing_large"
                         android:layout_alignParentStart="true" />
                     <CheckBox
                         android:ellipsize="end"

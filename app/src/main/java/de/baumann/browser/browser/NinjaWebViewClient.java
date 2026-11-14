@@ -10,17 +10,22 @@ import android.net.Uri;
 import android.net.http.SslError;
 import android.os.Message;
 import android.text.InputType;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.HttpAuthHandler;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.SslErrorHandler;
 import android.webkit.WebBackForwardList;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -35,9 +40,9 @@ import java.util.Objects;
 import de.baumann.browser.R;
 import de.baumann.browser.database.Record;
 import de.baumann.browser.database.RecordAction;
+import de.baumann.browser.database.RecordUnit;
 import de.baumann.browser.unit.BrowserUnit;
 import de.baumann.browser.unit.HelperUtils;
-import de.baumann.browser.database.RecordUnit;
 import de.baumann.browser.view.CatToast;
 import de.baumann.browser.view.NinjaWebView;
 
@@ -48,17 +53,31 @@ public class NinjaWebViewClient extends WebViewClient {
     private final SharedPreferences sp;
     private final AdBlock adBlock;
 
-    public NinjaWebViewClient(NinjaWebView ninjaWebView) {
+    private View errorLayout;
+    private ImageView errorIcon;
+    private TextView errorTitle;
+    private TextView errorMessage;
+    private TextView errorCode;
+    private boolean hasError;
+
+    public boolean hasError() {
+        return hasError;
+    }
+
+    public View getErrorLayout() {
+        return errorLayout;
+    }
+
+    public NinjaWebViewClient(@NonNull NinjaWebView ninjaWebView) {
         this.ninjaWebView = ninjaWebView;
         this.context = ninjaWebView.getContext();
         this.sp = PreferenceManager.getDefaultSharedPreferences(context);
-        this.adBlock = new AdBlock(this.context);
+        this.adBlock = new AdBlock(context);
     }
 
     @Override
-    public boolean onRenderProcessGone (WebView view, RenderProcessGoneDetail detail){
-        String text = context.getString(R.string.app_error) + ": " + detail.toString();
-        CatToast.show(context, text, 2);
+    public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+        CatToast.show(context, context.getString(R.string.app_error) + ": " + detail, 2);
         view.reload();
         return true;
     }
@@ -69,460 +88,199 @@ public class NinjaWebViewClient extends WebViewClient {
 
         if (ninjaWebView.isForeground()) ninjaWebView.invalidate();
         else ninjaWebView.postInvalidate();
-        CookieManager.getInstance().flush();
 
+        CookieManager.getInstance().flush();
         sp.edit().putString("mCurrentUrl", url).apply();
 
-        if (ninjaWebView.isSaveData())
-            view.evaluateJavascript("var links=document.getElementsByTagName('video'); for(let i=0;i<links.length;i++){links[i].pause()};", null);
+        if (ninjaWebView.isSaveData()) {
+            view.evaluateJavascript("document.querySelectorAll('video').forEach(v => v.pause());", null);
+        }
 
         if (ninjaWebView.isHistory()) {
-            RecordAction action = new RecordAction(ninjaWebView.getContext());
+            RecordAction action = new RecordAction(context);
             action.open(true);
-            if (action.checkUrl(ninjaWebView.getUrl(), RecordUnit.TABLE_HISTORY)) action.deleteURL(ninjaWebView.getUrl(), RecordUnit.TABLE_HISTORY);
-            action.addHistory(new Record(ninjaWebView.getTitle(), ninjaWebView.getUrl(), System.currentTimeMillis(), 0));
+            String currentUrl = ninjaWebView.getUrl();
+            if (action.checkUrl(currentUrl, RecordUnit.TABLE_HISTORY)) {
+                action.deleteURL(currentUrl, RecordUnit.TABLE_HISTORY);
+            }
+            action.addHistory(new Record(ninjaWebView.getTitle(), currentUrl, System.currentTimeMillis(), 0));
             action.close();
         }
 
         String profile = NinjaWebView.getProfile();
-        if (sp.getBoolean(profile + "_deny_cookie_banners",false)){
-            //click opt-out if possible
-            String bannerBlockScript = BannerBlock.getBannerBlockScriptPageFinished();
-            if (bannerBlockScript != null) view.evaluateJavascript(bannerBlockScript,null);
+        if (sp.getBoolean(profile + "_deny_cookie_banners", false)) {
+            String script = BannerBlock.getBannerBlockScriptPageFinished();
+            if (script != null) view.evaluateJavascript(script, null);
         }
+
+        if (view != null) {
+            android.webkit.WebSettings settings = view.getSettings();
+            boolean wasJsEnabled = settings.getJavaScriptEnabled();
+
+            if (!wasJsEnabled) {
+                settings.setJavaScriptEnabled(true);
+            }
+
+            android.util.TypedValue bgValue = new android.util.TypedValue();
+            android.util.TypedValue textValue = new android.util.TypedValue();
+
+            // 1. Highlight-Farbe aus dem aktuellen Theme auslesen (zieht automatisch Day oder Night)
+            view.getContext().getTheme().resolveAttribute(
+                    android.R.attr.textColorHighlight,
+                    bgValue,
+                    true
+            );
+
+            // 2. Passende Schriftfarbe für den Kontrast auslesen
+            view.getContext().getTheme().resolveAttribute(
+                    com.google.android.material.R.attr.colorOnSurface,
+                    textValue,
+                    true
+            );
+
+            int bgColor = (bgValue.resourceId != 0)
+                    ? androidx.core.content.ContextCompat.getColor(view.getContext(), bgValue.resourceId)
+                    : bgValue.data;
+
+            int textColor = (textValue.resourceId != 0)
+                    ? androidx.core.content.ContextCompat.getColor(view.getContext(), textValue.resourceId)
+                    : textValue.data;
+
+            int r = android.graphics.Color.red(bgColor);
+            int g = android.graphics.Color.green(bgColor);
+            int b = android.graphics.Color.blue(bgColor);
+
+            // Textmarkierung: Sattere 55 % Deckkraft
+            String selectionRgba = String.format(java.util.Locale.US, "rgba(%d, %d, %d, 0.55)", r, g, b);
+
+            // Link-Antippen (Tap-Highlight): Gut sichtbare 38 % Deckkraft
+            String tapRgba = String.format(java.util.Locale.US, "rgba(%d, %d, %d, 0.38)", r, g, b);
+
+            String textHex = String.format("#%06X", (0xFFFFFF & textColor));
+
+            // 3. CSS für Textmarkierung UND Link-Antippen erstellen
+            String css = "::selection { background-color: " + selectionRgba + " !important; color: " + textHex + " !important; } " +
+                    "* { -webkit-tap-highlight-color: " + tapRgba + " !important; outline-color: " + tapRgba + " !important; }";
+
+            String js = "(function() {" +
+                    "  var style = document.getElementById('custom-selection-style');" +
+                    "  if (!style) {" +
+                    "    style = document.createElement('style');" +
+                    "    style.id = 'custom-selection-style';" +
+                    "    document.head.appendChild(style);" +
+                    "  }" +
+                    "  style.innerHTML = '" + css + "';" +
+                    "})();";
+
+            // 4. Einfügen und JS bei Bedarf direkt wieder deaktivieren
+            view.postDelayed(() -> view.evaluateJavascript(js, value -> {
+                if (!wasJsEnabled) {
+                    settings.setJavaScriptEnabled(false);
+                }
+            }), wasJsEnabled ? 0 : 100);
+        }
+
     }
 
     @Override
     public void onPageStarted(WebView view, String url, Bitmap favicon) {
+        hideNativeErrorOverlay(view);
 
-        // Hier definierst du alle Problem-Seiten, bei denen der Android-Treiber abstürzt
-        boolean isProblemSite = url.contains("ntv.de") ||
-                url.contains("n-tv.de") ||
-                url.contains("rtl.de"); // Optional, da gleiches Mediennetzwerk
-
-        // Das Skript läuft JETZT NUR, wenn wir uns auf einer dieser Problem-Seiten befinden
-        if (isProblemSite) {
+        // Workaround für Treiber-Abstürze bei DRM/MediaKeys auf bestimmten Medienportalen
+        if (url != null && (url.contains("ntv.de") || url.contains("n-tv.de") || url.contains("rtl.de"))) {
             view.evaluateJavascript(
-                    "delete window.MediaKeys; " +
-                            "delete window.WebKitMediaKeys; " +
-                            "if (navigator.requestMediaKeySystemAccess) { " +
-                            "  navigator.requestMediaKeySystemAccess = null; " +
-                            "}", null);
+                    "delete window.MediaKeys; delete window.WebKitMediaKeys;" +
+                            "if (navigator.requestMediaKeySystemAccess) { navigator.requestMediaKeySystemAccess = null; }",
+                    null
+            );
         }
 
         super.onPageStarted(view, url, favicon);
-
         ninjaWebView.resetFavicon();
 
         String profile = NinjaWebView.getProfile();
-        if (sp.getBoolean(profile + "_deny_cookie_banners",false)){
-            //click opt-out if possible
-            String bannerBlockScript = BannerBlock.getBannerBlockScriptPageStarted();
-            if (bannerBlockScript != null) view.evaluateJavascript(bannerBlockScript,null);
+        if (sp.getBoolean(profile + "_deny_cookie_banners", false)) {
+            String script = BannerBlock.getBannerBlockScriptPageStarted();
+            if (script != null) view.evaluateJavascript(script, null);
         }
 
         if (ninjaWebView.isFingerPrintProtection()) {
-            //Block WebRTC requests which can reveal local IP address
-            //Tested with https://diafygi.github.io/webrtc-ips/
-            view.evaluateJavascript("""
-                    ['createOffer', 'createAnswer','setLocalDescription', 'setRemoteDescription'].forEach(function(method) {
-                        webkitRTCPeerConnection.prototype[method] = function() {
-                          console.log('webRTC snoop');
-                          return null;
-                        };
-                      });""", null);
-
-            //Prevent canvas fingerprinting by randomizing
-            //can be tested e.g. at https://webbrowsertools.com
-            //
-            //The Javascript part below is taken from "Canvas Fingerprint Defender", Firefox plugin, Version 0.1.9, by ilGur
-            //The source code has been published originally under Mozilla Public License V2.0. You can obtain a copy of the license at https://mozilla.org/MPL/2.0/
-            //The author has given explicit written permission to use his code under GPL V3 in this project.
-
-            view.evaluateJavascript("""
-                    
-                      const toBlob = HTMLCanvasElement.prototype.toBlob;
-                      const toDataURL = HTMLCanvasElement.prototype.toDataURL;
-                      const getImageData = CanvasRenderingContext2D.prototype.getImageData;
-                      //
-                      var noisify = function (canvas, context) {
-                        if (context) {
-                          const shift = {
-                            'r': Math.floor(Math.random() * 10) - 5,
-                            'g': Math.floor(Math.random() * 10) - 5,
-                            'b': Math.floor(Math.random() * 10) - 5,
-                            'a': Math.floor(Math.random() * 10) - 5
-                          };
-                          //
-                          const width = canvas.width;
-                          const height = canvas.height;
-                          if (width && height) {
-                            const imageData = getImageData.apply(context, [0, 0, width, height]);
-                            for (let i = 0; i < height; i++) {
-                              for (let j = 0; j < width; j++) {
-                                const n = ((i * (width * 4)) + (j * 4));
-                                imageData.data[n + 0] = imageData.data[n + 0] + shift.r;
-                                imageData.data[n + 1] = imageData.data[n + 1] + shift.g;
-                                imageData.data[n + 2] = imageData.data[n + 2] + shift.b;
-                                imageData.data[n + 3] = imageData.data[n + 3] + shift.a;
-                              }
-                            }
-                            //
-                            window.top.postMessage("canvas-fingerprint-defender-alert", '*');
-                            context.putImageData(imageData, 0, 0);\s
-                          }
-                        }
-                      };
-                      //
-                      Object.defineProperty(HTMLCanvasElement.prototype, "toBlob", {
-                        "value": function () {
-                          noisify(this, this.getContext("2d"));
-                          return toBlob.apply(this, arguments);
-                        }
-                      });
-                      //
-                      Object.defineProperty(HTMLCanvasElement.prototype, "toDataURL", {
-                        "value": function () {
-                          noisify(this, this.getContext("2d"));
-                          return toDataURL.apply(this, arguments);
-                        }
-                      });
-                      //
-                      Object.defineProperty(CanvasRenderingContext2D.prototype, "getImageData", {
-                        "value": function () {
-                          noisify(this.canvas, this);
-                          return getImageData.apply(this, arguments);
-                        }
-                      });\
-                    """, null);
-
-            //Prevent WebGL fingerprinting by randomizing
-            //can be tested e.g. at https://webbrowsertools.com
-            //
-            //The Javascript part below is taken from "WebGL Fingerprint Defender", Firefox plugin, Version 0.1.5, by ilGur
-            //The source code has been published originally under Mozilla Public License V2.0. You can obtain a copy of the license at https://mozilla.org/MPL/2.0/
-            //The author has given explicit written permission to use his code under GPL V3 in this project.
-
-            view.evaluateJavascript("""
-                    
-                      var config = {
-                        "random": {
-                          "value": function () {
-                            return Math.random();
-                          },
-                          "item": function (e) {
-                            var rand = e.length * config.random.value();
-                            return e[Math.floor(rand)];
-                          },
-                          "number": function (power) {
-                            var tmp = [];
-                            for (var i = 0; i < power.length; i++) {
-                              tmp.push(Math.pow(2, power[i]));
-                            }
-                            /*  */
-                            return config.random.item(tmp);
-                          },
-                          "int": function (power) {
-                            var tmp = [];
-                            for (var i = 0; i < power.length; i++) {
-                              var n = Math.pow(2, power[i]);
-                              tmp.push(new Int32Array([n, n]));
-                            }
-                            /*  */
-                            return config.random.item(tmp);
-                          },
-                          "float": function (power) {
-                            var tmp = [];
-                            for (var i = 0; i < power.length; i++) {
-                              var n = Math.pow(2, power[i]);
-                              tmp.push(new Float32Array([1, n]));
-                            }
-                            /*  */
-                            return config.random.item(tmp);
-                          }
-                        },
-                        "spoof": {
-                          "webgl": {
-                            "buffer": function (target) {
-                              var proto = target.prototype ? target.prototype : target.__proto__;
-                              const bufferData = proto.bufferData;
-                              Object.defineProperty(proto, "bufferData", {
-                                "value": function () {
-                                  var index = Math.floor(config.random.value() * arguments[1].length);
-                                  var noise = arguments[1][index] !== undefined ? 0.1 * config.random.value() * arguments[1][index] : 0;
-                                  //
-                                  arguments[1][index] = arguments[1][index] + noise;
-                                  window.top.postMessage("webgl-fingerprint-defender-alert", '*');
-                                  //
-                                  return bufferData.apply(this, arguments);
-                                }
-                              });
-                            },
-                            "parameter": function (target) {
-                              var proto = target.prototype ? target.prototype : target.__proto__;
-                              const getParameter = proto.getParameter;
-                              Object.defineProperty(proto, "getParameter", {
-                                "value": function () {
-                                  window.top.postMessage("webgl-fingerprint-defender-alert", '*');
-                                  //
-                                  if (arguments[0] === 3415) return 0;
-                                  else if (arguments[0] === 3414) return 24;
-                                  else if (arguments[0] === 36348) return 30;
-                                  else if (arguments[0] === 7936) return "WebKit";
-                                  else if (arguments[0] === 37445) return "Google Inc.";
-                                  else if (arguments[0] === 7937) return "WebKit WebGL";
-                                  else if (arguments[0] === 3379) return config.random.number([14, 15]);
-                                  else if (arguments[0] === 36347) return config.random.number([12, 13]);
-                                  else if (arguments[0] === 34076) return config.random.number([14, 15]);
-                                  else if (arguments[0] === 34024) return config.random.number([14, 15]);
-                                  else if (arguments[0] === 3386) return config.random.int([13, 14, 15]);
-                                  else if (arguments[0] === 3413) return config.random.number([1, 2, 3, 4]);
-                                  else if (arguments[0] === 3412) return config.random.number([1, 2, 3, 4]);
-                                  else if (arguments[0] === 3411) return config.random.number([1, 2, 3, 4]);
-                                  else if (arguments[0] === 3410) return config.random.number([1, 2, 3, 4]);
-                                  else if (arguments[0] === 34047) return config.random.number([1, 2, 3, 4]);
-                                  else if (arguments[0] === 34930) return config.random.number([1, 2, 3, 4]);
-                                  else if (arguments[0] === 34921) return config.random.number([1, 2, 3, 4]);
-                                  else if (arguments[0] === 35660) return config.random.number([1, 2, 3, 4]);
-                                  else if (arguments[0] === 35661) return config.random.number([4, 5, 6, 7, 8]);
-                                  else if (arguments[0] === 36349) return config.random.number([10, 11, 12, 13]);
-                                  else if (arguments[0] === 33902) return config.random.float([0, 10, 11, 12, 13]);
-                                  else if (arguments[0] === 33901) return config.random.float([0, 10, 11, 12, 13]);
-                                  else if (arguments[0] === 37446) return config.random.item(["Graphics", "HD Graphics", "Intel(R) HD Graphics"]);
-                                  else if (arguments[0] === 7938) return config.random.item(["WebGL 1.0", "WebGL 1.0 (OpenGL)", "WebGL 1.0 (OpenGL Chromium)"]);
-                                  else if (arguments[0] === 35724) return config.random.item(["WebGL", "WebGL GLSL", "WebGL GLSL ES", "WebGL GLSL ES (OpenGL Chromium"]);
-                                  //
-                                  return getParameter.apply(this, arguments);
-                                }
-                              });
-                            }
-                          }
-                        }
-                      };
-                      //
-                      config.spoof.webgl.buffer(WebGLRenderingContext);
-                      config.spoof.webgl.buffer(WebGL2RenderingContext);
-                      config.spoof.webgl.parameter(WebGLRenderingContext);
-                      config.spoof.webgl.parameter(WebGL2RenderingContext);\
-                    """, null);
-
-            //Prevent AudioContext fingerprinting by randomizing
-            //can be tested e.g. at https://webbrowsertools.com
-            //
-            //The Javascript part below is taken from "AudioContext Fingerprint Defender", Firefox plugin, Version 0.1.6, by ilGur
-            //The source code has been published originally under Mozilla Public License V2.0. You can obtain a copy of the license at https://mozilla.org/MPL/2.0/
-            //The author has given explicit written permission to use his code under GPL V3 in this project.
-
-            view.evaluateJavascript("""
-                    
-                        const context = {
-                        "BUFFER": null,
-                        "getChannelData": function (e) {
-                          const getChannelData = e.prototype.getChannelData;
-                          Object.defineProperty(e.prototype, "getChannelData", {
-                            "value": function () {
-                              const results_1 = getChannelData.apply(this, arguments);
-                              if (context.BUFFER !== results_1) {
-                                context.BUFFER = results_1;
-                                for (var i = 0; i < results_1.length; i += 100) {
-                                  let index = Math.floor(Math.random() * i);
-                                  results_1[index] = results_1[index] + Math.random() * 0.0000001;
-                                }
-                              }
-                              //
-                              return results_1;
-                            }
-                          });
-                        },
-                        "createAnalyser": function (e) {
-                          const createAnalyser = e.prototype.__proto__.createAnalyser;
-                          Object.defineProperty(e.prototype.__proto__, "createAnalyser", {
-                            "value": function () {
-                              const results_2 = createAnalyser.apply(this, arguments);
-                              const getFloatFrequencyData = results_2.__proto__.getFloatFrequencyData;
-                              Object.defineProperty(results_2.__proto__, "getFloatFrequencyData", {
-                                "value": function () {
-                                  const results_3 = getFloatFrequencyData.apply(this, arguments);
-                                  for (var i = 0; i < arguments[0].length; i += 100) {
-                                    let index = Math.floor(Math.random() * i);
-                                    arguments[0][index] = arguments[0][index] + Math.random() * 0.1;
-                                  }
-                                  //
-                                  return results_3;
-                                }
-                              });
-                              //
-                              return results_2;
-                            }
-                          });
-                        }
-                      };
-                      //
-                      context.getChannelData(AudioBuffer);
-                      context.createAnalyser(AudioContext);
-                      context.getChannelData(OfflineAudioContext);
-                      context.createAnalyser(OfflineAudioContext);  \
-                    """, null);
-
-            //Prevent Font fingerprinting by randomizing
-            //can be tested e.g. at https://webbrowsertools.com
-            //
-            //The Javascript part below is taken from "Font Fingerprint Defender", Firefox plugin, Version 0.1.3, by ilGur
-            //The source code has been published originally under Mozilla Public License V2.0. You can obtain a copy of the license at https://mozilla.org/MPL/2.0/
-            //The author has given explicit written permission to use his code under GPL V3 in this project.
-
-            view.evaluateJavascript("""
-                    
-                      var rand = {
-                        "noise": function () {
-                          var SIGN = Math.random() < Math.random() ? -1 : 1;
-                          return Math.floor(Math.random() + SIGN * Math.random());
-                        },
-                        "sign": function () {
-                          const tmp = [-1, -1, -1, -1, -1, -1, +1, -1, -1, -1];
-                          const index = Math.floor(Math.random() * tmp.length);
-                          return tmp[index];
-                        }
-                      };
-                      //
-                      Object.defineProperty(HTMLElement.prototype, "offsetHeight", {
-                        get () {
-                          const height = Math.floor(this.getBoundingClientRect().height);
-                          const valid = height && rand.sign() === 1;
-                          const result = valid ? height + rand.noise() : height;
-                          //
-                          if (valid && result !== height) {
-                            window.top.postMessage("font-fingerprint-defender-alert", '*');
-                          }
-                          //
-                          return result;
-                        }
-                      });
-                      //
-                      Object.defineProperty(HTMLElement.prototype, "offsetWidth", {
-                        get () {
-                          const width = Math.floor(this.getBoundingClientRect().width);
-                          const valid = width && rand.sign() === 1;
-                          const result = valid ? width + rand.noise() : width;
-                          //
-                          if (valid && result !== width) {
-                            window.top.postMessage("font-fingerprint-defender-alert", '*');
-                          }
-                          //
-                          return result;
-                        }
-                      });\
-                    """, null);
-
-            //Spoof screen resolution, color depth: set values like in Tor browser, random values for device memory, hardwareConcurrency, remove battery, network connection, keyboard, media devices info, prevent sendBeacon
-            //noinspection ConcatenationWithEmptyString
-            view.evaluateJavascript("" +
-                    "Object.defineProperty(window, 'devicePixelRatio',{value:1});" +
-                    "Object.defineProperty(window.screen, 'width',{value:1000});" +
-                    "Object.defineProperty(window.screen, 'availWidth',{value:1000});" +
-                    "Object.defineProperty(window.screen, 'height',{value:900});" +
-                    "Object.defineProperty(window.screen, 'availHeight',{value:900});" +
-                    "Object.defineProperty(window.screen, 'colorDepth',{value:24});" +
-                    "Object.defineProperty(window, 'outerWidth',{value:1000});" +
-                    "Object.defineProperty(window, 'outerHeight',{value:900});" +
-                    "Object.defineProperty(window, 'innerWidth',{value:1000});" +
-                    "Object.defineProperty(window, 'innerHeight',{value:900});" +
-                    "Object.defineProperty(navigator, 'getBattery',{value:function(){}});" +
-                    "const ram=Math.pow(2,Math.floor(Math.random() * 4));Object.defineProperty(navigator, 'deviceMemory',{value:ram});" +
-                    "const hw=Math.pow(2,Math.floor(Math.random() * 4));Object.defineProperty(navigator, 'hardwareConcurrency',{value:hw});" +
-                    "Object.defineProperty(navigator, 'connection',{value:null});" +
-                    "Object.defineProperty(navigator, 'keyboard',{value:null});" +
-                    "Object.defineProperty(navigator, 'sendBeacon',{value:null});", null);
-
-            if (!ninjaWebView.isCamera())
-                //noinspection ConcatenationWithEmptyString
-                view.evaluateJavascript("" + "Object.defineProperty(navigator, 'mediaDevices',{value:null});", null);
+            injectFingerprintProtection(view);
         }
     }
 
     @Override
     public void onLoadResource(WebView view, String url) {
-        if (ninjaWebView.isFingerPrintProtection()) {
-            view.evaluateJavascript("var test=document.querySelector(\"a[ping]\"); if(test!==null){test.removeAttribute('ping')};", null);
-            //do not allow ping on http only pages (tested with http://tests.caniuse.com)
-            if (view.getSettings().getUseWideViewPort() && (view.getWidth() < 1300)){
-                view.evaluateJavascript("document.querySelector('meta[name=\"viewport\"]').setAttribute('content', 'width=1200px');", null);
-            }
-            //  Client-side detection for GlobalPrivacyControl
-            view.evaluateJavascript("if (navigator.globalPrivacyControl === undefined) { Object.defineProperty(navigator, 'globalPrivacyControl', { value: true, writable: false,configurable: false});} else {try { navigator.globalPrivacyControl = true;} catch (e) { console.error('globalPrivacyControl is not writable: ', e); }};", null);
-            //  Script taken from:
-            //
-            //  donotsell.js
-            //  DuckDuckGo
-            //
-            //  Copyright © 2020 DuckDuckGo. All rights reserved.
-            //
-            //  Licensed under the Apache License, Version 2.0 (the "License");
-            //  you may not use this file except in compliance with the License.
-            //  You may obtain a copy of the License at
-            //
-            //  http://www.apache.org/licenses/LICENSE-2.0
-            //
-            //  Unless required by applicable law or agreed to in writing, software
-            //  distributed under the License is distributed on an "AS IS" BASIS,
-            //  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-            //  See the License for the specific language governing permissions and
-            //  limitations under the License.
-            //
-            view.evaluateJavascript("if (navigator.doNotTrack === null) { Object.defineProperty(navigator, 'doNotTrack', { value: 1, writable: false,configurable: false});} else {try { navigator.doNotTrack = 1;} catch (e) { console.error('doNotTrack is not writable: ', e); }};", null);
-            view.evaluateJavascript("if (window.doNotTrack === undefined) { Object.defineProperty(window, 'doNotTrack', { value: 1, writable: false,configurable: false});} else {try { window.doNotTrack = 1;} catch (e) { console.error('doNotTrack is not writable: ', e); }};", null);
-            view.evaluateJavascript("if (navigator.msDoNotTrack === undefined) { Object.defineProperty(navigator, 'msDoNotTrack', { value: 1, writable: false,configurable: false});} else {try { navigator.msDoNotTrack = 1;} catch (e) { console.error('msDoNotTrack is not writable: ', e); }};", null);
+        if (!ninjaWebView.isFingerPrintProtection()) return;
+
+        if (view.getSettings().getUseWideViewPort() && view.getWidth() < 1300) {
+            view.evaluateJavascript("document.querySelector('meta[name=\"viewport\"]')?.setAttribute('content', 'width=1200px');", null);
         }
+
+        view.evaluateJavascript("""
+                document.querySelectorAll('a[ping]').forEach(a => a.removeAttribute('ping'));
+                const defineRO = (obj, prop, val) => {
+                    try {
+                        if (obj && (obj[prop] === undefined || obj[prop] === null)) {
+                            Object.defineProperty(obj, prop, { value: val, writable: false, configurable: false });
+                        } else if (obj) {
+                            obj[prop] = val;
+                        }
+                    } catch (e) {}
+                };
+                defineRO(navigator, 'globalPrivacyControl', true);
+                defineRO(navigator, 'doNotTrack', 1);
+                defineRO(window, 'doNotTrack', 1);
+                defineRO(navigator, 'msDoNotTrack', 1);
+                """, null);
     }
 
     @Override
     public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
         final Uri uri = request.getUrl();
-        String url = uri.toString();
+        final String url = uri.toString();
+
         if (url.startsWith("http:") || url.startsWith("https:")) {
-
-            String mCurrentUrl = sp.getString("mCurrentUrl", "");
-            if(url.equals(mCurrentUrl) && sp.getBoolean("backPressed", false)) {
-                String historyUrl="";
-                WebBackForwardList mWebBackForwardList = view.copyBackForwardList();
-                if (mWebBackForwardList.getCurrentIndex() > 0) historyUrl = mWebBackForwardList.getItemAtIndex(mWebBackForwardList.getCurrentIndex()-1).getUrl();
+            String currentUrl = sp.getString("mCurrentUrl", "");
+            if (url.equals(currentUrl) && sp.getBoolean("backPressed", false)) {
+                WebBackForwardList list = view.copyBackForwardList();
+                String historyUrl = (list.getCurrentIndex() > 0)
+                        ? list.getItemAtIndex(list.getCurrentIndex() - 1).getUrl()
+                        : "";
                 view.loadUrl(historyUrl);
-                sp.edit().putString("mCurrentUrl", "").apply();
-                sp.edit().putBoolean("backPressed", false).apply();
-            } else {
-                view.loadUrl(url);
+                sp.edit().putString("mCurrentUrl", "").putBoolean("backPressed", false).apply();
+                return true;
             }
+            // false lässt die WebView die normale HTTP/HTTPS-URL direkt einmalig selbst laden
             return false;
-        } else{
-            // 1. Prüfen, ob es sich um eine fehlerhafte lokale Google-Weiterleitung handelt
-            if (url.startsWith("file:///httpservice/")) {
-                // Ignorieren, da es ein ungültiger lokaler Pfad ist
-                return true;
-            }
+        }
 
-            // 2. Sicherheits-Check für alle anderen file:// URLs
-            if (url.startsWith("file://")) {
-                return true;
-            }
-
-            // Normaler Ablauf für http/https Links
-            Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.setData(Uri.parse(url));
-            context.startActivity(Intent.createChooser(intent, url));
+        // Unsichere oder ungültige lokale file:// Weiterleitungen blockieren
+        if (url.startsWith("file://")) {
             return true;
         }
+
+        // Externe App-Links (z. B. mailto:, tel:, intent:) an Android übergeben
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+            context.startActivity(Intent.createChooser(intent, url));
+        } catch (Exception ignored) {
+        }
+        return true;
     }
 
     @Override
     public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-        if (ninjaWebView.isAdBlock() && adBlock.isAd(request.getUrl().toString()))
+        if (ninjaWebView.isAdBlock() && adBlock.isAd(request.getUrl().toString())) {
             return new WebResourceResponse(
                     BrowserUnit.MIME_TYPE_TEXT_PLAIN,
                     BrowserUnit.URL_ENCODING,
-                    new ByteArrayInputStream("".getBytes())
+                    new ByteArrayInputStream(new byte[0])
             );
+        }
         return super.shouldInterceptRequest(view, request);
     }
+
     @Override
     public void onFormResubmission(WebView view, @NonNull final Message doNotResend, final Message resend) {
         HelperUtils.showCustomMaterialDialogWithTwoActions(
@@ -531,7 +289,6 @@ public class NinjaWebViewClient extends WebViewClient {
                 view.getTitle(),
                 context.getString(R.string.dialog_content_resubmission),
                 view.getUrl(),
-
                 () -> {
                     resend.sendToTarget();
                     return true;
@@ -548,7 +305,7 @@ public class NinjaWebViewClient extends WebViewClient {
     public void onReceivedSslError(WebView view, final SslErrorHandler handler, SslError error) {
         view.stopLoading();
 
-        String message = switch (error.getPrimaryError()) {
+        String reason = switch (error.getPrimaryError()) {
             case SslError.SSL_UNTRUSTED -> "Certificate authority is not trusted.";
             case SslError.SSL_EXPIRED -> "Certificate has expired.";
             case SslError.SSL_IDMISMATCH -> "Certificate Hostname mismatch.";
@@ -557,21 +314,17 @@ public class NinjaWebViewClient extends WebViewClient {
             default -> "Certificate is invalid.";
         };
 
-        String text = message + " - " + context.getString(R.string.dialog_content_ssl_error);
-
         HelperUtils.showCustomMaterialDialogWithTwoActions(
                 context,
                 R.drawable.icon_alert,
                 view.getTitle(),
-                text,
+                reason + " - " + context.getString(R.string.dialog_content_ssl_error),
                 ninjaWebView.getUrl(),
-
                 () -> {
                     handler.proceed();
                     ninjaWebView.reload();
                     return true;
                 },
-
                 () -> {
                     handler.cancel();
                     return true;
@@ -579,50 +332,264 @@ public class NinjaWebViewClient extends WebViewClient {
         );
     }
 
-
     @Override
     public void onReceivedHttpAuthRequest(WebView view, @NonNull final HttpAuthHandler handler, String host, String realm) {
-        // Gestoppt wird der Ladevorgang sofort, das ist gut!
         view.stopLoading();
 
-        BrowserController browserController = NinjaWebView.getBrowserController();
-        assert browserController != null;
-
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(context);
         View dialogView = View.inflate(context, R.layout.dialog_edit, null);
+        TextInputLayout userLayout = dialogView.findViewById(R.id.editTopLayout);
+        TextInputLayout passLayout = dialogView.findViewById(R.id.editBottomLayout);
+        EditText userInput = dialogView.findViewById(R.id.editTop);
+        EditText passInput = dialogView.findViewById(R.id.editBottom);
 
-        TextInputLayout editBottomLayout = dialogView.findViewById(R.id.editBottomLayout);
-        TextInputLayout editTopLayout = dialogView.findViewById(R.id.editTopLayout);
-        editBottomLayout.setHint(this.context.getString(R.string.dialog_sign_in_password));
-        editTopLayout.setHint(this.context.getString(R.string.dialog_sign_in_username));
-        EditText editTop = dialogView.findViewById(R.id.editTop);
-        EditText editBottom = dialogView.findViewById(R.id.editBottom);
+        userLayout.setHint(context.getString(R.string.dialog_sign_in_username));
+        passLayout.setHint(context.getString(R.string.dialog_sign_in_password));
+        passInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
 
-        editTop.setText("");
-        editBottom.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        editBottom.setText("");
+        AlertDialog dialog = new MaterialAlertDialogBuilder(context)
+                .setView(dialogView)
+                .setPositiveButton(context.getString(R.string.app_ok), (d, w) -> {
+                    String user = Objects.requireNonNull(userInput.getText()).toString().trim();
+                    String pass = Objects.requireNonNull(passInput.getText()).toString().trim();
+                    handler.proceed(user, pass);
+                    d.dismiss();
+                })
+                .setNegativeButton(context.getString(R.string.app_cancel), (d, w) -> {
+                    handler.cancel();
+                    d.dismiss();
+                })
+                .create();
 
-        builder.setPositiveButton(context.getString(R.string.app_ok), (dialog, which) -> {
-            String user = Objects.requireNonNull(editTop.getText()).toString().trim();
-            String pass = Objects.requireNonNull(editBottom.getText()).toString().trim();
-            handler.proceed(user, pass);
-            dialog.cancel();
-        });
-        builder.setNegativeButton(context.getString(R.string.app_cancel), (dialog, which) -> dialog.cancel());
-        builder.setView(dialogView);
+        dialog.setOnCancelListener(d -> handler.cancel());
 
-        AlertDialog dialog = builder.create();
-        Activity activity = HelperUtils.getActivity(ninjaWebView.getContext());
+        Activity activity = HelperUtils.getActivity(context);
         if (activity != null) {
             HelperUtils.setupCardView(activity, dialogView, ninjaWebView.getTitle(), ninjaWebView.getUrl(), ninjaWebView, null, dialog, true);
         }
         HelperUtils.setupDialog(context, dialog);
         dialog.show();
+    }
 
-        // WICHTIG: Wenn der Dialog abgebrochen (weggeklickt) wird, MUSS die WebView Bescheid wissen!
-        dialog.setOnCancelListener(dialog1 -> {
-            handler.cancel();
-            dialog1.cancel();
+    // =========================================================================
+    // Natives XML-Fehler-Overlay
+    // =========================================================================
+
+    @Override
+    public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+        if (request == null || !request.isForMainFrame()) {
+            super.onReceivedError(view, request, error);
+            return;
+        }
+
+        String url = request.getUrl().toString();
+        String desc = (error != null && error.getDescription() != null)
+                ? error.getDescription().toString()
+                : "ERR_UNKNOWN";
+
+        showNativeErrorOverlay(view, url, desc);
+    }
+
+    private void showNativeErrorOverlay(WebView view, String url, String rawDescription) {
+        hasError = true;
+
+        if (!(view.getParent() instanceof ViewGroup parent)) return;
+
+        if (errorLayout == null) {
+            errorLayout = LayoutInflater.from(context).inflate(R.layout.layout_error, parent, false);
+            errorIcon = errorLayout.findViewById(R.id.error_icon);
+            errorMessage = errorLayout.findViewById(R.id.error_message);
+            errorTitle = errorLayout.findViewById(R.id.error_title);
+            errorCode = errorLayout.findViewById(R.id.error_code);
+        }
+
+        // Sicherstellen, dass errorLayout sauber im aktuellen Parent hängt (wichtig nach Tab-Wechseln)
+        if (errorLayout.getParent() != parent) {
+            if (errorLayout.getParent() instanceof ViewGroup oldParent) {
+                oldParent.removeView(errorLayout);
+            }
+            parent.addView(errorLayout);
+        }
+
+        int[] catIcons = {
+                R.drawable.icon_cat_happy,
+                R.drawable.icon_cat_grumpy,
+                R.drawable.icon_cat_surprised
+        };
+
+        boolean catMode = sp.getBoolean("cat_mode_enabled", false);
+        int iconRes = catMode
+                ? catIcons[java.util.concurrent.ThreadLocalRandom.current().nextInt(catIcons.length)]
+                : R.drawable.icon_alert;
+
+        errorIcon.setImageResource(iconRes);
+
+        errorMessage.setText(url);
+
+        String title = view.getTitle();
+        errorTitle.setText((title != null && !title.isEmpty()) ? title : context.getString(R.string.app_error));
+        errorCode.setText(rawDescription);
+
+        errorLayout.findViewById(R.id.error_retry_button).setOnClickListener(v -> {
+            hideNativeErrorOverlay(view);
+            view.loadUrl(url);
         });
+
+        view.setVisibility(View.INVISIBLE);
+        errorLayout.setVisibility(View.VISIBLE);
+        errorLayout.bringToFront();
+    }
+
+    private void hideNativeErrorOverlay(WebView view) {
+        hasError = false;
+
+        if (errorLayout != null) {
+            errorLayout.setVisibility(View.GONE);
+            if (errorLayout.getParent() instanceof ViewGroup parent) {
+                parent.removeView(errorLayout);
+            }
+        }
+        // WebView IMMER wieder sichtbar schalten, damit sie nie unsichtbar hängen bleibt
+        if (view.getVisibility() != View.VISIBLE) {
+            view.setVisibility(View.VISIBLE);
+        }
+    }
+
+    // =========================================================================
+    // Fingerprinting-Schutz (WebRTC, Canvas, WebGL, Audio, Font, Navigator)
+    // =========================================================================
+
+    private void injectFingerprintProtection(WebView view) {
+        // 1. WebRTC IP-Leak blockieren
+        view.evaluateJavascript("""
+                ['createOffer', 'createAnswer', 'setLocalDescription', 'setRemoteDescription'].forEach(m => {
+                    if (window.webkitRTCPeerConnection) {
+                        webkitRTCPeerConnection.prototype[m] = function() { return null; };
+                    }
+                });
+                """, null);
+
+        // 2. Canvas Fingerprinting (MPL 2.0 - ilGur)
+        view.evaluateJavascript("""
+                const toBlob = HTMLCanvasElement.prototype.toBlob;
+                const toDataURL = HTMLCanvasElement.prototype.toDataURL;
+                const getImageData = CanvasRenderingContext2D.prototype.getImageData;
+                const noisify = function(canvas, context) {
+                    if (!context) return;
+                    const shift = {
+                        r: Math.floor(Math.random() * 10) - 5,
+                        g: Math.floor(Math.random() * 10) - 5,
+                        b: Math.floor(Math.random() * 10) - 5,
+                        a: Math.floor(Math.random() * 10) - 5
+                    };
+                    const { width, height } = canvas;
+                    if (width && height) {
+                        const imageData = getImageData.apply(context, [0, 0, width, height]);
+                        for (let i = 0; i < imageData.data.length; i += 4) {
+                            imageData.data[i] += shift.r;
+                            imageData.data[i + 1] += shift.g;
+                            imageData.data[i + 2] += shift.b;
+                            imageData.data[i + 3] += shift.a;
+                        }
+                        window.top.postMessage("canvas-fingerprint-defender-alert", '*');
+                        context.putImageData(imageData, 0, 0);
+                    }
+                };
+                Object.defineProperty(HTMLCanvasElement.prototype, "toBlob", { value: function() { noisify(this, this.getContext("2d")); return toBlob.apply(this, arguments); } });
+                Object.defineProperty(HTMLCanvasElement.prototype, "toDataURL", { value: function() { noisify(this, this.getContext("2d")); return toDataURL.apply(this, arguments); } });
+                Object.defineProperty(CanvasRenderingContext2D.prototype, "getImageData", { value: function() { noisify(this.canvas, this); return getImageData.apply(this, arguments); } });
+                """, null);
+
+        // 3. WebGL Fingerprinting (MPL 2.0 - ilGur)
+        view.evaluateJavascript("""
+                const randItem = e => e[Math.floor(e.length * Math.random())];
+                const randPow = p => randItem(p.map(x => Math.pow(2, x)));
+                const spoofWebGL = target => {
+                    if (!target) return;
+                    const proto = target.prototype || target.__proto__;
+                    const origBuffer = proto.bufferData;
+                    proto.bufferData = function() {
+                        if (arguments && arguments.length) {
+                            const idx = Math.floor(Math.random() * arguments.length);
+                            if (arguments[idx] !== undefined) arguments[idx] += 0.1 * Math.random() * arguments[idx];
+                        }
+                        window.top.postMessage("webgl-fingerprint-defender-alert", '*');
+                        return origBuffer.apply(this, arguments);
+                    };
+                    const origParam = proto.getParameter;
+                    proto.getParameter = function(p) {
+                        window.top.postMessage("webgl-fingerprint-defender-alert", '*');
+                        const map = {
+                            3415: 0, 3414: 24, 36348: 30, 7936: "WebKit", 37445: "Google Inc.", 7937: "WebKit WebGL",
+                            3379: randPow([14, 15]), 36347: randPow([12, 13]), 34076: randPow([14, 15]), 34024: randPow([14, 15]),
+                            3386: new Int32Array([randPow([13, 14, 15]), randPow([13, 14, 15])]),
+                            3413: randPow([1, 2, 3, 4]), 3412: randPow([1, 2, 3, 4]), 3411: randPow([1, 2, 3, 4]),
+                            3410: randPow([1, 2, 3, 4]), 34047: randPow([1, 2, 3, 4]), 34930: randPow([1, 2, 3, 4]),
+                            34921: randPow([1, 2, 3, 4]), 35660: randPow([1, 2, 3, 4]), 35661: randPow([4, 5, 6, 7, 8]),
+                            36349: randPow([10, 11, 12, 13]),
+                            33902: new Float32Array([1, randPow([0, 10, 11, 12, 13])]),
+                            33901: new Float32Array([1, randPow([0, 10, 11, 12, 13])]),
+                            37446: randItem(["Graphics", "HD Graphics", "Intel(R) HD Graphics"]),
+                            7938: randItem(["WebGL 1.0", "WebGL 1.0 (OpenGL)", "WebGL 1.0 (OpenGL Chromium)"]),
+                            35724: randItem(["WebGL", "WebGL GLSL", "WebGL GLSL ES", "WebGL GLSL ES (OpenGL Chromium)"])
+                        };
+                        return (p in map) ? map[p] : origParam.apply(this, arguments);
+                    };
+                };
+                spoofWebGL(window.WebGLRenderingContext);
+                spoofWebGL(window.WebGL2RenderingContext);
+                """, null);
+
+        // 4. AudioContext & Font Fingerprinting (MPL 2.0 - ilGur)
+        view.evaluateJavascript("""
+                let audioBuf = null;
+                const spoofAudio = cls => {
+                    if (!cls) return;
+                    const orig = cls.prototype.getChannelData;
+                    cls.prototype.getChannelData = function() {
+                        const res = orig.apply(this, arguments);
+                        if (audioBuf !== res) {
+                            audioBuf = res;
+                            for (let i = 0; i < res.length; i += 100) {
+                                res[Math.floor(Math.random() * i)] += Math.random() * 0.0000001;
+                            }
+                        }
+                        return res;
+                    };
+                };
+                spoofAudio(window.AudioBuffer);
+                const noiseFont = () => (Math.random() < 0.1 ? (Math.random() < 0.5 ? -1 : 1) : 0);
+                ['offsetHeight', 'offsetWidth'].forEach(prop => {
+                    const fn = prop === 'offsetHeight' ? r => r.height : r => r.width;
+                    Object.defineProperty(HTMLElement.prototype, prop, {
+                        get() {
+                            const val = Math.floor(fn(this.getBoundingClientRect()));
+                            return val ? val + noiseFont() : val;
+                        }
+                    });
+                });
+                """, null);
+
+        // 5. Bildschirmauflösung & Hardware-Eigenschaften vereinheitlichen
+        view.evaluateJavascript("""
+                Object.defineProperty(window, 'devicePixelRatio', { value: 1 });
+                [['width', 1000], ['availWidth', 1000], ['height', 900], ['availHeight', 900], ['colorDepth', 24]].forEach(([k, v]) => {
+                    Object.defineProperty(window.screen, k, { value: v });
+                });
+                [['outerWidth', 1000], ['outerHeight', 900], ['innerWidth', 1000], ['innerHeight', 900]].forEach(([k, v]) => {
+                    Object.defineProperty(window, k, { value: v });
+                });
+                const ram = Math.pow(2, Math.floor(Math.random() * 4));
+                const hw = Math.pow(2, Math.floor(Math.random() * 4));
+                Object.defineProperty(navigator, 'getBattery', { value: () => {} });
+                Object.defineProperty(navigator, 'deviceMemory', { value: ram });
+                Object.defineProperty(navigator, 'hardwareConcurrency', { value: hw });
+                Object.defineProperty(navigator, 'connection', { value: null });
+                Object.defineProperty(navigator, 'keyboard', { value: null });
+                Object.defineProperty(navigator, 'sendBeacon', { value: null });
+                """, null);
+
+        if (!ninjaWebView.isCamera()) {
+            view.evaluateJavascript("Object.defineProperty(navigator, 'mediaDevices', { value: null });", null);
+        }
     }
 }

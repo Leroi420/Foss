@@ -3,6 +3,7 @@ package de.baumann.browser.database;
 import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteException;
@@ -14,6 +15,8 @@ import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
+
+import androidx.preference.PreferenceManager;
 
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
@@ -62,13 +65,13 @@ public class FaviconHelper extends SQLiteOpenHelper {
     }
 
     // Unveränderte Funktionalität: Lädt das Icon asynchron im Hintergrund
-    public static void setFavicon(Context context, View view, String url, int id, int idImage) {
+    public static void setFavicon(Context context, View view, String url, int id) {
         final ImageView faviconView = view.findViewById(id);
         if (faviconView == null) return;
-        if (!Objects.equals(url, faviconView.getTag())) {
-            faviconView.setTag(url);
-            faviconView.setImageResource(idImage);
-        }
+
+        // Setzt bei jedem Aufruf (sofern kein echtes Favicon aktiv ist) ein neues Zufalls-Icon
+        faviconView.setTag(url);
+        faviconView.setImageResource(getFallbackIcon(context));
 
         if (url == null || url.isEmpty()) return;
 
@@ -76,7 +79,6 @@ public class FaviconHelper extends SQLiteOpenHelper {
             try (FaviconHelper faviconHelper = new FaviconHelper(context)) {
                 String domain = HelperUtils.domain(url);
                 Bitmap bitmap = null;
-                boolean isExpired = false;
 
                 try (Cursor cursor = faviconHelper.getReadableDatabase().query(TABLE_FAVICON,
                         new String[]{IMAGE, TIMESTAMP}, DOMAIN + " = ?", new String[]{domain},
@@ -84,34 +86,40 @@ public class FaviconHelper extends SQLiteOpenHelper {
 
                     if (cursor.moveToFirst()) {
                         long lastUpdated = cursor.getLong(cursor.getColumnIndexOrThrow(TIMESTAMP));
-
-                        if (System.currentTimeMillis() - lastUpdated > 1000 * 60 * 60 * 24) {
-                            isExpired = true;
+                        if (System.currentTimeMillis() - lastUpdated > 86_400_000L) {
+                            faviconHelper.deleteFavicon(domain);
                         } else {
                             bitmap = getBitmap(cursor.getBlob(cursor.getColumnIndexOrThrow(IMAGE)));
                         }
                     }
                 }
 
-                if (isExpired) {
-                    faviconHelper.deleteFavicon(domain);
-                    Log.d("FaviconHelper", "Icon abgelaufen für: " + domain);
-                }
-
                 final Bitmap finalBitmap = bitmap;
-                mainHandler.post(() -> {
-                    if (url.equals(faviconView.getTag())) {
-                        if (finalBitmap != null && !finalBitmap.isRecycled()) {
+                if (finalBitmap != null && !finalBitmap.isRecycled()) {
+                    mainHandler.post(() -> {
+                        if (Objects.equals(url, faviconView.getTag())) {
                             faviconView.setImageBitmap(finalBitmap);
-                        } else {
-                            faviconView.setImageResource(idImage);
                         }
-                    }
-                });
+                    });
+                }
             } catch (Exception e) {
                 Log.e("FaviconHelper", "Error loading favicon asynchronously", e);
             }
         });
+    }
+
+    // Oben in der Klasse:
+    private static final int[] CAT_ICONS = {
+            R.drawable.icon_cat_happy,
+            R.drawable.icon_cat_grumpy,
+            R.drawable.icon_cat_surprised
+    };
+
+    private static int getFallbackIcon(Context context) {
+        boolean catMode = PreferenceManager.getDefaultSharedPreferences(context)
+                .getBoolean("cat_mode_enabled", false);
+        if (!catMode) return R.drawable.icon_image_broken;
+        return CAT_ICONS[java.util.concurrent.ThreadLocalRandom.current().nextInt(CAT_ICONS.length)];
     }
 
     @Override
@@ -136,7 +144,19 @@ public class FaviconHelper extends SQLiteOpenHelper {
 
         if (bitmap == null || bitmap.isRecycled()) {
             if (context != null) {
-                bitmap = BitmapFactory.decodeResource(context.getResources(), R.drawable.icon_image_broken);
+                int[] catIcons = {
+                        R.drawable.icon_cat_happy,
+                        R.drawable.icon_cat_grumpy,
+                        R.drawable.icon_cat_surprised
+                };
+
+                SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
+                boolean catMode = sp.getBoolean("cat_mode_enabled", false);
+                int iconRes = catMode
+                        ? catIcons[java.util.concurrent.ThreadLocalRandom.current().nextInt(catIcons.length)]
+                        : R.drawable.icon_image_broken;
+                bitmap = BitmapFactory.decodeResource(context.getResources(), iconRes);
+
             } else {
                 return;
             }
