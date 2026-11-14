@@ -1,65 +1,66 @@
 <resources>
-    <!-- DARK THEME: FOSS-Browser (Tiefes Olivbraun & Gedämpftes Dunkel-Messing) -->
-    <!-- Gedämpftes, ruhiges Messing-Oliv für Icons, URLs & aktive Buttons -->
-    <color name="md_theme_primary">#B3AD74</color>
-    <color name="md_theme_onPrimary">#262403</color>
-    <color name="md_theme_primaryContainer">#3B3810</color>
-    <color name="md_theme_onPrimaryContainer">#D4CE9C</color>
 
-    <!-- Gedämpftes Dunkel-Oliv für Auswahl-Pille, Tab-Badge & sekundäre Elemente -->
-    <color name="md_theme_secondary">#B7B28E</color>
-    <color name="md_theme_onSecondary">#27250E</color>
-    <color name="md_theme_secondaryContainer">#3C3A1E</color>
-    <color name="md_theme_onSecondaryContainer">#D6D1B3</color>
+    <!-- Gedecktes Oliv-Grau: etwas heller als secondaryContainer (#333126), optimaler Kontrast zu error (#E89278) -->
+    <color name="md_theme_primary">#4A4737</color>
+    <color name="md_theme_onPrimary">#F2EFE4</color>
+    <color name="md_theme_primaryContainer">#454128</color>
+    <color name="md_theme_onPrimaryContainer">#EAE3B8</color>
 
-    <!-- Gedämpftes Wald-Salbei als dritter Akzent -->
-    <color name="md_theme_tertiary">#95BDA3</color>
-    <color name="md_theme_onTertiary">#082B19</color>
-    <color name="md_theme_tertiaryContainer">#1F412E</color>
-    <color name="md_theme_onTertiaryContainer">#B4DBC1</color>
+    <!-- Klares, gedämpftes Moos-Oliv für Toolbar-Icon, Auswahl-Pille & Tab-Badge -->
+    <color name="md_theme_secondary">#9DB869</color>
+    <color name="md_theme_onSecondary">#182405</color>
+    <color name="md_theme_secondaryContainer">#333126</color>
+    <color name="md_theme_onSecondaryContainer">#E6E2D3</color>
 
-    <!-- Fehlerfarben (warmes, erdiges Rotbraun für das Dark Theme) -->
-    <color name="md_theme_error">#DCA088</color>
-    <color name="md_theme_onError">#451908</color>
-    <color name="md_theme_errorContainer">#5E2A17</color>
-    <color name="md_theme_onErrorContainer">#F5DDD3</color>
-
-    <!-- Tiefe, warme Hintergründe -->
-    <color name="md_theme_background">#16150E</color>
-    <color name="md_theme_onBackground">#E6E2D7</color>
-    <color name="md_theme_surface">#16150E</color>
-    <color name="md_theme_onSurface">#E6E2D7</color>
-
-    <color name="md_theme_surfaceVariant">#434137</color>
-    <color name="md_theme_onSurfaceVariant">#C9C5B7</color>
-
-    <!-- Erdige Linien -->
-    <color name="md_theme_outline">#8E8B7E</color>
-    <color name="md_theme_outlineVariant">#434137</color>
-    <color name="md_theme_inversePrimary">#2B290A</color>
-
-    <!-- Dunkle Container-Abstufungen -->
-    <color name="md_theme_surfaceDim">#16150E</color>
-    <color name="md_theme_surfaceBright">#3C3B33</color>
-    <color name="md_theme_surfaceContainerLowest">#10100A</color>
-    <color name="md_theme_surfaceContainerLow">#1E1D16</color>
-    <color name="md_theme_surfaceContainer">#22211A</color>
-    <color name="md_theme_surfaceContainerHigh">#2D2C24</color>
-    <color name="md_theme_surfaceContainerHighest">#38372F</color>
+    <!-- Sanftes Salbei-Grün als dritter Akzent -->
+    <color name="md_theme_tertiary">#7DB88E</color>
+    <color name="md_theme_onTertiary">#052110</color>
+    <color name="md_theme_tertiaryContainer">#234730</color>
+    <color name="md_theme_onTertiaryContainer">#C4E8CE</color>
 
     <!-- Textauswahl & Link-Tap-Highlight -->
-    <color name="md_theme_primaryHighlight">#4DB3AD74</color>
+    <color name="md_theme_primaryHighlight">#4D9DB869</color>
 
-    <!-- 11 Pastell-Filterfarben für den Dark Mode -->
-    <color name="grey">#4A4942</color>
-    <color name="brown">#5C4B3B</color>
-    <color name="orange">#694B33</color>
-    <color name="yellow">#635830</color>
-    <color name="lime">#525932</color>
-    <color name="green">#3C5638</color>
-    <color name="teal">#35544E</color>
-    <color name="blue">#3C4E5D</color>
-    <color name="purple">#51455E</color>
-    <color name="pink">#61424E</color>
-    <color name="red">#66413D</color>
+    <!-- Fehlerfarben (warmes, entsättigtes Terrakotta / helles Rost für hohe Lesbarkeit im Dunkeln) -->
+    <color name="md_theme_error">#E89278</color>
+    <color name="md_theme_onError">#3D1408</color>
+    <color name="md_theme_errorContainer">#5C2717</color>
+    <color name="md_theme_onErrorContainer">#F7DCD2</color>
+
+    <!-- Warmes Tief-Oliv-Anthrazit & cremefarbene Textfarbe -->
+    <color name="md_theme_background">#161510</color>
+    <color name="md_theme_onBackground">#E8E4D8</color>
+    <color name="md_theme_surface">#161510</color>
+    <color name="md_theme_onSurface">#E8E4D8</color>
+
+    <color name="md_theme_surfaceVariant">#29271F</color>
+    <color name="md_theme_onSurfaceVariant">#C7C3B4</color>
+
+    <!-- Linien & Rahmen -->
+    <color name="md_theme_outline">#8F8B7D</color>
+    <color name="md_theme_outlineVariant">#454237</color>
+    <color name="md_theme_inversePrimary">#6B684C</color>
+
+    <!-- Warme, dunkle Oliv-Anthrazit-Container-Abstufungen -->
+    <color name="md_theme_surfaceDim">#11100C</color>
+    <color name="md_theme_surfaceBright">#36342B</color>
+    <color name="md_theme_surfaceContainerLowest">#0E0D09</color>
+    <color name="md_theme_surfaceContainerLow">#1C1B15</color>
+    <color name="md_theme_surfaceContainer">#222019</color>
+    <color name="md_theme_surfaceContainerHigh">#2B2920</color>
+    <color name="md_theme_surfaceContainerHighest">#343228</color>
+
+    <!-- 11 Pastell-Filterfarben: Leuchtend genug für dunklen Hintergrund, ohne zu blenden -->
+    <color name="grey">#A8A498</color>
+    <color name="brown">#C79B73</color>
+    <color name="orange">#E89C5D</color>
+    <color name="yellow">#E3C14F</color>
+    <color name="lime">#B3C754</color>
+    <color name="green">#79BD77</color>
+    <color name="teal">#64B5A7</color>
+    <color name="blue">#73A9D4</color>
+    <color name="purple">#AA8BCE</color>
+    <color name="pink">#DE8AA9</color>
+    <color name="red">#E07B73</color>
+
 </resources>

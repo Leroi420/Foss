@@ -19,7 +19,9 @@
             android:id="@+id/overflowMessage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="@dimen/spacing_xlarge"
+            android:layout_marginTop="@dimen/spacing_xlarge"
+            android:layout_marginStart="@dimen/spacing_xlarge"
+            android:layout_marginEnd="@dimen/spacing_xlarge"
             android:ellipsize="end"
             android:includeFontPadding="false"
             android:textAppearance="?attr/textAppearanceBodyMedium"/>

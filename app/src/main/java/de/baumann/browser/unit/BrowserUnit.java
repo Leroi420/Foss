@@ -187,22 +187,18 @@ public class BrowserUnit {
         if ("show".equals(dialogSetting)) {
             HelperUtils.showCustomMaterialDialogWithTwoActions(
                     activity,
-                    R.drawable.icon_alert, // 0 für kein Icon oben (oder setze z. B. R.drawable.icon_check)
-                    text, // Nutzt den Text als Titel des Dialogs (wie im alten Code)
-                    activity.getString(R.string.app_session), // Der Beschreibungstext
-                    url, // Die URL wird automatisch klickbar unten angehängt
-
-                    // Mehrzeilige Funktion für den positiven Button (Immer im Hintergrund öffnen)
+                    R.drawable.icon_alert,
+                    text,
+                    activity.getString(R.string.app_session),
+                    url,
                     () -> {
                         sp.edit().putString("openBackground_dialog", "always").apply();
                         displayNotification(activity, mNotifyMgr, buildNotification);
-                        return true; // Schließt den Dialog
+                        return true;
                     },
-
-                    // Mehrzeilige Funktion für den negativen Button (Niemals im Hintergrund öffnen)
                     () -> {
                         sp.edit().putString("openBackground_dialog", "never").apply();
-                        return true; // Schließt den Dialog
+                        return true;
                     }
             );
 

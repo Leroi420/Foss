@@ -45,7 +45,8 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/spacing_xlarge"
         android:fontFamily="monospace"
-        android:textColor="?android:attr/textColorSecondary"
+        android:textStyle="bold"
+        android:textColor="?android:attr/colorError"
         android:textSize="12sp" />
 
     <com.google.android.material.button.MaterialButton

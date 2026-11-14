@@ -7,12 +7,13 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.style.ForegroundColorSpan;
 import android.util.Log;
-import android.util.TypedValue;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceGroup;
+
+import com.google.android.material.color.MaterialColors;
 
 import de.baumann.browser.R;
 import de.baumann.browser.preferences.BasePreferenceFragment;
@@ -47,15 +48,11 @@ public class Fragment_settings_Clear extends BasePreferenceFragment implements S
             CharSequence title = p.getTitle();
             if (title != null) {
                 Context context = p.getContext();
-                TypedValue typedValue = new TypedValue();
-                int color = 0xFFFF0000; // Fallback-Rot
-
-                // colorError aus dem Theme holen
-                if (context.getTheme().resolveAttribute(com.google.android.material.R.attr.errorTextColor, typedValue, true)) {
-                    color = typedValue.data;
-                } else if (context.getTheme().resolveAttribute(android.R.attr.colorError, typedValue, true)) {
-                    color = typedValue.data;
-                }
+                int color = MaterialColors.getColor(
+                        context,
+                        com.google.android.material.R.attr.errorTextColor,
+                        0xFFFF0000 // Fallback-Rot
+                );
 
                 // Trick: StringBuilder verwenden und ein unsichtbares Zeichen anhängen
                 android.text.SpannableStringBuilder builder = new android.text.SpannableStringBuilder(title.toString());

@@ -52,7 +52,6 @@ import android.view.inputmethod.InputMethodManager;
 import android.webkit.WebView;
 import android.widget.AbsListView;
 import android.widget.EditText;
-import android.widget.GridView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
@@ -513,8 +512,8 @@ public class HelperUtils {
                         toggleDivider(bottomDivider, v.canScrollVertically(1));
                     });
 
-            // --- 3. LISTVIEW & GRIDVIEW (AbsListView) ---
-        } else if (scrollView instanceof ListView || scrollView instanceof GridView) {
+            // --- 3. LISTVIEW (AbsListView) ---
+        } else if (scrollView instanceof ListView) {
             ((AbsListView) scrollView).setOnScrollListener(new AbsListView.OnScrollListener() {
                 @Override
                 public void onScrollStateChanged(AbsListView view, int scrollState) {}
@@ -593,7 +592,7 @@ public class HelperUtils {
 
                 // Hier suchen wir die echte scrollbare View für den Initialisierungs-Check
                 View actualScrollView = scrollView;
-                if (scrollView instanceof ViewGroup && !(scrollView instanceof RecyclerView || scrollView instanceof ListView || scrollView instanceof GridView || scrollView instanceof NestedScrollView)) {
+                if (scrollView instanceof ViewGroup && !(scrollView instanceof RecyclerView || scrollView instanceof ListView || scrollView instanceof NestedScrollView)) {
                     RecyclerView rv = findRecyclerView((ViewGroup) scrollView);
                     if (rv != null) {
                         actualScrollView = rv;

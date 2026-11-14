@@ -26,7 +26,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            app:icon="@drawable/icon_menu_save" />
+            app:icon="@drawable/icon_menu_save"
+            app:iconTint="?attr/colorOnSecondaryContainer" />
 
         <Button
             android:id="@+id/ib_delete"
@@ -34,8 +35,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:visibility="gone"
-            app:icon="@drawable/icon_delete" />
+            app:icon="@drawable/icon_menu_save"
+            app:iconTint="?attr/colorOnSecondaryContainer" />
 
         <Button
             android:id="@+id/ib_reload"
@@ -43,7 +44,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            app:icon="@drawable/icon_refresh" />
+            app:icon="@drawable/icon_refresh"
+            app:iconTint="?attr/colorOnSecondaryContainer" />
 
         <Button
             android:id="@+id/ib_settings"
@@ -51,7 +53,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            app:icon="@drawable/icon_settings"/>
+            app:icon="@drawable/icon_settings"
+            app:iconTint="?attr/colorOnSecondaryContainer" />
 
         <Button
             android:id="@+id/button_help"
@@ -59,7 +62,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            app:icon="@drawable/icon_help"/>
+            app:icon="@drawable/icon_help"
+            app:iconTint="?attr/colorOnSecondaryContainer" />
 
     </LinearLayout>
 

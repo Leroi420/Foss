@@ -10,7 +10,7 @@
     android:paddingHorizontal="@dimen/spacing_large">
 
     <com.google.android.material.card.MaterialCardView
-        style="@style/Widget.Material3.CardView.Outlined"
+        style="@style/Widget.Material3.CardView.Filled"
         app:cardCornerRadius="@dimen/spacing_large"
         android:id="@+id/item_CardViewItem"
         android:layout_width="match_parent"

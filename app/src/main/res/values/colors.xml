@@ -1,23 +1,26 @@
 <resources>
-    <!-- LIGHT THEME: FOSS-Browser (Sehr dunkles Logo-Oliv, Creme-Beige & Pastell-Filter) -->
 
-    <!-- Sehr tiefes, sattes Dunkel-Oliv für Icons, URLs & aktive Buttons -->
-    <color name="md_theme_primary">#2B290A</color>
-    <color name="md_theme_onPrimary">#FFFFFF</color>
+    <!-- Gedecktes Oliv-Grau: dunkler als secondaryContainer (#CCC6A6), guter Kontrast zu error (#8C3E24) -->
+    <color name="md_theme_primary">#9E9B7C</color>
+    <color name="md_theme_onPrimary">#1A190E</color>
     <color name="md_theme_primaryContainer">#D4CE9C</color>
     <color name="md_theme_onPrimaryContainer">#121000</color>
 
-    <!-- Dunkles Oliv-Anthrazit für Auswahl-Pille, Tab-Badge & sekundäre Elemente -->
-    <color name="md_theme_secondary">#333118</color>
+
+    <!-- Gedämpftes Oliv für Auswahl-Pille, Tab-Badge & sekundäre Elemente -->
+    <color name="md_theme_secondary">#576B35</color>
     <color name="md_theme_onSecondary">#FFFFFF</color>
     <color name="md_theme_secondaryContainer">#CCC6A6</color>
     <color name="md_theme_onSecondaryContainer">#141303</color>
 
-    <!-- Tiefes Wald-Salbei als dritter Akzent -->
-    <color name="md_theme_tertiary">#2A4635</color>
+    <!-- Mittel-helles Wald-Salbei als dritter Akzent -->
+    <color name="md_theme_tertiary">#3B7647</color>
     <color name="md_theme_onTertiary">#FFFFFF</color>
     <color name="md_theme_tertiaryContainer">#B4DBC1</color>
     <color name="md_theme_onTertiaryContainer">#002111</color>
+
+    <!-- Textauswahl & Link-Tap-Highlight -->
+    <color name="md_theme_primaryHighlight">#4D5E782E</color>
 
     <!-- Fehlerfarben (warmes Kastanienbraun / tiefes Rost, harmonisch zu Oliv & Beige) -->
     <color name="md_theme_error">#8C3E24</color>
@@ -47,9 +50,6 @@
     <color name="md_theme_surfaceContainer">#EBE7DC</color>
     <color name="md_theme_surfaceContainerHigh">#E5E1D6</color>
     <color name="md_theme_surfaceContainerHighest">#DFDBD0</color>
-
-    <!-- Textauswahl & Link-Tap-Highlight -->
-    <color name="md_theme_primaryHighlight">#4D2B290A</color>
 
     <!-- 11 Pastell-Filterfarben: Sanft & harmonisch auf das Beige abgestimmt -->
     <color name="grey">#9E9A8E</color>

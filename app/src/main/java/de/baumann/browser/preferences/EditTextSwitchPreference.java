@@ -4,25 +4,28 @@ import de.baumann.browser.R;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
-import android.graphics.drawable.GradientDrawable;
 import android.util.AttributeSet;
-import android.util.TypedValue;
 import android.view.View;
-import android.view.ViewGroup;
+import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.ImageViewCompat;
 import androidx.preference.EditTextPreference;
 import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceViewHolder;
+
 import com.google.android.material.checkbox.MaterialCheckBox;
+import com.google.android.material.color.MaterialColors;
 
 public class EditTextSwitchPreference extends EditTextPreference {
     private String switchKey;
     private boolean defaultValue;
+    private final boolean hasXmlIcon;
 
-    private static final int[] COLORS = {
+    private static final int[] FILTER_COLORS = {
             R.color.red, R.color.pink, R.color.purple, R.color.blue, R.color.teal,
             R.color.green, R.color.lime, R.color.yellow, R.color.orange, R.color.brown, R.color.grey
     };
@@ -30,103 +33,112 @@ public class EditTextSwitchPreference extends EditTextPreference {
     public EditTextSwitchPreference(Context context, AttributeSet attrs) {
         super(context, attrs);
         setWidgetLayoutResource(R.layout.preference_checkbox_widget);
+        hasXmlIcon = (getIcon() != null);
+
         if (attrs != null) {
             try (TypedArray a = context.getTheme().obtainStyledAttributes(attrs, R.styleable.EditTextSwitchPreference, 0, 0)) {
                 switchKey = a.getString(R.styleable.EditTextSwitchPreference_editTextSwitchKey);
                 defaultValue = a.getBoolean(R.styleable.EditTextSwitchPreference_editTextSwitchKeyDefaultValue, false);
             }
         }
+
+        if (!hasXmlIcon) {
+            boolean isFilter = isFilterPreference();
+            if (isFilter) {
+                setIcon(R.drawable.circle_filter);
+            }
+            setIconSpaceReserved(isFilter);
+        }
     }
 
     @Override
     public void onBindViewHolder(@NonNull PreferenceViewHolder holder) {
         super.onBindViewHolder(holder);
-        MaterialCheckBox box = (MaterialCheckBox) holder.findViewById(R.id.custom_checkbox_widget);
         Context ctx = getContext();
 
-        if (box != null && switchKey != null) {
-            SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(ctx);
-            boolean isChecked = sp.getBoolean(switchKey, defaultValue);
+        setupCheckBox(holder, ctx);
+        setupClickListeners(holder);
+        setupIcon(holder, ctx);
+    }
 
-            box.setOnCheckedChangeListener(null);
-            box.setChecked(isChecked);
-            box.setFocusable(true);
-            box.setClickable(true);
-            box.setEnabled(true);
+    private void setupCheckBox(PreferenceViewHolder holder, Context ctx) {
+        MaterialCheckBox box = (MaterialCheckBox) holder.findViewById(R.id.custom_checkbox_widget);
+        if (box == null || switchKey == null) return;
 
-            box.setOnCheckedChangeListener((b, checked) -> sp.edit().putBoolean(switchKey, checked).apply());
-        }
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(ctx);
+        box.setOnCheckedChangeListener(null);
+        box.setChecked(sp.getBoolean(switchKey, defaultValue));
+        box.setFocusable(true);
+        box.setClickable(true);
+        box.setEnabled(true);
+        box.setOnCheckedChangeListener((b, checked) -> sp.edit().putBoolean(switchKey, checked).apply());
+    }
 
-        View.OnClickListener openDialogListener = v -> super.onClick();
-        View titleView = holder.findViewById(android.R.id.title);
-        if (titleView != null) {
-            titleView.setOnClickListener(openDialogListener);
-        }
+    private void setupClickListeners(PreferenceViewHolder holder) {
+        View.OnClickListener openDialog = v -> super.onClick();
+        View title = holder.findViewById(android.R.id.title);
+        View summary = holder.findViewById(android.R.id.summary);
 
-        View summaryView = holder.findViewById(android.R.id.summary);
-        if (summaryView != null) {
-            summaryView.setOnClickListener(openDialogListener);
-        }
+        if (title != null) title.setOnClickListener(openDialog);
+        if (summary != null) summary.setOnClickListener(openDialog);
+
         holder.itemView.setOnClickListener(null);
         holder.itemView.setClickable(false);
+    }
 
-        ViewGroup.MarginLayoutParams params = null;
-        if (holder.itemView.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
-            params = (ViewGroup.MarginLayoutParams) holder.itemView.getLayoutParams();
+    private void setupIcon(PreferenceViewHolder holder, Context ctx) {
+        ImageView iconView = (ImageView) holder.findViewById(android.R.id.icon);
+        View iconFrame = holder.findViewById(android.R.id.icon_frame);
+        if (iconView == null) return;
+
+        if (hasXmlIcon) {
+            int defaultTint = MaterialColors.getColor(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant, 0);
+            ImageViewCompat.setImageTintList(iconView, defaultTint != 0 ? ColorStateList.valueOf(defaultTint) : null);
+            setIconVisibility(iconView, iconFrame, true);
+            return;
         }
 
-        if (switchKey != null && switchKey.startsWith("filter_")) {
-            try {
-                int num = Integer.parseInt(switchKey.substring(7));
-                int color = 0;
-
-                if (num >= 1 && num <= 11) {
-                    color = ContextCompat.getColor(ctx, COLORS[num - 1]);
-                } else if (num == 12) {
-                    TypedValue tv = new TypedValue();
-                    ctx.getTheme().resolveAttribute(com.google.android.material.R.attr.colorSecondaryContainer, tv, true);
-                    color = tv.data;
-                }
-
-                if (color != 0) {
-                    // Erstellt ein abgerundetes Rechteck im Code
-                    GradientDrawable shape = new GradientDrawable();
-                    shape.setShape(GradientDrawable.RECTANGLE);
-
-                    // Ecken-Radius festlegen (z.B. 8dp für eine schöne moderne Rundung)
-
-                    int rounded = getContext().getResources().getDimensionPixelSize(R.dimen.spacing_large);
-                    shape.setCornerRadius(rounded);
-                    shape.setColor(color);
-
-                    // Hintergrund der Zeile zuweisen
-                    holder.itemView.setBackground(shape);
-                }
-
-                // 5dp Margin an JEDER Seite setzen (oben, unten, links, rechts)
-                if (params != null) {
-                    int hor = getContext().getResources().getDimensionPixelSize(R.dimen.spacing_large);
-                    int ver = getContext().getResources().getDimensionPixelSize(R.dimen.spacing_xsmall);
-
-                    params.setMargins(hor, ver, hor, ver);
-                    holder.itemView.setLayoutParams(params);
-                }
-            } catch (NumberFormatException ignored) {
-            }
+        int filterColor = resolveFilterColor(ctx);
+        if (filterColor != 0) {
+            iconView.setImageResource(R.drawable.circle_filter);
+            ImageViewCompat.setImageTintList(iconView, ColorStateList.valueOf(filterColor));
+            setIconVisibility(iconView, iconFrame, true);
         } else {
-            // Standard-Hintergrund wiederherstellen, falls kein Filter aktiv ist
-            holder.itemView.setBackground(null);
-
-            // Margins zurücksetzen
-            if (params != null) {
-                params.setMargins(0, 0, 0, 0);
-                holder.itemView.setLayoutParams(params);
-            }
+            iconView.setImageDrawable(null);
+            ImageViewCompat.setImageTintList(iconView, null);
+            setIconVisibility(iconView, iconFrame, false);
         }
+    }
+
+    private void setIconVisibility(ImageView iconView, View iconFrame, boolean visible) {
+        int visibility = visible ? View.VISIBLE : View.GONE;
+        iconView.setVisibility(visibility);
+        if (iconFrame != null) {
+            iconFrame.setVisibility(visibility);
+        }
+    }
+
+    private boolean isFilterPreference() {
+        return switchKey != null && switchKey.startsWith("filter_");
+    }
+
+    private int resolveFilterColor(Context ctx) {
+        if (!isFilterPreference()) return 0;
+
+        try {
+            int num = Integer.parseInt(switchKey.substring(7));
+            if (num >= 1 && num <= 11) {
+                return ContextCompat.getColor(ctx, FILTER_COLORS[num - 1]);
+            } else if (num == 12) {
+                return MaterialColors.getColor(ctx, com.google.android.material.R.attr.colorSecondaryContainer, 0);
+            }
+        } catch (NumberFormatException ignored) {
+        }
+        return 0;
     }
 
     @Override
     public void onClick() {
-        // Bleibt leer, um den automatischen Zeilen-Klick von AndroidX zu blockieren
+        // Blockiert den automatischen Zeilen-Klick von AndroidX
     }
 }

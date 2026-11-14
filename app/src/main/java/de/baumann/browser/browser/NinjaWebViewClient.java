@@ -36,6 +36,7 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import java.io.ByteArrayInputStream;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import de.baumann.browser.R;
 import de.baumann.browser.database.Record;
@@ -283,23 +284,32 @@ public class NinjaWebViewClient extends WebViewClient {
 
     @Override
     public void onFormResubmission(WebView view, @NonNull final Message doNotResend, final Message resend) {
-        HelperUtils.showCustomMaterialDialogWithTwoActions(
-                context,
-                R.drawable.icon_alert,
-                view.getTitle(),
-                context.getString(R.string.dialog_content_resubmission),
-                view.getUrl(),
-                () -> {
-                    resend.sendToTarget();
-                    return true;
-                },
-                () -> {
-                    doNotResend.sendToTarget();
-                    return true;
-                }
-        );
-    }
+        View dialogView = View.inflate(context, R.layout.dialog_menu, null);
+        AtomicBoolean isHandled = new AtomicBoolean(false);
 
+        AlertDialog dialog = new MaterialAlertDialogBuilder(context)
+                .setView(dialogView)
+                .setPositiveButton(R.string.app_ok, (d, which) -> {
+                    if (isHandled.compareAndSet(false, true)) {
+                        resend.sendToTarget();
+                    }
+                })
+                .setNegativeButton(R.string.app_cancel, (d, which) -> d.cancel())
+                .setOnCancelListener(d -> {
+                    if (isHandled.compareAndSet(false, true)) {
+                        doNotResend.sendToTarget();
+                    }
+                })
+                .create();
+
+        String message = context.getString(R.string.dialog_content_resubmission);
+        final TextView overflowMessage = dialogView.findViewById(R.id.overflowMessage);
+        overflowMessage.setText(message);
+        overflowMessage.setVisibility(View.VISIBLE);
+        HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogView, view.getTitle(), view.getUrl(), view, message, dialog, true);
+        HelperUtils.setupDialog(context, dialog);
+        dialog.show();
+    }
     @SuppressLint("WebViewClientOnReceivedSslError")
     @Override
     public void onReceivedSslError(WebView view, final SslErrorHandler handler, SslError error) {
@@ -308,28 +318,31 @@ public class NinjaWebViewClient extends WebViewClient {
         String reason = switch (error.getPrimaryError()) {
             case SslError.SSL_UNTRUSTED -> "Certificate authority is not trusted.";
             case SslError.SSL_EXPIRED -> "Certificate has expired.";
-            case SslError.SSL_IDMISMATCH -> "Certificate Hostname mismatch.";
+            case SslError.SSL_IDMISMATCH -> "Certificate hostname mismatch.";
             case SslError.SSL_NOTYETVALID -> "Certificate is not yet valid.";
             case SslError.SSL_DATE_INVALID -> "Certificate date is invalid.";
             default -> "Certificate is invalid.";
         };
 
-        HelperUtils.showCustomMaterialDialogWithTwoActions(
-                context,
-                R.drawable.icon_alert,
-                view.getTitle(),
-                reason + " - " + context.getString(R.string.dialog_content_ssl_error),
-                ninjaWebView.getUrl(),
-                () -> {
-                    handler.proceed();
-                    ninjaWebView.reload();
-                    return true;
-                },
-                () -> {
-                    handler.cancel();
-                    return true;
-                }
-        );
+        View dialogView = View.inflate(context, R.layout.dialog_menu, null);
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(context)
+                .setView(dialogView)
+                .setPositiveButton(R.string.app_ok, (d, which) -> handler.proceed())
+                .setNegativeButton(R.string.app_cancel, (d, which) -> d.cancel())
+                .setOnCancelListener(d -> handler.cancel())
+                .create();
+
+        String url = error.getUrl() != null ? error.getUrl() : view.getUrl();
+        String message = reason + " - " + context.getString(R.string.dialog_content_ssl_error);
+
+        final TextView overflowMessage = dialogView.findViewById(R.id.overflowMessage);
+        overflowMessage.setText(message);
+        overflowMessage.setVisibility(View.VISIBLE);
+
+        HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogView, view.getTitle(), url, view, message, dialog, true);
+        HelperUtils.setupDialog(context, dialog);
+        dialog.show();
     }
 
     @Override
@@ -426,8 +439,9 @@ public class NinjaWebViewClient extends WebViewClient {
         errorMessage.setText(url);
 
         String title = view.getTitle();
+        String m = context.getString(R.string.app_error) + ": " + rawDescription;
         errorTitle.setText((title != null && !title.isEmpty()) ? title : context.getString(R.string.app_error));
-        errorCode.setText(rawDescription);
+        errorCode.setText(m);
 
         errorLayout.findViewById(R.id.error_retry_button).setOnClickListener(v -> {
             hideNativeErrorOverlay(view);
