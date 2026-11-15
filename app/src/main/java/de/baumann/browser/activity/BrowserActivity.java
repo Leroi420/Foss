@@ -356,6 +356,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                 .putInt("restart_changed", 0)
                 .putBoolean("pdf_create", false)
                 .putString("openBackground_dialog", "show")
+                .putBoolean("http_dialog", true)
                 .apply();
 
         // Start-Tab festlegen
@@ -1881,13 +1882,10 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
 
                         () -> true // Schließt den Dialog einfach
                 );
-
             }
         }
-
     }
-
-
+    
     public void setProfileIcon (final FloatingActionButton floatingActionButton, final String url) {
         final String profile = sp.getString("profile", "profileStandard");
         final TypedValue typedValue = new TypedValue();

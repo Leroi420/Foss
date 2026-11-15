@@ -72,7 +72,7 @@
     <string name="clear_title_quit">Effacer à la fermeture de l\'application</string>
     <string name="clear_title_cache">Vider le cache</string>
     <string name="setting_title_ui">Comportement/UI</string>
-    <string name="setting_title_data">Sauvegarde</string>
+    <string name="setting_title_data">Sauvegarde des données</string>
     <string name="setting_filter">Filtre de signet</string>
     <string name="setting_title_fav">Favoris</string>
     <string name="setting_title_searchEngine">Moteur de recherche personnalisé</string>
@@ -145,4 +145,27 @@
     <string name="app_restart">Au redémarrage</string>
     <string name="setting_menu">Menu</string>
     <string name="menu_delete_entry">Supprimer l\'entrée</string>
+    <string name="dialog_content_resubmission">Renvoyer les données ?</string>
+    <string name="dialog_supported">Seuls les fichiers texte sont supportés.</string>
+    <string name="menu_share_altText">Partager le texte alternatif</string>
+    <string name="hint_blob">Téléchargement impossible dans cet onglet. Essayer un nouvel onglet ?</string>
+    <string name="setting_overView_onStart">Afficher la vue d\'ensemble au démarrage</string>
+    <string name="cat_mode_enabled">Activer le mode chat 😻</string>
+    <string name="setting_title_userAgent_desktop">User-Agent bureau</string>
+    <string name="setting_title_userAgent_mobile">User-Agent mobile</string>
+    <string name="webview_data">Autres données Webview</string>
+    <string name="setting_gesture_12">Dialogue d\'information</string>
+    <string name="pref_backup_all_summary">Sauvegarde complète (archive ZIP)</string>
+    <string name="pref_backup_all_title">Tout sauvegarder</string>
+    <string name="pref_backup_db_summary">Sauvegarde uniquement les bases de données du navigateur (archive ZIP)</string>
+    <string name="pref_backup_db_title">Sauvegarder la base de données</string>
+    <string name="pref_export_bookmarks_summary">Exporte les signets sous forme de fichier HTML</string>
+    <string name="pref_export_bookmarks_title">Exporter les signets</string>
+    <string name="pref_import_bookmarks_summary">Importe les signets à partir d\'un fichier HTML</string>
+    <string name="pref_import_bookmarks_title">Importer les signets</string>
+    <string name="pref_restore_all_summary">Restaure toutes les données à partir d\'une sauvegarde</string>
+    <string name="pref_restore_all_title">Tout restaurer</string>
+    <string name="pref_restore_db_summary">Restaure uniquement les bases de données à partir d\'une sauvegarde</string>
+    <string name="pref_restore_db_title">Restaurer la base de données</string>
+    <string name="settings_data_all">Toutes les données</string>
 </resources>

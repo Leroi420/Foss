@@ -70,7 +70,7 @@
     <string name="setting_title_location">Ubicación</string>
     <string name="clear_title_quit">Borrar al salir</string>
     <string name="clear_title_cache">Borrar la caché</string>
-    <string name="setting_title_ui">Comportamiento/IU</string>
+    <string name="setting_title_ui">Comportement/IU</string>
     <string name="setting_title_data">Respaldos</string>
     <string name="setting_filter">Filtro de marcadores</string>
     <string name="setting_title_fav">Favorito</string>
@@ -147,4 +147,25 @@
     <string name="menu_delete_entry">Eliminar entrada</string>
     <string name="dialog_content_resubmission">¿Reenviar los datos?</string>
     <string name="dialog_supported">Solo se soportan archivos de texto.</string>
+    <string name="menu_share_altText">Compartir texto alternativo</string>
+    <string name="hint_blob">No se puede descargar en esta pestaña. ¿Intentar en una nueva pestaña?</string>
+    <string name="setting_overView_onStart">Mostrar vista general al inicio</string>
+    <string name="cat_mode_enabled">Activar modo gato 😻</string>
+    <string name="setting_title_userAgent_desktop">User-Agent para ordenador</string>
+    <string name="setting_title_userAgent_mobile">User-Agent móvil</string>
+    <string name="webview_data">Otros datos de WebView</string>
+    <string name="setting_gesture_12">Diálogo de información</string>
+    <string name="pref_backup_all_summary">Copia de seguridad completa (archivo ZIP)</string>
+    <string name="pref_backup_all_title">Respaldar todo</string>
+    <string name="pref_backup_db_summary">Respalda solo las bases de datos del navegador (archivo ZIP)</string>
+    <string name="pref_backup_db_title">Respaldar base de datos</string>
+    <string name="pref_export_bookmarks_summary">Exporta marcadores como un archivo HTML</string>
+    <string name="pref_export_bookmarks_title">Exportar marcadores</string>
+    <string name="pref_import_bookmarks_summary">Importa marcadores desde un archivo HTML</string>
+    <string name="pref_import_bookmarks_title">Importar marcadores</string>
+    <string name="pref_restore_all_summary">Restaura todos los datos desde una copia de seguridad</string>
+    <string name="pref_restore_all_title">Restaurar todo</string>
+    <string name="pref_restore_db_summary">Restaura solo las bases de datos desde una copia de seguridad</string>
+    <string name="pref_restore_db_title">Restaurar base de datos</string>
+    <string name="settings_data_all">Todos los datos</string>
 </resources>

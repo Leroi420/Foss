@@ -68,7 +68,7 @@
     <string name="setting_title_dynColors">Dünaamilised värvid</string>
     <string name="privacy_redirect_use">Kasuta ümbersuunamisi</string>
     <string name="color_lime">Laimiroheline</string>
-    <string name="main_omnibox_input_hint">Otsi midagi või sisesta võrguaadress</string>
+    <string name="main_omnibox_input_hint">Otsi midagi oder sisesta võrguaadress</string>
     <string name="dialog_content_ssl_error">Selle veebisaidi sertifikaat pole usaldusväärne. Kas jätkame ikkagi?</string>
     <string name="dialog_tracking">Ilmselt on tegemist jälitava võrguaadressiga. Eemaldan jälitava osa:</string>
     <string name="privacy_redirect_title">Ümbersuunamised</string>
@@ -90,7 +90,7 @@
     <string name="setting_title_cookie_thirdParty">Kolmandate osapoolte küpsised</string>
     <string name="setting_title_javascript_popUp">Hüpikaknad</string>
     <string name="setting_title_javascript">JavaScript</string>
-    <string name="setting_title_adblock">Reklaamiblokerija</string>
+    <string name="setting_title_adblock">Reklaamiblokeerija</string>
     <string name="setting_title_location">Asukoht</string>
     <string name="clear_title_quit">Kustuta väljumisel</string>
     <string name="clear_title_cache">Kustuta andmepuhver</string>
@@ -145,4 +145,27 @@
     <string name="app_restart">Uuesti käivitamisel</string>
     <string name="setting_menu">Menüü</string>
     <string name="menu_delete_entry">Kustuta kirje</string>
+    <string name="dialog_content_resubmission">Saada andmed uuesti?</string>
+    <string name="dialog_supported">Toetatud on ainult tekstifailid.</string>
+    <string name="menu_share_altText">Jaga alternatiivset teksti</string>
+    <string name="hint_blob">Selles vahekaardis pole allalaadimine võimalik. Kas proovida uut vahekaarti?</string>
+    <string name="setting_overView_onStart">Näita käivitamisel ülevaadet</string>
+    <string name="cat_mode_enabled">Aktiveeri kassirežiim 😻</string>
+    <string name="setting_title_userAgent_desktop">Töölaua User-Agent</string>
+    <string name="setting_title_userAgent_mobile">Mobiilne User-Agent</string>
+    <string name="webview_data">Muud WebView andmed</string>
+    <string name="setting_gesture_12">Infodialogi</string>
+    <string name="pref_backup_all_summary">Täielik andmete varundamine (ZIP-arhiiv)</string>
+    <string name="pref_backup_all_title">Varunda kõik</string>
+    <string name="pref_backup_db_summary">Varundab ainult brauseri andmebaasid (ZIP-arhiiv)</string>
+    <string name="pref_backup_db_title">Varunda andmebaas</string>
+    <string name="pref_export_bookmarks_summary">Ekspordib järjehoidjad HTML-failina</string>
+    <string name="pref_export_bookmarks_title">Ekspordi järjehoidjad</string>
+    <string name="pref_import_bookmarks_summary">Impordib järjehoidjad HTML-failist</string>
+    <string name="pref_import_bookmarks_title">Impordi järjehoidjad</string>
+    <string name="pref_restore_all_summary">Taastab kõik andmed varukoopiast</string>
+    <string name="pref_restore_all_title">Taasta kõik</string>
+    <string name="pref_restore_db_summary">Taastab varukoopiast ainult andmebaasid</string>
+    <string name="pref_restore_db_title">Taasta andmebaas</string>
+    <string name="settings_data_all">Kõik andmed</string>
 </resources>

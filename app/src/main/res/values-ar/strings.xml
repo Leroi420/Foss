@@ -55,7 +55,7 @@
     <string name="setting_title_search_engine">محرك البحث</string>
     <string name="setting_title_font">حجم الخط</string>
     <string name="setting_title_dom">تخزين DOM</string>
-    <string name="source">Source</string>
+    <string name="source">مصدر</string>
     <string name="target">هدف</string>
     <string name="setting_title_save_data">اطلب \'حفظ البيانات\'</string>
     <string name="setting_title_profiles_standard">قياسي</string>
@@ -71,7 +71,7 @@
     <string name="clear_title_quit">امسح عند خروج التطبيق</string>
     <string name="clear_title_cache">امسح التخزين المؤقت</string>
     <string name="setting_title_ui">السلوك/واجهة المستخدم</string>
-    <string name="setting_title_data">النسخ الاحتياطي</string>
+    <string name="setting_title_data">النسخ الاحتياطي للبيانات</string>
     <string name="setting_filter">مرشح العلامات</string>
     <string name="setting_title_fav">المفضلة</string>
     <string name="setting_title_searchEngine">محرك بحث مخصص</string>
@@ -97,7 +97,7 @@
     <string name="setting_gesture_08">أظهر نظرة عامة</string>
     <string name="setting_gesture_09">افتح تبويبا جديدا</string>
     <string name="setting_gesture_10">أغلق التبويب</string>
-    <string name="setting_gesture_11">إظهار مفتاح الجلب</string>
+    <string name="setting_gesture_11">إظهار مفتاح الجلب السريع</string>
     <string name="hint_database">هذا سيحذف البيانات الحالية. أواصل؟</string>
     <string name="toast_input_empty">لم تُدخل أي شيء.</string>
     <string name="toast_webview_forward">لا يمكن تحميل الموقع التالي</string>
@@ -145,4 +145,27 @@
     <string name="app_restart">عند إعادة التشغيل</string>
     <string name="setting_menu">القائمة</string>
     <string name="menu_delete_entry">حذف الإدخال</string>
+    <string name="dialog_content_resubmission">إعادة إرسال البيانات؟</string>
+    <string name="dialog_supported">الملفات النصية فقط هي المدعومة.</string>
+    <string name="menu_share_altText">مشاركة النص البديل</string>
+    <string name="hint_blob">لا يمكن التحميل في علامة التبويب هذه. هل تريد تجربة علامة تبويب جديدة؟</string>
+    <string name="setting_overView_onStart">عرض النظرة العامة عند البدء</string>
+    <string name="cat_mode_enabled">تفعيل وضع القطط 😻</string>
+    <string name="setting_title_userAgent_desktop">وكيل مستخدم سطح المكتب</string>
+    <string name="setting_title_userAgent_mobile">وكيل مستخدم الهاتف المحمول</string>
+    <string name="webview_data">بيانات WebView الأخرى</string>
+    <string name="setting_gesture_12">مربع حوار المعلومات</string>
+    <string name="pref_backup_all_summary">نسخ احتياطي كامل (أرشيف ZIP)</string>
+    <string name="pref_backup_all_title">نسخ احتياطي للكل</string>
+    <string name="pref_backup_db_summary">نسخ احتياطي لقواعد بيانات المتصفح فقط (أرشيف ZIP)</string>
+    <string name="pref_backup_db_title">نسخ احتياطي لقاعدة البيانات</string>
+    <string name="pref_export_bookmarks_summary">تصدير العلامات كملف HTML</string>
+    <string name="pref_export_bookmarks_title">تصدير العلامات</string>
+    <string name="pref_import_bookmarks_summary">استيراد العلامات من ملف HTML</string>
+    <string name="pref_import_bookmarks_title">استيراد العلامات</string>
+    <string name="pref_restore_all_summary">استعادة جميع البيانات من النسخة الاحتياطية</string>
+    <string name="pref_restore_all_title">استعادة الكل</string>
+    <string name="pref_restore_db_summary">استعادة قواعد البيانات فقط من النسخة الاحتياطية</string>
+    <string name="pref_restore_db_title">استعادة قاعدة البيانات</string>
+    <string name="settings_data_all">جميع البيانات</string>
 </resources>

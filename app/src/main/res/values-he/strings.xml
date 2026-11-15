@@ -72,7 +72,7 @@
     <string name="clear_title_quit">נקה ביציאה מהאפליקציה</string>
     <string name="clear_title_cache">נקה מטמון</string>
     <string name="setting_title_ui">התנהגות/ממשק משתמש</string>
-    <string name="setting_title_data">גיבוי</string>
+    <string name="setting_title_data">גיבוי נתונים</string>
     <string name="setting_filter">מסנן סימניות</string>
     <string name="setting_title_fav">אהוב</string>
     <string name="setting_title_searchEngine">מנוע חיפוש מותאם אישית</string>
@@ -116,7 +116,7 @@
     <string name="setting_summary_tabsReload">טען מחדש את הכרטיסיות שנפתחו לאחרונה, בעת הפעלת דפדפן FOSS.</string>
     <string name="setting_summary_tabsRestore">שחזר כרטיסיות, כאשר דפדפן FOSS נהרג על ידי המערכת.</string>
     <string name="hint_DRM_Media">האם לאפשר השמעת מדיה מוגנת ב-DRM?</string>
-    <string name="menu_reload">טעינה חמחדש</string>
+    <string name="menu_reload">טעינה מחדש</string>
     <string name="menu_restart">הפעל מחדש וטען מחדש כרטיסיות</string>
     <string name="setting_title_screenOn">השאר מסך דלוק</string>
     <string name="app_never">לעולם לא</string>
@@ -144,5 +144,28 @@
     <string name="setting_menu">תפריט</string>
     <string name="menu_delete_entry">מחק רשומה</string>
     <string name="app_intro_a">תודה על השימוש בדפדפן FOSS!</string>
-    <string name="app_intro_b">האתר הפתוח כרגע הוא ה-WIKI של דפדפן FOSS. אתר זה נשמר גם כסימניה הראשונה שלך. ב-WIKI תוכל למצוא טיפים וקישורים שימושיים.</string>
+    <string name="app_intro_b">האתר הפתוხ כרגע הוא ה-WIKI של דפדפן FOSS. אתר זה נשמר גם כסימניה הראשונה שלך. ב-WIKI תוכל למצוא טיפים וקישורים שימושיים.</string>
+    <string name="dialog_content_resubmission">לשלוח שוב את הנתונים?</string>
+    <string name="dialog_supported">נתמכים קבצי טקסט בלבד.</string>
+    <string name="menu_share_altText">שתף טקסט חלופי</string>
+    <string name="hint_blob">הורדה אינה אפשרית בכרטיסייה זו. לנסות בכרטיסייה חדשה?</string>
+    <string name="setting_overView_onStart">הצג סקירה כללית בעת ההפעלה</string>
+    <string name="cat_mode_enabled">הפעל מצב חתול 😻</string>
+    <string name="setting_title_userAgent_desktop">User-Agent למחשב שולחני</string>
+    <string name="setting_title_userAgent_mobile">User-Agent לנייד</string>
+    <string name="webview_data">נתוני WebView אחרים</string>
+    <string name="setting_gesture_12">דיאלוג מידע</string>
+    <string name="pref_backup_all_summary">גיבוי נתונים מלא (ארכיון ZIP)</string>
+    <string name="pref_backup_all_title">גבה הכל</string>
+    <string name="pref_backup_db_summary">מגבה רק את מסדי הנתונים של הדפדפן (ארכיון ZIP)</string>
+    <string name="pref_backup_db_title">גבה מסד נתונים</string>
+    <string name="pref_export_bookmarks_summary">ייצוא סימניות כקובץ HTML</string>
+    <string name="pref_export_bookmarks_title">ייצא סימניות</string>
+    <string name="pref_import_bookmarks_summary">ייבוא סימניות מקובץ HTML</string>
+    <string name="pref_import_bookmarks_title">ייבא סימניות</string>
+    <string name="pref_restore_all_summary">משחזר את כל הנתונים מגיבוי</string>
+    <string name="pref_restore_all_title">שחזר הכל</string>
+    <string name="pref_restore_db_summary">משחזר רק מסדי נתונים מגיבוי</string>
+    <string name="pref_restore_db_title">שחזר מסד נתונים</string>
+    <string name="settings_data_all">כל הנתונים</string>
 </resources>

@@ -431,7 +431,7 @@ public class NinjaWebView extends WebView implements AlbumController {
 
             }
 
-        } else if (url.startsWith("http://") && sp.getString("dialog_neverAsk", "no").equals("no")) {
+        } else if (url.startsWith("http://") && sp.getBoolean("http_dialog", true)) {
 
             stopLoading();
 
@@ -480,7 +480,7 @@ public class NinjaWebView extends WebView implements AlbumController {
                         break;
                     case 2:
                         dialog.cancel();
-                        sp.edit().putString("dialog_neverAsk", "yes").apply();
+                        sp.edit().putBoolean("http_dialog", false).apply();
                         initPreferences(BrowserUnit.queryWrapper(context, unSecure));
                         super.loadUrl(BrowserUnit.queryWrapper(context, unSecure), getRequestHeaders());
                         break;

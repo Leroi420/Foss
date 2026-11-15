@@ -32,7 +32,7 @@
     <string name="menu_edit">Επεξεργασία</string>
     <string name="menu_closeTab">Κλείσιμο καρτέλας</string>
     <string name="menu_download">Άνοιγμα λήψεων</string>
-    <string name="menu_fav">Set as start site</string>
+    <string name="menu_fav">Ορισμός ως αρχική σελίδα</string>
     <string name="menu_sc">Συντόμευση στην αρχική οθόνη</string>
     <string name="menu_sort">Ταξινόμηση κατά …</string>
     <string name="menu_filter">Φιλτράρισμα κατά …</string>
@@ -145,4 +145,27 @@
     <string name="app_restart">Κατά την επανεκκίνηση</string>
     <string name="setting_menu">Μενού</string>
     <string name="menu_delete_entry">Διαγραφή εγγραφής</string>
+    <string name="dialog_content_resubmission">Επανυποβολή δεδομένων;</string>
+    <string name="dialog_supported">Υποστηρίζονται μόνο αρχεία κειμένου.</string>
+    <string name="menu_share_altText">Κοινοποίηση εναλλακτικού κειμένου</string>
+    <string name="hint_blob">Η λήψη δεν είναι δυνατή σε αυτήν την καρτέλα. Δοκιμάστε μια νέα καρτέλα;</string>
+    <string name="setting_overView_onStart">Εμφάνιση επισκόπησης κατά την εκκίνηση</string>
+    <string name="cat_mode_enabled">Ενεργοποίηση λειτουργίας γάτας 😻</string>
+    <string name="setting_title_userAgent_desktop">User-Agent υπολογιστή</string>
+    <string name="setting_title_userAgent_mobile">User-Agent κινητού</string>
+    <string name="webview_data">Άλλα δεδομένα WebView</string>
+    <string name="setting_gesture_12">Διάλογος πληροφοριών</string>
+    <string name="pref_backup_all_summary">Πλήρες αντίγραφο ασφαλείας δεδομένων (αρχείο ZIP)</string>
+    <string name="pref_backup_all_title">Δημιουργία αντιγράφων ασφαλείας για όλα</string>
+    <string name="pref_backup_db_summary">Αντίγραφα ασφαλείας μόνο για τις βάσεις δεδομένων του προγράμματος περιήγησης (αρχείο ZIP)</string>
+    <string name="pref_backup_db_title">Δημιουργία αντιγράφου ασφαλείας βάσης δεδομένων</string>
+    <string name="pref_export_bookmarks_summary">Εξαγωγή σελιδοδεικτών ως αρχείο HTML</string>
+    <string name="pref_export_bookmarks_title">Εξαγωγή σελιδοδεικτών</string>
+    <string name="pref_import_bookmarks_summary">Εισαγωγή σελιδοδεικτών από αρχείο HTML</string>
+    <string name="pref_import_bookmarks_title">Εισαγωγή σελιδοδεικτών</string>
+    <string name="pref_restore_all_summary">Επαναφορά όλων των δεδομένων από αντίγραφο ασφαλείας</string>
+    <string name="pref_restore_all_title">Επαναφορά όλων</string>
+    <string name="pref_restore_db_summary">Επαναφορά μόνο των βάσεων δεδομένων από αντίγραφο ασφαλείας</string>
+    <string name="pref_restore_db_title">Επαναφορά βάσης δεδομένων</string>
+    <string name="settings_data_all">Όλα τα δεδομένα</string>
 </resources>

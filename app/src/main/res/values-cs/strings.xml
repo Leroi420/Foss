@@ -72,7 +72,7 @@
     <string name="clear_title_quit">Vymazat při ukončení aplikace</string>
     <string name="clear_title_cache">Vymazat mezipaměť</string>
     <string name="setting_title_ui">Chování/UI</string>
-    <string name="setting_title_data">Záloha</string>
+    <string name="setting_title_data">Záloha dat</string>
     <string name="setting_filter">Filtr záložek</string>
     <string name="setting_title_fav">Oblíbené</string>
     <string name="setting_title_searchEngine">Vlastní vyhledávač</string>
@@ -145,4 +145,27 @@
     <string name="app_restart">Po restartu</string>
     <string name="setting_menu">Nabídka</string>
     <string name="menu_delete_entry">Odstranit záznam</string>
+    <string name="dialog_content_resubmission">Znovu odeslat data?</string>
+    <string name="dialog_supported">Podporovány jsou pouze textové soubory.</string>
+    <string name="menu_share_altText">Sdílet alternativní text</string>
+    <string name="hint_blob">V této kartě nelze stahovat. Chcete zkusit novou kartu?</string>
+    <string name="setting_overView_onStart">Zobrazit přehled při spuštění</string>
+    <string name="cat_mode_enabled">Aktivovat kočičí režim 😻</string>
+    <string name="setting_title_userAgent_desktop">Desktopový User-Agent</string>
+    <string name="setting_title_userAgent_mobile">Mobilní User-Agent</string>
+    <string name="webview_data">Ostatní data WebView</string>
+    <string name="setting_gesture_12">Informační dialog</string>
+    <string name="pref_backup_all_summary">Kompletní záloha dat (ZIP archiv)</string>
+    <string name="pref_backup_all_title">Zálohovat vše</string>
+    <string name="pref_backup_db_summary">Zálohuje pouze databáze prohlížeče (ZIP archiv)</string>
+    <string name="pref_backup_db_title">Zálohovat databázi</string>
+    <string name="pref_export_bookmarks_summary">Exportuje záložky jako HTML soubor</string>
+    <string name="pref_export_bookmarks_title">Exportovat záložky</string>
+    <string name="pref_import_bookmarks_summary">Importuje záložky z HTML souboru</string>
+    <string name="pref_import_bookmarks_title">Importovat záložky</string>
+    <string name="pref_restore_all_summary">Obnoví všechna data ze zálohy</string>
+    <string name="pref_restore_all_title">Obnovit vše</string>
+    <string name="pref_restore_db_summary">Obnoví pouze databáze ze zálohy</string>
+    <string name="pref_restore_db_title">Obnovit databázi</string>
+    <string name="settings_data_all">Všechna data</string>
 </resources>

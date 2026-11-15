@@ -80,7 +80,7 @@
             app:maxImageSize="@dimen/icon_size_small"
             app:fabCustomSize="@dimen/button_size_small"
             app:elevation="0dp"
-            android:backgroundTint="?attr/colorPrimary"
+            android:backgroundTint="?attr/colorPrimaryInverse"
             android:layout_alignParentEnd="true"
             android:src="@drawable/icon_settings" />
 

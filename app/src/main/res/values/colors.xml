@@ -1,10 +1,10 @@
 <resources>
 
-    <!-- Gedecktes Oliv-Grau: dunkler als secondaryContainer (#CCC6A6), guter Kontrast zu error (#8C3E24) -->
-    <color name="md_theme_primary">#9E9B7C</color>
-    <color name="md_theme_onPrimary">#1A190E</color>
-    <color name="md_theme_primaryContainer">#D4CE9C</color>
-    <color name="md_theme_onPrimaryContainer">#121000</color>
+    <!-- Gedecktes Khaki-Oliv / Moosbraun: hoher Kontrast auf Creme-Beige (#F7F3E8) -->
+    <color name="md_theme_primary">#5B573C</color>
+    <color name="md_theme_onPrimary">#FFFFFF</color>
+    <color name="md_theme_primaryContainer">#DFDAC0</color>
+    <color name="md_theme_onPrimaryContainer">#191705</color>
 
 
     <!-- Gedämpftes Oliv für Auswahl-Pille, Tab-Badge & sekundäre Elemente -->

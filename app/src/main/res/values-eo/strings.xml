@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="album_title_bookmarks">Legosignoj</string>
     <string name="album_title_history">Historio</string>
@@ -39,7 +40,7 @@
     <string name="dialog_content_ssl_error">La atestilo de la retejo ne estas fidata. Ĉu daŭrigi malgraŭe\?</string>
     <string name="dialog_extension_hint">Etendaĵo (ekzemple: \".jpg\"):</string>
     <string name="dialog_postOnWebsite">Afiŝi en retejo</string>
-    <string name="dialog_postOnWebsiteHint">URL por malfermi. Estos konservita por la sekva uzo.</string>
+    <string name="dialog_postOnWebsiteHint">URL por malfermi. Estos konservita for la sekva uzo.</string>
     <string name="dialog_sign_in_password">Pasvorto</string>
     <string name="dialog_sign_in_username">Uzantnomo</string>
     <string name="dialog_sortDate">Ordigi laŭ dato</string>
@@ -124,7 +125,7 @@
     <string name="setting_title_confirm_exit">Konfirmu eliron el la retumilo</string>
     <string name="setting_title_confirm_tab_close">Konfirmu fermon de langeto</string>
     <string name="setting_title_cookie">Kuketoj</string>
-    <string name="setting_title_cookie_thirdParty">Tria-Partia Kuketoj</string>
+    <string name="setting_title_cookie_thirdParty">Tria-Partiaj Kuketoj</string>
     <string name="setting_title_data">Sekurkopio</string>
     <string name="setting_title_deny_cookie_banners">Blokilo de Kuketaj Standardoj</string>
     <string name="setting_title_dom">DOM-Konservejo</string>
@@ -163,4 +164,8 @@
     <string name="toast_unsecured">La retejo uzas nesekuran konekton (\"http\"). Ĉu provi sekuran konekton (\"https\")\?</string>
     <string name="toast_webview_forward">Ne povas ŝargi la sekvan retejon.</string>
     <string name="webview_data">Aliaj retumvidaj datumoj</string>
+    <string name="menu_share_altText">Kunhavigi alternativan tekston</string>
+    <string name="setting_overView_onStart">Montri superrigardon ĉe lanĉo</string>
+    <string name="cat_mode_enabled">Aktivigi katan reĝimon 😻</string>
+    <string name="setting_gesture_12">Informa dialogo</string>
 </resources>

@@ -1,11 +1,12 @@
 <resources>
 
-    <!-- Gedecktes Oliv-Grau: etwas heller als secondaryContainer (#333126), optimaler Kontrast zu error (#E89278) -->
-    <color name="md_theme_primary">#4A4737</color>
-    <color name="md_theme_onPrimary">#F2EFE4</color>
-    <color name="md_theme_primaryContainer">#454128</color>
-    <color name="md_theme_onPrimaryContainer">#EAE3B8</color>
+    <!-- Warmes Sand-Khaki / helles Moosbraun: ruhig auf dunklen Surfaces (#161510 / #2B2920) -->
+    <color name="md_theme_primary">#BCB696</color>
+    <color name="md_theme_onPrimary">#26230F</color>
+    <color name="md_theme_primaryContainer">#433F28</color>
+    <color name="md_theme_onPrimaryContainer">#E6E0C3</color>
 
+    
     <!-- Klares, gedämpftes Moos-Oliv für Toolbar-Icon, Auswahl-Pille & Tab-Badge -->
     <color name="md_theme_secondary">#9DB869</color>
     <color name="md_theme_onSecondary">#182405</color>

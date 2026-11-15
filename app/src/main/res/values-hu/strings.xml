@@ -17,7 +17,7 @@
     <string name="color_purple">Lila</string>
     <string name="color_blue">Kék</string>
     <string name="color_teal">Kékeszöld</string>
-    <string name="color_green">Zöld</string>
+    <string name="color_green">Zelená</string>
     <string name="color_lime">Citromzöld</string>
     <string name="color_yellow">Sárga</string>
     <string name="color_orange">Narancssárga</string>
@@ -145,4 +145,27 @@
     <string name="app_restart">Újraindításkor</string>
     <string name="setting_menu">Menü</string>
     <string name="menu_delete_entry">Bejegyzés törlése</string>
+    <string name="dialog_content_resubmission">Újra elküldi az adatokat?</string>
+    <string name="dialog_supported">Csak a szöveges fájlok támogatottak.</string>
+    <string name="menu_share_altText">Alternatív szöveg megosztása</string>
+    <string name="hint_blob">A letöltés nem lehetséges ezen a lapon. Megpróbálja egy új lapon?</string>
+    <string name="setting_overView_onStart">Áttekintés megjelenítése indításkor</string>
+    <string name="cat_mode_enabled">Macska mód aktiválása 😻</string>
+    <string name="setting_title_userAgent_desktop">Asztali User-Agent</string>
+    <string name="setting_title_userAgent_mobile">Mobil User-Agent</string>
+    <string name="webview_data">Egyéb WebView adatok</string>
+    <string name="setting_gesture_12">Információs ablak</string>
+    <string name="pref_backup_all_summary">Teljes adatmentés (ZIP archívum)</string>
+    <string name="pref_backup_all_title">Minden mentése</string>
+    <string name="pref_backup_db_summary">Csak a böngésző adatbázisait menti (ZIP archívum)</string>
+    <string name="pref_backup_db_title">Adatbázis mentése</string>
+    <string name="pref_export_bookmarks_summary">Könyvjelzők exportálása HTML-fájlként</string>
+    <string name="pref_export_bookmarks_title">Könyvjelzők exportálása</string>
+    <string name="pref_import_bookmarks_summary">Könyvjelzők importálása HTML-fájlból</string>
+    <string name="pref_import_bookmarks_title">Könyvjelzők importálása</string>
+    <string name="pref_restore_all_summary">Minden adat visszaállítása biztonsági másolatból</string>
+    <string name="pref_restore_all_title">Minden visszaállítása</string>
+    <string name="pref_restore_db_summary">Csak az adatbázisok visszaállítása biztonsági másolatból</string>
+    <string name="pref_restore_db_title">Adatbázis visszaállítása</string>
+    <string name="settings_data_all">Minden adat</string>
 </resources>
