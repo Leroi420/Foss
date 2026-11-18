@@ -484,8 +484,6 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         return super.dispatchKeyEvent(event);
     }
 
-
-
     @Override
     protected void onNewIntent(final Intent intent) {
         super.onNewIntent(intent);
@@ -910,7 +908,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                     } else if (id == R.id.menu_filter) {
                         showDialogFilter();
                     } else if (id == R.id.menu_help) {
-                        final Uri webpage = Uri.parse("https://codeberg.org");
+                        final Uri webpage = Uri.parse("https://codeberg.org/Gaukler_Faun/FOSS_Browser/wiki/Overview");
                         BrowserUnit.intentURL(this, webpage);
                     }
                     return true;
@@ -1564,7 +1562,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             } else if (resId == R.drawable.icon_restart) {
                 triggerRebirth(context);
             } else if (resId == R.drawable.icon_help) {
-                BrowserUnit.intentURL(this, Uri.parse("https://codeberg.org/Home"));
+                BrowserUnit.intentURL(this, Uri.parse("https://codeberg.org/Gaukler_Faun/FOSS_Browser/wiki"));
             } else if (resId == R.drawable.icon_delete) {
                 final Snackbar snackbarSearch = Snackbar.make(view, R.string.hint_database, Snackbar.LENGTH_SHORT);
                 HelperUtils.makeSnackbarRound(snackbarSearch);
@@ -1861,7 +1859,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
 
         dialogView.findViewById(R.id.button_help).setOnClickListener(view -> {
             dialogFastToggle.cancel();
-            BrowserUnit.intentURL(this, Uri.parse("https://codeberg.org"));
+            BrowserUnit.intentURL(this, Uri.parse("https://codeberg.org/Gaukler_Faun/FOSS_Browser/wiki/Settings-Dialog.-"));
         });
 
         // 12. Tiramisu Benachrichtigungs-Berechtigung
@@ -2163,10 +2161,14 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                             break;
                     }
                 });
-
                 HelperUtils.setupGridRecyclerView(context, dialogView, gridAdapter);
-
             }
+        } else {
+            final Intent sharingIntent = new Intent(Intent.ACTION_SEND);
+            sharingIntent.setType("text/plain");
+            sharingIntent.putExtra(Intent.EXTRA_SUBJECT, title);
+            sharingIntent.putExtra(Intent.EXTRA_TEXT, url);
+            context.startActivity(Intent.createChooser(sharingIntent, context.getString(R.string.menu_share_link)));
         }
     }
 
