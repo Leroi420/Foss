@@ -19,11 +19,11 @@ import java.util.List;
 
 import de.baumann.browser.R;
 
-public class AdapterSettingsMenu extends RecyclerView.Adapter<AdapterSettingsMenu.ViewHolder> {
+public class AdapterMenuSettings extends RecyclerView.Adapter<AdapterMenuSettings.ViewHolder> {
 
-    private final List<MenuItem> itemList;
+    private final List<MenuItemOverflow> itemList;
 
-    public AdapterSettingsMenu(List<MenuItem> itemList) {
+    public AdapterMenuSettings(List<MenuItemOverflow> itemList) {
         this.itemList = itemList;
     }
 
@@ -37,7 +37,7 @@ public class AdapterSettingsMenu extends RecyclerView.Adapter<AdapterSettingsMen
     @SuppressLint("DiscouragedApi")
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        MenuItem item = itemList.get(position);
+        MenuItemOverflow item = itemList.get(position);
         Context context = holder.itemView.getContext();
         String technicalKey = item.getTitle();
         int stringResId = context.getResources().getIdentifier(technicalKey, "string", context.getPackageName());

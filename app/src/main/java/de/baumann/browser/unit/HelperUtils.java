@@ -54,7 +54,6 @@ import android.widget.AbsListView;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ListView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -68,6 +67,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
@@ -82,13 +82,14 @@ import java.util.regex.Pattern;
 import de.baumann.browser.R;
 import de.baumann.browser.activity.BrowserActivity;
 import de.baumann.browser.activity.Settings_Menu;
+import de.baumann.browser.browser.BrowserController;
 import de.baumann.browser.browser.List_standard;
 import de.baumann.browser.database.FaviconHelper;
 import de.baumann.browser.view.CatToast;
-import de.baumann.browser.view.GridItem;
 import de.baumann.browser.view.MenuItem;
+import de.baumann.browser.view.MenuItemOverflow;
 import de.baumann.browser.view.NinjaWebView;
-import de.baumann.browser.view.WebsiteInfoDialog;
+import de.baumann.browser.view.DialogWebsiteInfo;
 
 public class HelperUtils {
     private static SharedPreferences sp;
@@ -177,7 +178,7 @@ public class HelperUtils {
         }
     }
 
-    public static void addFilterItems(Activity activity, List<GridItem> gridList) {
+    public static void addFilterItems(Activity activity, List<MenuItem> gridList) {
         if (activity == null || gridList == null) return;
         SharedPreferences preferences = getSp(activity);
 
@@ -194,7 +195,7 @@ public class HelperUtils {
             if (preferences.getBoolean("filter_" + suffix, true)) {
                 String defaultColorName = activity.getString(colorResIds[i - 1]);
                 String title = preferences.getString("icon_" + suffix, defaultColorName);
-                gridList.add(new GridItem(title, 12 - i));
+                gridList.add(new MenuItem(title, 12 - i));
             }
         }
     }
@@ -239,12 +240,19 @@ public class HelperUtils {
     }
 
     public static void setupDialog(Context context, Dialog dialog) {
-        TypedValue tv = new TypedValue();
-        context.getTheme().resolveAttribute(androidx.appcompat.R.attr.colorError, tv, true);
+        if (dialog == null) return;
+
         ImageView iv = dialog.findViewById(android.R.id.icon);
-        if (iv != null) iv.setColorFilter(tv.data, PorterDuff.Mode.SRC_IN);
-        if (dialog.getWindow() != null) dialog.getWindow().setGravity(Gravity.BOTTOM);
+        if (iv != null) {
+            int errorColor = MaterialColors.getColor(context, androidx.appcompat.R.attr.colorError, Color.RED);
+            iv.setColorFilter(errorColor, PorterDuff.Mode.SRC_IN);
+        }
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setGravity(Gravity.BOTTOM);
+        }
     }
+
 
     public static void setHighlightedText(@NonNull Context context, @NonNull TextView tv, @NonNull String textToHighlight) {
         setHighlightedText(context, tv, textToHighlight, null);
@@ -297,14 +305,14 @@ public class HelperUtils {
     public static void initAndLoadMenu(Context context) {
         SharedPreferences sharedPreferences = context.getSharedPreferences(Settings_Menu.PREF_NAME, Context.MODE_PRIVATE);
         String jsonString = sharedPreferences.getString(Settings_Menu.KEY_LIST, null);
-        List<MenuItem> list = new ArrayList<>();
+        List<MenuItemOverflow> list = new ArrayList<>();
 
         if (jsonString != null) {
             try {
                 org.json.JSONArray jsonArray = new org.json.JSONArray(jsonString);
                 for (int i = 0; i < jsonArray.length(); i++) {
                     org.json.JSONObject jsonObject = jsonArray.getJSONObject(i);
-                    list.add(new MenuItem(
+                    list.add(new MenuItemOverflow(
                             jsonObject.optString("title", ""),
                             jsonObject.optInt("iconResId", 0),
                             jsonObject.optBoolean("isSelected", true)
@@ -318,33 +326,33 @@ public class HelperUtils {
 
         if (list.isEmpty()) {
             // SPRACHSICHER: Wir speichern die festen XML-String-Keys statt den übersetzten Texten!
-            list.add(new MenuItem("menu_openFav", R.drawable.icon_fav, true));
-            list.add(new MenuItem("menu_fav", R.drawable.icon_fav_plus, true));
-            list.add(new MenuItem("main_menu_new_tabOpen", R.drawable.icon_tab_plus, true));
-            list.add(new MenuItem("main_menu_new_tab", R.drawable.icon_tab_background, true));
-            list.add(new MenuItem("menu_closeTab", R.drawable.icon_tab_remove, true));
-            list.add(new MenuItem("menu_other_searchSite", R.drawable.icon_search_site, true));
-            list.add(new MenuItem("menu_reload", R.drawable.icon_refresh, true));
-            list.add(new MenuItem("menu_share_link", R.drawable.icon_share, true));
-            list.add(new MenuItem("menu_shareClipboard", R.drawable.icon_clipboard, true));
-            list.add(new MenuItem("dialog_postOnWebsite", R.drawable.icon_post, true));
-            list.add(new MenuItem("menu_save_bookmark", R.drawable.icon_bookmark, true));
-            list.add(new MenuItem("menu_save_pdf", R.drawable.icon_file, true));
-            list.add(new MenuItem("menu_save_as", R.drawable.icon_menu_save, true));
-            list.add(new MenuItem("menu_shareOpenWith", R.drawable.icon_share_open_with, true));
-            list.add(new MenuItem("menu_sc", R.drawable.icon_home, true));
-            list.add(new MenuItem("menu_download", R.drawable.icon_download, true));
-            list.add(new MenuItem("setting_label", R.drawable.icon_settings, true));
-            list.add(new MenuItem("menu_restart", R.drawable.icon_restart, true));
-            list.add(new MenuItem("menu_quit", R.drawable.icon_close, true));
-            list.add(new MenuItem("menu_edit", R.drawable.icon_edit, true));
-            list.add(new MenuItem("menu_delete", R.drawable.icon_delete, true));
-            list.add(new MenuItem("menu_delete_entry", R.drawable.icon_delete_alt, true));
-            list.add(new MenuItem("app_help", R.drawable.icon_help, true));
+            list.add(new MenuItemOverflow("menu_openFav", R.drawable.icon_fav, true));
+            list.add(new MenuItemOverflow("menu_fav", R.drawable.icon_fav_plus, true));
+            list.add(new MenuItemOverflow("main_menu_new_tabOpen", R.drawable.icon_tab_plus, true));
+            list.add(new MenuItemOverflow("main_menu_new_tab", R.drawable.icon_tab_background, true));
+            list.add(new MenuItemOverflow("menu_closeTab", R.drawable.icon_tab_remove, true));
+            list.add(new MenuItemOverflow("menu_other_searchSite", R.drawable.icon_search_site, true));
+            list.add(new MenuItemOverflow("menu_reload", R.drawable.icon_refresh, true));
+            list.add(new MenuItemOverflow("menu_share_link", R.drawable.icon_share, true));
+            list.add(new MenuItemOverflow("menu_shareClipboard", R.drawable.icon_clipboard, true));
+            list.add(new MenuItemOverflow("dialog_postOnWebsite", R.drawable.icon_post, true));
+            list.add(new MenuItemOverflow("menu_save_bookmark", R.drawable.icon_bookmark, true));
+            list.add(new MenuItemOverflow("menu_save_pdf", R.drawable.icon_file, true));
+            list.add(new MenuItemOverflow("menu_save_as", R.drawable.icon_menu_save, true));
+            list.add(new MenuItemOverflow("menu_shareOpenWith", R.drawable.icon_share_open_with, true));
+            list.add(new MenuItemOverflow("menu_sc", R.drawable.icon_home, true));
+            list.add(new MenuItemOverflow("menu_download", R.drawable.icon_download, true));
+            list.add(new MenuItemOverflow("setting_label", R.drawable.icon_settings, true));
+            list.add(new MenuItemOverflow("menu_restart", R.drawable.icon_restart, true));
+            list.add(new MenuItemOverflow("menu_quit", R.drawable.icon_close, true));
+            list.add(new MenuItemOverflow("menu_edit", R.drawable.icon_edit, true));
+            list.add(new MenuItemOverflow("menu_delete", R.drawable.icon_delete, true));
+            list.add(new MenuItemOverflow("menu_delete_entry", R.drawable.icon_delete_alt, true));
+            list.add(new MenuItemOverflow("app_help", R.drawable.icon_help, true));
 
             try {
                 org.json.JSONArray jsonArray = new org.json.JSONArray();
-                for (MenuItem item : list) {
+                for (MenuItemOverflow item : list) {
                     org.json.JSONObject jsonObject = new org.json.JSONObject();
                     jsonObject.put("title", item.getTitle());
                     jsonObject.put("iconResId", item.getIconResId());
@@ -435,147 +443,107 @@ public class HelperUtils {
     }
 
     public static void setupCardView(Activity activity, View rootLayout, String title, String url, WebView webView, String u, Dialog dialog, boolean show) {
+        if (activity == null || rootLayout == null) return;
 
-        LinearLayout textGroup = rootLayout.findViewById(R.id.textGroup);
-        TextView overflowURL = rootLayout.findViewById(R.id.overflowURL);
-        TextView overflowMessage = rootLayout.findViewById(R.id.overflowMessage);
-        TextView menuTitle = rootLayout.findViewById(R.id.overflowTitle);
-        FloatingActionButton buttonProfile = rootLayout.findViewById(R.id.buttonProfile);
+        final LinearLayout textGroup = rootLayout.findViewById(R.id.textGroup);
+        final TextView overflowURL = rootLayout.findViewById(R.id.overflowURL);
+        final TextView overflowMessage = rootLayout.findViewById(R.id.overflowMessage);
+        final TextView menuTitle = rootLayout.findViewById(R.id.overflowTitle);
+        final FloatingActionButton buttonProfile = rootLayout.findViewById(R.id.buttonProfile);
 
-        String onlyURL = (url != null && url.contains("http")) ? url.substring(url.indexOf("http")) : url;
+        // 1. URL bereinigen & Domain einmalig extrahieren
+        int httpIndex = (url != null) ? url.indexOf("http") : -1;
+        final String onlyURL = (httpIndex >= 0) ? url.substring(httpIndex) : url;
+        final String domain = (onlyURL != null && !onlyURL.isEmpty()) ? HelperUtils.domain(onlyURL) : "";
 
-        if (overflowURL != null) overflowURL.setText(onlyURL);
+        // 2. Texte und Favicons setzen
+        if (menuTitle != null) {
+            menuTitle.setText(title != null ? title : "");
+        }
+
         if (overflowMessage != null) {
-            if (u != null) overflowMessage.setText(u);
-            else overflowMessage.setVisibility(View.GONE);
-        }
-        if (menuTitle != null) menuTitle.setText(title);
-
-        if (overflowURL != null && url != null) {
-            HelperUtils.setHighlightedText(activity, overflowURL, HelperUtils.domain(url), url);
-        }
-
-        if (textGroup != null && url != null) {
-            textGroup.setOnClickListener(view -> WebsiteInfoDialog.show(activity, webView, null, title, url));
+            if (u != null && !u.isEmpty()) {
+                overflowMessage.setText(u);
+                overflowMessage.setVisibility(View.VISIBLE);
+            } else {
+                overflowMessage.setVisibility(View.GONE);
+            }
         }
 
-        if (buttonProfile != null && onlyURL != null) {
-            NinjaWebView.getBrowserController().setProfileIcon(buttonProfile, onlyURL);
+        if (overflowURL != null) {
+            overflowURL.setText(onlyURL != null ? onlyURL : "");
+            if (!domain.isEmpty()) {
+                HelperUtils.setHighlightedText(activity, overflowURL, domain, onlyURL);
+            }
         }
+
         FaviconHelper.setFavicon(activity, rootLayout, onlyURL, R.id.icon_start);
 
-        if (buttonProfile != null && url != null) {
+        // 3. Klick-Aktionen auf den Textbereich und den Profil-Button
+        if (textGroup != null && url != null) {
+            textGroup.setOnClickListener(view -> {
+                dismissDialog(dialog);
+                DialogWebsiteInfo.show(activity, webView, null, title, url);
+            });
+        }
+
+        final BrowserController controller = NinjaWebView.getBrowserController();
+        if (buttonProfile != null && controller != null && onlyURL != null) {
+            controller.setProfileIcon(buttonProfile, onlyURL);
+
             buttonProfile.setOnClickListener(v -> {
                 if (show) {
-                    NinjaWebView.getBrowserController().showDialogFastToggle(HelperUtils.domain(url), url, buttonProfile);
+                    controller.showDialogFastToggle(domain, onlyURL, buttonProfile);
                 } else {
                     CatToast.show(activity, "It is how it is.", 4);
                 }
+                dismissDialog(dialog);
             });
 
             buttonProfile.setOnLongClickListener(v -> {
-                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
-                preferences.edit().putString("profile", "profileStandard").apply();
-                NinjaWebView.getBrowserController().setProfileIcon(buttonProfile, url);
-                boolean isWhite = new List_standard(activity).isWhite(url);
-                if (!isWhite) {
-                    NinjaWebView.getBrowserController().reloadWebview();
+                PreferenceManager.getDefaultSharedPreferences(activity)
+                        .edit()
+                        .putString("profile", "profileStandard")
+                        .apply();
+                controller.setProfileIcon(buttonProfile, onlyURL);
+                if (!new List_standard(activity).isWhite(onlyURL)) {
+                    controller.reloadWebview();
                 }
-                if (dialog != null) {
-                    dialog.cancel();
-                }
+                dismissDialog(dialog);
                 return true;
             });
         }
     }
 
+    private static void dismissDialog(Dialog dialog) {
+        if (dialog != null && dialog.isShowing()) dialog.dismiss();
+    }
+
+
     public static void setupDialogDividers(@NonNull final View scrollView, final View topDivider, final View bottomDivider) {
-
-        // --- 1. RECYCLERVIEW ---
-        if (scrollView instanceof RecyclerView) {
-            ((RecyclerView) scrollView).addOnScrollListener(new RecyclerView.OnScrollListener() {
-                @Override
-                public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                    super.onScrolled(recyclerView, dx, dy);
-                    if (recyclerView.getVisibility() != View.VISIBLE) return;
-                    toggleDivider(topDivider, recyclerView.canScrollVertically(-1));
-                    toggleDivider(bottomDivider, recyclerView.canScrollVertically(1));
+        if (scrollView instanceof RecyclerView rv) {
+            attachRecyclerViewListener(rv, topDivider, bottomDivider);
+        } else if (scrollView instanceof NestedScrollView nsv) {
+            nsv.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener) (v, x, y, oldX, oldY) ->
+                    updateDividers(v, topDivider, bottomDivider));
+        } else if (scrollView instanceof AbsListView listView) {
+            listView.setOnScrollListener(new AbsListView.OnScrollListener() {
+                @Override public void onScrollStateChanged(AbsListView view, int scrollState) {}
+                @Override public void onScroll(AbsListView view, int first, int visible, int total) {
+                    updateDividers(view, topDivider, bottomDivider);
                 }
             });
-
-            // --- 2. NESTEDSCROLLVIEW ---
-        } else if (scrollView instanceof NestedScrollView) {
-            ((NestedScrollView) scrollView).setOnScrollChangeListener(
-                    (NestedScrollView.OnScrollChangeListener) (v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
-                        if (v.getVisibility() != View.VISIBLE) return;
-                        toggleDivider(topDivider, v.canScrollVertically(-1));
-                        toggleDivider(bottomDivider, v.canScrollVertically(1));
-                    });
-
-            // --- 3. LISTVIEW (AbsListView) ---
-        } else if (scrollView instanceof ListView) {
-            ((AbsListView) scrollView).setOnScrollListener(new AbsListView.OnScrollListener() {
-                @Override
-                public void onScrollStateChanged(AbsListView view, int scrollState) {}
-
-                @Override
-                public void onScroll(AbsListView view, int firstVisibleItem, int visibleItemCount, int totalItemCount) {
-                    if (view.getVisibility() != View.VISIBLE) return;
-                    if (totalItemCount == 0) {
-                        toggleDivider(topDivider, false);
-                        toggleDivider(bottomDivider, false);
-                        return;
-                    }
-
-                    // Oben prüfen
-                    boolean canScrollUp = false;
-                    if (firstVisibleItem > 0) {
-                        canScrollUp = true;
-                    } else {
-                        View firstChild = view.getChildAt(0);
-                        if (firstChild != null) {
-                            canScrollUp = firstChild.getTop() < 0;
-                        }
-                    }
-
-                    // Unten prüfen
-                    boolean lastItemVisible = (firstVisibleItem + visibleItemCount) >= totalItemCount;
-                    boolean canScrollDown = true;
-                    if (lastItemVisible) {
-                        View lastChild = view.getChildAt(view.getChildCount() - 1);
-                        if (lastChild != null) {
-                            canScrollDown = lastChild.getBottom() > view.getHeight();
-                        } else {
-                            canScrollDown = false;
-                        }
-                    }
-
-                    toggleDivider(topDivider, canScrollUp);
-                    toggleDivider(bottomDivider, canScrollDown);
-                }
-            });
-
-            // --- 4. FRAMELAYOUT / CONTAINER (z.B. für Einstellungs-Fragmente) ---
-        } else if (scrollView instanceof ViewGroup) {
-            final RecyclerView internalRecyclerView = findRecyclerView((ViewGroup) scrollView);
-
-            if (internalRecyclerView != null) {
-                internalRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
-                    @Override
-                    public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                        super.onScrolled(recyclerView, dx, dy);
-                        if (recyclerView.getVisibility() != View.VISIBLE) return;
-                        toggleDivider(topDivider, recyclerView.canScrollVertically(-1));
-                        toggleDivider(bottomDivider, recyclerView.canScrollVertically(1));
-                    }
-                });
+        } else if (scrollView instanceof ViewGroup container) {
+            RecyclerView internalRv = findRecyclerView(container);
+            if (internalRv != null) {
+                attachRecyclerViewListener(internalRv, topDivider, bottomDivider);
             } else {
-                scrollView.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+                container.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
                     @Override
                     public void onLayoutChange(View v, int l, int t, int r, int b, int oL, int oT, int oR, int oB) {
-                        RecyclerView rv = findRecyclerView((ViewGroup) scrollView);
+                        RecyclerView rv = findRecyclerView(container);
                         if (rv != null) {
-                            scrollView.removeOnLayoutChangeListener(this);
+                            container.removeOnLayoutChangeListener(this);
                             setupDialogDividers(rv, topDivider, bottomDivider);
                         }
                     }
@@ -583,35 +551,41 @@ public class HelperUtils {
             }
         }
 
-        // Initiale Prüfung direkt nach dem Layout-Aufbau (jetzt korrigiert für verschachtelte Views)
+        // Initiale Prüfung direkt nach dem Layout-Aufbau
         scrollView.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
             @Override
             public void onGlobalLayout() {
                 scrollView.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                if (scrollView.getVisibility() != View.VISIBLE) return;
-
-                // Hier suchen wir die echte scrollbare View für den Initialisierungs-Check
-                View actualScrollView = scrollView;
-                if (scrollView instanceof ViewGroup && !(scrollView instanceof RecyclerView || scrollView instanceof ListView || scrollView instanceof NestedScrollView)) {
-                    RecyclerView rv = findRecyclerView((ViewGroup) scrollView);
-                    if (rv != null) {
-                        actualScrollView = rv;
-                    }
-                }
-
-                toggleDivider(topDivider, actualScrollView.canScrollVertically(-1));
-                toggleDivider(bottomDivider, actualScrollView.canScrollVertically(1));
+                View target = (scrollView instanceof ViewGroup vg
+                        && !(scrollView instanceof RecyclerView || scrollView instanceof AbsListView || scrollView instanceof NestedScrollView))
+                        ? Objects.requireNonNullElse(findRecyclerView(vg), scrollView)
+                        : scrollView;
+                updateDividers(target, topDivider, bottomDivider);
             }
         });
+    }
+
+    private static void attachRecyclerViewListener(RecyclerView rv, View topDivider, View bottomDivider) {
+        rv.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                updateDividers(recyclerView, topDivider, bottomDivider);
+            }
+        });
+    }
+
+    private static void updateDividers(View scrollView, View topDivider, View bottomDivider) {
+        if (scrollView.getVisibility() != View.VISIBLE) return;
+        toggleDivider(topDivider, scrollView.canScrollVertically(-1));
+        toggleDivider(bottomDivider, scrollView.canScrollVertically(1));
     }
 
     private static RecyclerView findRecyclerView(ViewGroup viewGroup) {
         for (int i = 0; i < viewGroup.getChildCount(); i++) {
             View child = viewGroup.getChildAt(i);
-            if (child instanceof RecyclerView) {
-                return (RecyclerView) child;
-            } else if (child instanceof ViewGroup) {
-                RecyclerView rv = findRecyclerView((ViewGroup) child);
+            if (child instanceof RecyclerView rv) return rv;
+            if (child instanceof ViewGroup vg) {
+                RecyclerView rv = findRecyclerView(vg);
                 if (rv != null) return rv;
             }
         }
@@ -619,21 +593,26 @@ public class HelperUtils {
     }
 
     private static void toggleDivider(final View divider, boolean show) {
-        // Wenn 'null' übergeben wurde, machen wir einfach gar nichts
-        if (divider == null) {
-            return;
-        }
+        if (divider == null) return;
+
+        boolean isShown = Boolean.TRUE.equals(divider.getTag());
+        if (isShown == show && divider.getVisibility() == (show ? View.VISIBLE : View.INVISIBLE)) return;
+
+        divider.setTag(show);
+        divider.animate().cancel();
 
         if (show) {
             if (divider.getVisibility() != View.VISIBLE) {
-                divider.setVisibility(View.VISIBLE);
                 divider.setAlpha(0f);
-                divider.animate().alpha(1f).setDuration(140).start();
+                divider.setVisibility(View.VISIBLE);
             }
-        } else {
-            if (divider.getVisibility() == View.VISIBLE) {
-                divider.animate().alpha(0f).setDuration(140).withEndAction(() -> divider.setVisibility(View.INVISIBLE)).start();
-            }
+            divider.animate().alpha(1f).setDuration(140).withEndAction(null).start();
+        } else if (divider.getVisibility() == View.VISIBLE) {
+            divider.animate()
+                    .alpha(0f)
+                    .setDuration(140)
+                    .withEndAction(() -> divider.setVisibility(View.INVISIBLE))
+                    .start();
         }
     }
 
@@ -672,5 +651,4 @@ public class HelperUtils {
         });
         recyclerView.setAdapter(adapter);
     }
-
 }

@@ -2,6 +2,8 @@
 
 *Dorothy Day (1897–1980) gründete die Catholic Worker-Bewegung und lebte einen radikalen Anarchopazifismus, indem sie Kapitalismus, Staat und Kriegsdienst konsequent ablehnte.*
 
+- fix: migrate tabs, bookmarks, history, and search to RecyclerView for better performance
+- fix: real-time updates for omnibox, favicons, and tab badges without flickering
 - fix: code cleanup and improvements
 - fix: layout improvements
 - fix: database improvements

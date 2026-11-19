@@ -47,7 +47,7 @@ import de.baumann.browser.database.RecordAction;
 import de.baumann.browser.unit.BrowserUnit;
 import de.baumann.browser.unit.HelperUtils;
 
-public class NinjaWebView extends WebView implements AlbumController {
+public class NinjaWebView extends WebView implements AlbumController  {
 
     public boolean fingerPrintProtection;
     public boolean history;
@@ -56,7 +56,6 @@ public class NinjaWebView extends WebView implements AlbumController {
     public boolean camera;
     private Context context;
     private boolean stopped;
-    private AdapterTabs album;
     private AlbumController predecessor;
     private NinjaWebViewClient webViewClient;
     private NinjaWebChromeClient webChromeClient;
@@ -67,6 +66,10 @@ public class NinjaWebView extends WebView implements AlbumController {
     private static SharedPreferences sp;
     private boolean foreground;
     private static BrowserController browserController;
+    private AdapterTabs adapterTabRecycling;
+    private String currentAlbumTitle = "";
+    private String currentAlbumUrl = "";
+
 
     public NinjaWebView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -90,13 +93,11 @@ public class NinjaWebView extends WebView implements AlbumController {
 
         this.stopped = false;
         this.listStandard = new List_standard(this.context);
-        this.album = new AdapterTabs(this.context, this, browserController);
         this.webViewClient = new NinjaWebViewClient(this);
         this.webChromeClient = new NinjaWebChromeClient(this);
         this.downloadListener = new NinjaDownloadListener( this);
 
         initWebView();
-        initAlbum();
     }
 
     public boolean isForeground() {
@@ -109,7 +110,26 @@ public class NinjaWebView extends WebView implements AlbumController {
 
     public void setBrowserController(BrowserController browserController) {
         NinjaWebView.browserController = browserController;
-        this.album.setBrowserController(browserController);
+    }
+
+    public void setAdapterTabRecycling(AdapterTabs adapterTabRecycling) {
+        this.adapterTabRecycling = adapterTabRecycling;
+    }
+
+    @Override
+    public String getAlbumTitle() {
+        if (currentAlbumTitle != null && !currentAlbumTitle.isEmpty()) {
+            return currentAlbumTitle;
+        }
+        return getTitle() != null ? getTitle() : "";
+    }
+
+    @Override
+    public String getAlbumUrl() {
+        if (currentAlbumUrl != null && !currentAlbumUrl.isEmpty()) {
+            return currentAlbumUrl;
+        }
+        return getUrl() != null ? getUrl() : "";
     }
 
     private synchronized void initWebView() {
@@ -266,10 +286,6 @@ public class NinjaWebView extends WebView implements AlbumController {
                 .putBoolean("profileChanged_desktop", sp.getBoolean( "profileStandard_desktop", false)).apply();
     }
 
-    private synchronized void initAlbum() {
-        album.setBrowserController(browserController);
-    }
-
     public synchronized HashMap<String, String> getRequestHeaders() {
         HashMap<String, String> requestHeaders = new HashMap<>();
         requestHeaders.put("DNT", "1");
@@ -352,9 +368,9 @@ public class NinjaWebView extends WebView implements AlbumController {
                     m = m.substring(0, 150) + " [...]?\"";
                 }
 
-                GridItem item_01 = new GridItem(context.getString(R.string.app_ok), R.drawable.icon_check);
-                GridItem item_02 = new GridItem( context.getString(R.string.app_no), R.drawable.icon_close);
-                GridItem item_03 = new GridItem( context.getString(R.string.menu_edit), R.drawable.icon_edit);
+                MenuItem item_01 = new MenuItem(context.getString(R.string.app_ok), R.drawable.icon_check);
+                MenuItem item_02 = new MenuItem( context.getString(R.string.app_no), R.drawable.icon_close);
+                MenuItem item_03 = new MenuItem( context.getString(R.string.menu_edit), R.drawable.icon_edit);
 
                 View dialogView = View.inflate(context, R.layout.dialog_menu, null);
                 MaterialAlertDialogBuilder builderTrack = new MaterialAlertDialogBuilder(context);
@@ -374,12 +390,12 @@ public class NinjaWebView extends WebView implements AlbumController {
                 dialogTrack.show();
                 dialogTrack.setCancelable(false);
 
-                final List<GridItem> gridList = new LinkedList<>();
+                final List<MenuItem> gridList = new LinkedList<>();
                 gridList.add(item_01);
                 gridList.add(item_02);
                 gridList.add(item_03);
 
-                final AdapterGrid gridAdapter = new AdapterGrid(context, gridList, (item, position) -> {
+                final AdapterMenu gridAdapter = new AdapterMenu(context, gridList, (item, position) -> {
                     switch (position) {
                         case 0:
                             dialogTrack.cancel();
@@ -435,9 +451,9 @@ public class NinjaWebView extends WebView implements AlbumController {
 
             stopLoading();
 
-            GridItem item_01 = new GridItem("https://", R.drawable.icon_secure);
-            GridItem item_02 = new GridItem( "http://", R.drawable.icon_unsecure);
-            GridItem item_03 = new GridItem( context.getString(R.string.app_never), R.drawable.icon_close);
+            MenuItem item_01 = new MenuItem("https://", R.drawable.icon_secure);
+            MenuItem item_02 = new MenuItem( "http://", R.drawable.icon_unsecure);
+            MenuItem item_03 = new MenuItem( context.getString(R.string.app_never), R.drawable.icon_close);
 
             View dialogView = View.inflate(context, R.layout.dialog_menu, null);
 
@@ -461,12 +477,12 @@ public class NinjaWebView extends WebView implements AlbumController {
             dialog.show();
             dialog.setCancelable(false);
 
-            final List<GridItem> gridList = new LinkedList<>();
+            final List<MenuItem> gridList = new LinkedList<>();
             gridList.add(item_01);
             gridList.add(item_02);
             gridList.add(item_03);
 
-            final AdapterGrid gridAdapter = new AdapterGrid(context, gridList, (item, position) -> {
+            final AdapterMenu gridAdapter = new AdapterMenu(context, gridList, (item, position) -> {
                 switch (position) {
                     case 0:
                         dialog.cancel();
@@ -495,27 +511,23 @@ public class NinjaWebView extends WebView implements AlbumController {
         }
     }
 
-    @Override
-    public View getAlbumView() {
-        return album.getAlbumView();
-    }
-
     public void setAlbumTitle(String title, String url) {
-        album.setAlbumTitle(title, url);
+        updateRecyclingMeta(title, url);
     }
 
     @Override
     public synchronized void activate() {
         requestFocus();
         foreground = true;
-        album.activate();
+        if (adapterTabRecycling != null) {
+            adapterTabRecycling.setActiveAlbum(this);
+        }
     }
 
     @Override
     public synchronized void deactivate() {
         clearFocus();
         foreground = false;
-        album.deactivate();
     }
 
     public synchronized void updateTitle(int progress) {
@@ -524,9 +536,50 @@ public class NinjaWebView extends WebView implements AlbumController {
     }
 
     public synchronized void updateTitle(String title, String url) {
-        album.setAlbumTitle(title, url);
-        FaviconHelper.setFavicon(context, album.getAlbumView(), url, R.id.icon_start);
+        updateRecyclingMeta(title, url);
     }
+
+    // Hilfsmethode, damit beide Update-Wege den neuen Adapter sauber füttern
+    private void updateRecyclingMeta(String title, String url) {
+        this.currentAlbumTitle = title;
+        this.currentAlbumUrl = url;
+        if (adapterTabRecycling != null) {
+            adapterTabRecycling.updateAlbumMeta(this);
+        }
+        // NEU: Wenn dieser Tab gerade im Vordergrund ist, sofort die Omnibox aktualisieren
+        if (foreground && browserController != null) {
+            browserController.updateOmniBox();
+        }
+    }
+
+    public void setFavicon(Bitmap favicon) {
+        this.favicon = favicon;
+        FaviconHelper faviconHelper = new FaviconHelper(context);
+        RecordAction action = new RecordAction(context);
+        action.open(false);
+        action.close();
+        faviconHelper.addFavicon(this.context, getUrl(), getFavicon());
+
+        if (adapterTabRecycling != null) {
+            adapterTabRecycling.updateAlbumFavicon(this);
+        }
+        // NEU: Live-Favicon auch sofort in der Omnibox anzeigen
+        if (foreground && browserController != null) {
+            browserController.updateOmniBox();
+        }
+    }
+
+    public void resetFavicon() {
+        this.favicon = null;
+        if (adapterTabRecycling != null) {
+            adapterTabRecycling.updateAlbumFavicon(this);
+        }
+        // NEU: Beim Start einer neuen Seite altes Favicon aus der Omnibox entfernen
+        if (foreground && browserController != null) {
+            browserController.updateOmniBox();
+        }
+    }
+
 
     @Override
     public synchronized void destroy() {
@@ -558,23 +611,11 @@ public class NinjaWebView extends WebView implements AlbumController {
         return camera;
     }
 
-    public void resetFavicon() {
-        this.favicon = null;
-    }
     @Override
     public Bitmap getFavicon() {
         return favicon;
     }
-
-    public void setFavicon(Bitmap favicon) {
-        this.favicon = favicon;
-        FaviconHelper faviconHelper = new FaviconHelper(context);
-        RecordAction action = new RecordAction(context);
-        action.open(false);
-        action.close();
-        faviconHelper.addFavicon(this.context, getUrl(), getFavicon());
-    }
-
+    
     public static String getProfile() {
         return sp.getString("profile", "profileStandard");
     }

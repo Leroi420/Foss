@@ -10,14 +10,16 @@
     android:paddingHorizontal="@dimen/spacing_large">
 
     <com.google.android.material.card.MaterialCardView
-        style="@style/Widget.Material3.CardView.Filled"
-        app:cardCornerRadius="@dimen/spacing_large"
         android:id="@+id/item_CardViewItem"
+        style="@style/Widget.Material3.CardView.Filled"
         android:layout_width="match_parent"
         android:layout_height="?android:attr/listPreferredItemHeightSmall"
-        android:minHeight="?android:attr/listPreferredItemHeightSmall">
+        android:minHeight="?android:attr/listPreferredItemHeightSmall"
+        android:clickable="true"
+        android:focusable="true"
+        app:cardCornerRadius="@dimen/spacing_large">
 
-        <RelativeLayout
+    <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 

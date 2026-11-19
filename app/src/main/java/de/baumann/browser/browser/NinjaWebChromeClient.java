@@ -107,21 +107,23 @@ public class NinjaWebChromeClient extends WebChromeClient {
         }
         return false;
     }
-
     @Override
     public void onProgressChanged(WebView view, int progress) {
         super.onProgressChanged(view, progress);
-        String url = ninjaWebView.getUrl();
-        String title = ninjaWebView.getTitle();
         ninjaWebView.updateTitle(progress);
 
-        // Sicherer Null-Check statt unsicherem "assert"
-        if (title == null || title.isEmpty()) {
-            ninjaWebView.updateTitle(HelperUtils.domain(url), url);
-        } else {
-            ninjaWebView.updateTitle(title, url);
+        String url = ninjaWebView.getUrl();
+        if (url == null || url.isEmpty()) return;
+
+        String rawTitle = ninjaWebView.getTitle();
+        String newTitle = (rawTitle == null || rawTitle.isEmpty()) ? HelperUtils.domain(url) : rawTitle;
+
+        // Nur aktualisieren, wenn sich Titel oder URL gegenüber dem letzten Stand wirklich geändert haben
+        if (!newTitle.equals(ninjaWebView.getAlbumTitle()) || !url.equals(ninjaWebView.getAlbumUrl())) {
+            ninjaWebView.updateTitle(newTitle, url);
         }
     }
+
 
     @Override
     public boolean onCreateWindow(WebView view, boolean dialog, boolean userGesture, Message resultMsg) {

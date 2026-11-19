@@ -6,7 +6,6 @@ import static android.os.Build.VERSION_CODES.TIRAMISU;
 import static android.view.View.GONE;
 import static android.view.View.INVISIBLE;
 import static android.view.View.VISIBLE;
-import static android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
 
 import android.Manifest;
 import android.animation.AnimatorSet;
@@ -30,16 +29,15 @@ import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.database.Cursor;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Rect;
-import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.print.PrintAttributes;
-import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
@@ -66,10 +64,8 @@ import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ListView;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
-import android.widget.VideoView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
@@ -91,6 +87,7 @@ import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.SimpleItemAnimator;
 import androidx.webkit.WebViewFeature;
 
 import com.google.android.material.badge.BadgeDrawable;
@@ -134,22 +131,23 @@ import de.baumann.browser.database.RecordAction;
 import de.baumann.browser.database.RecordUnit;
 import de.baumann.browser.unit.CustomItemsUtils;
 import de.baumann.browser.unit.HelperUtils;
+import de.baumann.browser.view.AdapterTabs;
 import de.baumann.browser.view.CatToast;
-import de.baumann.browser.view.CustomRedirectsDialog;
+import de.baumann.browser.view.DialogCustomRedirects;
 import de.baumann.browser.unit.BrowserUnit;
 import de.baumann.browser.unit.DeleteUtils;
 import de.baumann.browser.unit.PermissionCallback;
 import de.baumann.browser.unit.PermissionUtils;
 import de.baumann.browser.view.AdapterCustomList;
-import de.baumann.browser.view.AdapterMenu;
+import de.baumann.browser.view.AdapterMenuOverflow;
 import de.baumann.browser.view.AdapterSearch;
-import de.baumann.browser.view.AdapterGrid;
-import de.baumann.browser.view.GridItem;
+import de.baumann.browser.view.AdapterMenu;
 import de.baumann.browser.view.MenuItem;
+import de.baumann.browser.view.MenuItemOverflow;
 import de.baumann.browser.view.NinjaWebView;
 import de.baumann.browser.view.AdapterRecord;
 import de.baumann.browser.view.SwipeTouchListener;
-import de.baumann.browser.view.WebsiteInfoDialog;
+import de.baumann.browser.view.DialogWebsiteInfo;
 
 public class BrowserActivity extends AppCompatActivity implements BrowserController {
 
@@ -163,15 +161,16 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
     private View customView;
     private FrameLayout contentFrame;
     private FrameLayout fullscreenHolder;
-    private LinearLayout tab_container;
     private BottomNavigationView bottom_navigation;
     private CircularProgressIndicator progressBar;
+    private RecyclerView recyclerViewTabs;
 
     // Listen & Adapter
-    private ListView listView;
-    private ListView list_search;
+
+    private RecyclerView list_search;
     private AdapterRecord adapter;
     private AdapterSearch adapterSearch;
+    private AdapterTabs adapterTabRecycling;
 
     // Eingabefelder (Suche)
     private TextInputEditText search_input;
@@ -182,9 +181,6 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
     private ImageButton fab_overview;
     private FloatingActionButton fab_menu;
     private BadgeDrawable badgeDrawable;
-
-    // Multimedia
-    private VideoView videoView;
 
     // Dialoge
     private AlertDialog dialogOverview;
@@ -306,26 +302,14 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
     // EIGENE HILFSKLASSEN & METHODEN
     // ==========================================
     private AlbumController nextAlbumController(final boolean next) {
-        if (1 >= BrowserContainer.size()) return currentAlbumController;
         final List<AlbumController> list = BrowserContainer.list();
-        int index = list.indexOf(currentAlbumController);
-        if (next) {
-            index = (index + 1) % list.size();
-        } else {
-            index = (0 > index - 1) ? list.size() - 1 : index - 1;
-        }
-        return list.get(index);
-    }
+        if (list.size() <= 1) return currentAlbumController;
 
-    private class VideoCompletionListener implements MediaPlayer.OnCompletionListener, MediaPlayer.OnErrorListener {
-        @Override
-        public boolean onError(final MediaPlayer mp, final int what, final int extra) {
-            return false;
-        }
-        @Override
-        public void onCompletion(final MediaPlayer mp) {
-            onHideCustomView();
-        }
+        int index = list.indexOf(currentAlbumController);
+        int offset = next ? 1 : -1;
+        int nextIndex = Math.floorMod(index + offset, list.size());
+
+        return list.get(nextIndex);
     }
 
     @Override
@@ -342,29 +326,24 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         HelperUtils.initTheme(activity);
 
         // 2. SharedPreferences Konfiguration & Flags
-        if (sp.getBoolean("sp_screenOn", false)) {
-            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        }
+        if (sp.getBoolean("sp_screenOn", false)) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
-        // Zuerst prüfen, ob das Profil zurückgesetzt werden muss
-        if (sp.getBoolean("sp_standard_restart", false)) {
-            sp.edit().putString("profile", "profileStandard").apply();
-        }
-
-        // Standard-Werte für diesen App-Start setzen
-        sp.edit()
+        // Standard-Werte für diesen App-Start gebündelt setzen
+        SharedPreferences.Editor editor = sp.edit()
                 .putInt("restart_changed", 0)
                 .putBoolean("pdf_create", false)
                 .putString("openBackground_dialog", "show")
-                .putBoolean("http_dialog", true)
-                .apply();
+                .putBoolean("http_dialog", true);
+
+        if (sp.getBoolean("sp_standard_restart", false)) editor.putString("profile", "profileStandard");
+        editor.apply();
 
         // Start-Tab festlegen
-        switch (sp.getString("start_tab", "3")) {
-            case "4" -> overViewTab = getString(R.string.album_title_history);
-            case "5" -> overViewTab = getString(R.string.album_title_tab);
-            default  -> overViewTab = getString(R.string.album_title_bookmarks);
-        }
+        overViewTab = switch (Objects.requireNonNullElse(sp.getString("start_tab", "3"), "3")) {
+            case "4" -> getString(R.string.album_title_history);
+            case "5" -> getString(R.string.album_title_tab);
+            default  -> getString(R.string.album_title_bookmarks);
+        };
 
         // 3. UI-Layout & Kantenloses Design (Edge-to-Edge)
         EdgeToEdge.enable(this);
@@ -393,7 +372,8 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         builderOverview.setView(dialogViewOverview);
         dialogOverview = builderOverview.create();
         bottom_navigation = dialogViewOverview.findViewById(R.id.bottom_navigation);
-        tab_container = dialogViewOverview.findViewById(R.id.listTabs);
+        // NEU: RecyclerView aus dialogViewOverview holen und konfigurieren
+
         HelperUtils.setupDialog(context, dialogOverview);
         dialogOverview.show();
 
@@ -429,11 +409,12 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             final String savedTabs = sp.getString("openTabs", "");
 
             if (!savedTabs.isEmpty()) {
-                final ArrayList<String> openTabs = new ArrayList<>(Arrays.asList(TextUtils.split(savedTabs, "‚‗‚")));
-                for (int counter = 0; counter < openTabs.size(); counter++) {
-                    addAlbum(getString(R.string.app_name), openTabs.get(counter), 1 > BrowserContainer.size());
+                final String appName = getString(R.string.app_name);
+                for (String url : TextUtils.split(savedTabs, "‚‗‚")) {
+                    addAlbum(appName, url, BrowserContainer.size() < 1);
                 }
             }
+
             sp.edit()
                     .putString("profile", saveDefaultProfile)
                     .putBoolean("restoreOnRestart", false)
@@ -452,18 +433,25 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
 
     // Hier lebt exakt deine Logik, zentral an einem Ort
     private void executeBackPressLogic() {
-        if (null != fullscreenHolder || null != customView || null != videoView) {
-            Log.v(TAG, "FOSS Browser in fullscreen mode");
-        } else if (VISIBLE == searchOnSiteLayout.getVisibility()) {
+        if (fullscreenHolder != null || customView != null) {
+            onHideCustomView();
+            return;
+        }
+
+        if (searchOnSiteLayout.getVisibility() == VISIBLE) {
             searchOnSiteInput.setText("");
             searchOnSiteLayout.setVisibility(GONE);
             appBar.setVisibility(VISIBLE);
-        } else if (ninjaWebView.canGoBack()) {
+            return;
+        }
+
+        if (ninjaWebView.canGoBack()) {
             sp.edit().putBoolean("backPressed", true).apply();
             ninjaWebView.goBack();
-        } else {
-            removeAlbum(currentAlbumController);
+            return;
         }
+
+        removeAlbum(currentAlbumController);
     }
 
     // Der universelle Fallback für alle Android-Versionen (inklusive Android 15),
@@ -498,7 +486,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         }
         if (sp.getBoolean("pdf_create", false)) {
             sp.edit().putBoolean("pdf_create", false).apply();
-            final String text = getString(R.string.app_done) + ". " + getString(R.string.menu_download) +"?";
+            String text = getString(R.string.app_done) + ". " + getString(R.string.menu_download) +"?";
             CatToast.show(context, text, 1);
         }
         final Intent intent = getIntent();
@@ -530,34 +518,27 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
     }
     @Override
     public synchronized void showAlbum(final AlbumController controller) {
-        if (null == controller) return;
+        if (controller == null) return;
 
         // 1. Tab-Status umschalten
-        if (null != currentAlbumController) currentAlbumController.deactivate();
+        if (currentAlbumController != null) currentAlbumController.deactivate();
         currentAlbumController = controller;
         currentAlbumController.activate();
 
         final View av = (View) controller;
-        av.animate().cancel(); // Laufende Animationen auf dem Ziel-Tab abbrechen
+        av.animate().cancel();
+        if (av.getBackground() != null) contentFrame.setBackground(av.getBackground());
+        detachFromParent(av);
 
-        if (null != av.getBackground()) {
-            contentFrame.setBackground(av.getBackground());
-        }
-        if (null != av.getParent()) {
-            ((ViewGroup) av.getParent()).removeView(av);
-        }
-
-        // Alle vorhandenen Fehler-Overlays aus dem contentFrame entfernen
+        // Bestehende Fehler-Overlays entfernen & laufende Animationen stoppen
         for (int i = contentFrame.getChildCount() - 1; i >= 0; i--) {
             View child = contentFrame.getChildAt(i);
             child.animate().cancel();
-            if (child.getId() == R.id.error_layout_root) {
-                contentFrame.removeViewAt(i);
-            }
+            if (child.getId() == R.id.error_layout_root) contentFrame.removeViewAt(i);
         }
 
-        // 2. Ansicht austauschen
-        if (contentFrame.isLaidOut() && 0 < contentFrame.getChildCount() && 1 < BrowserContainer.size()) {
+        // 2. Ansicht austauschen (mit Crossfade bei > 1 Tab)
+        if (contentFrame.isLaidOut() && contentFrame.getChildCount() > 0 && BrowserContainer.size() > 1) {
             final View oldView = contentFrame.getChildAt(0);
             oldView.animate()
                     .alpha(0f)
@@ -570,24 +551,23 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             av.animate().alpha(1f).setDuration(200).start();
         } else {
             contentFrame.removeAllViews();
-            contentFrame.addView(av);
             av.setAlpha(1f);
+            contentFrame.addView(av);
         }
 
         // 3. Prüfen, ob der neue Tab selbst einen Fehler hat
-        if (av instanceof NinjaWebView webView && webView.getWebViewClient() instanceof NinjaWebViewClient client) {
-            if (client.hasError() && client.getErrorLayout() != null) {
-                av.setVisibility(View.INVISIBLE);
-                View errView = client.getErrorLayout();
-                if (errView.getParent() instanceof ViewGroup oldParent) {
-                    oldParent.removeView(errView);
-                }
-                contentFrame.addView(errView);
-                errView.setVisibility(View.VISIBLE);
-                errView.bringToFront();
-            } else {
-                av.setVisibility(View.VISIBLE);
-            }
+        if (av instanceof NinjaWebView webView
+                && webView.getWebViewClient() instanceof NinjaWebViewClient client
+                && client.hasError()
+                && client.getErrorLayout() != null) {
+
+            av.setVisibility(View.INVISIBLE);
+            View errView = client.getErrorLayout();
+            detachFromParent(errView);
+            contentFrame.addView(errView);
+            errView.setVisibility(View.VISIBLE);
+        } else {
+            av.setVisibility(View.VISIBLE);
         }
 
         // 4. Adresszeile aktualisieren
@@ -596,54 +576,64 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         } catch (final Exception ignored) {}
     }
 
+    private void detachFromParent(View view) {
+        if (view != null && view.getParent() instanceof ViewGroup parent) {
+            parent.removeView(view);
+        }
+    }
+
     @Override
     public synchronized void removeAlbum(AlbumController controller) {
+        if (controller == null) return;
+
         // Fall A: Es ist nur noch ein einziger Tab offen
-        if (1 >= BrowserContainer.size()) {
-            if (!sp.getBoolean("sp_reopenLastTab", false)) {
-                doubleTapsQuit();
+        if (BrowserContainer.size() <= 1) {
+            if (sp.getBoolean("sp_reopenLastTab", false)) {
+                final String defaultUrl = "https://codeberg.org/Gaukler_Faun/FOSS_Browser/wiki";
+                final String favoriteUrl = Objects.requireNonNullElse(sp.getString("favoriteURL", defaultUrl), defaultUrl);
+                ninjaWebView.loadUrl(favoriteUrl);
             } else {
-                final String favoriteUrl = sp.getString("favoriteURL", "https://codeberg.org/Gaukler_Faun/FOSS_Browser/wiki");
-                ninjaWebView.loadUrl(Objects.requireNonNull(favoriteUrl));
+                doubleTapsQuit();
             }
-            updateOmniBox();
             return;
         }
 
         // Fall B: Mehrere Tabs sind offen -> Bestätigungs-Dialog abwarten
         closeTabConfirmation(() -> {
-            // Ermitteln, welcher Tab als nächstes in den Fokus rückt
-            final AlbumController predecessor = (controller == currentAlbumController)
-                    ? ((NinjaWebView) controller).getPredecessor()
+            final AlbumController predecessor = (controller == currentAlbumController && controller instanceof NinjaWebView webView)
+                    ? webView.getPredecessor()
                     : currentAlbumController;
 
-            tab_container.removeView(controller.getAlbumView());
             int index = BrowserContainer.indexOf(controller);
             BrowserContainer.remove(controller);
 
-            // Vorgänger-Tab reaktivieren, falls er noch im Speicher existiert
-            if (null != predecessor && -1 != BrowserContainer.indexOf(predecessor)) {
-                showAlbum(predecessor);
-            } else {
-                // Fallback: Den mathematisch nächsten Tab fokussieren
-                if (index >= BrowserContainer.size()) index = BrowserContainer.size() - 1;
-                showAlbum(BrowserContainer.get(index));
+            // NEU: Statt tab_container.removeView(...) die RecyclerView benachrichtigen
+            if (index != -1 && adapterTabRecycling != null) {
+                adapterTabRecycling.notifyItemRemoved(index);
             }
+
+            // Vorgänger-Tab reaktivieren oder auf den nächsten verfügbaren Tab ausweichen
+            AlbumController nextTab = (predecessor != null && BrowserContainer.list().contains(predecessor))
+                    ? predecessor
+                    : BrowserContainer.get(Math.min(Math.max(0, index), BrowserContainer.size() - 1));
+
+            showAlbum(nextTab);
         });
 
-        updateOmniBox();
     }
-
     @Override
     public synchronized void updateProgress(final int progress) {
-        assert null != progressBar;
-        if (ninjaWebView.isForeground()) {
-            if (100 > progress) {
+        if (progressBar == null || !(currentAlbumController instanceof NinjaWebView activeWebView) || !activeWebView.isForeground()) {
+            return;
+        }
+        if (progress < 100) {
+            if (progressBar.getVisibility() != VISIBLE) {
                 progressBar.setVisibility(VISIBLE);
-                progressBar.setProgressCompat(progress, true);
-            } else {
-                updateOmniBox();
             }
+            progressBar.setProgressCompat(progress, true);
+        } else {
+            progressBar.setVisibility(GONE);
+            updateOmniBox();
         }
     }
 
@@ -704,94 +694,121 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         final File storageDir = getCacheDir();
         return File.createTempFile(imageFileName, ".jpg", storageDir);
     }
+
+    private WebChromeClient.CustomViewCallback customViewCallback;
+
     @Override
     public void onShowCustomView(final View view, final WebChromeClient.CustomViewCallback callback) {
-        if (null == view) return;
-        if (null != customView && null != callback) {
-            callback.onCustomViewHidden();
+        if (view == null) return;
+        if (customView != null) {
+            if (callback != null) callback.onCustomViewHidden();
             return;
         }
-        customView = view;
-        fullscreenHolder = new FrameLayout(context);
-        fullscreenHolder.addView(
-                customView,
-                new FrameLayout.LayoutParams(
-                        FrameLayout.LayoutParams.MATCH_PARENT,
-                        FrameLayout.LayoutParams.MATCH_PARENT
-                ));
-        final FrameLayout decorView = (FrameLayout) getWindow().getDecorView();
-        decorView.addView(
-                fullscreenHolder,
-                new FrameLayout.LayoutParams(
-                        FrameLayout.LayoutParams.MATCH_PARENT,
-                        FrameLayout.LayoutParams.MATCH_PARENT
-                ));
-        customView.setKeepScreenOn(true);
-        ((View) currentAlbumController).setVisibility(GONE);
-        setCustomFullscreen(true);
 
-        if (view instanceof FrameLayout) {
-            if (((FrameLayout) view).getFocusedChild() instanceof VideoView) {
-                videoView = (VideoView) ((FrameLayout) view).getFocusedChild();
-                videoView.setOnErrorListener(new VideoCompletionListener());
-                videoView.setOnCompletionListener(new VideoCompletionListener());
-            }
+        customView = view;
+        customViewCallback = callback;
+        customView.setKeepScreenOn(true);
+
+        final FrameLayout.LayoutParams matchParent = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        );
+
+        fullscreenHolder = new FrameLayout(context);
+        fullscreenHolder.addView(customView, matchParent);
+
+        if (getWindow().getDecorView() instanceof FrameLayout decorView) {
+            decorView.addView(fullscreenHolder, matchParent);
         }
+
+        if (currentAlbumController instanceof View albumView) {
+            albumView.setVisibility(GONE);
+        }
+        setCustomFullscreen(true);
     }
 
     @Override
     public void onHideCustomView() {
-        final FrameLayout decorView = (FrameLayout) getWindow().getDecorView();
-        decorView.removeView(fullscreenHolder);
+        if (customView == null) return;
+
+        if (getWindow().getDecorView() instanceof FrameLayout decorView && fullscreenHolder != null) {
+            decorView.removeView(fullscreenHolder);
+        }
+
         customView.setKeepScreenOn(false);
-        ((View) currentAlbumController).setVisibility(VISIBLE);
-        setCustomFullscreen(false);
         fullscreenHolder = null;
         customView = null;
-        if (null != videoView) {
-            videoView.setOnErrorListener(null);
-            videoView.setOnCompletionListener(null);
-            videoView = null; }
+
+        if (customViewCallback != null) {
+            customViewCallback.onCustomViewHidden();
+            customViewCallback = null;
+        }
+
+        if (currentAlbumController instanceof View albumView) {
+            albumView.setVisibility(VISIBLE);
+        }
+        setCustomFullscreen(false);
         contentFrame.requestFocus();
     }
 
     @SuppressLint("ClickableViewAccessibility")
     private void initOverview() {
-        listView = dialogOverview.findViewById(R.id.list_overView);
+        recyclerViewTabs = dialogOverview.findViewById(R.id.recyclerViewTabs);
+
+        final View scrollDividerBottom = dialogOverview.findViewById(R.id.scrollDividerBottom);
+        final View scrollDividerTop = dialogOverview.findViewById(R.id.scrollDividerTop);
+        assert null != scrollDividerBottom;
+        assert null != scrollDividerTop;
+
+        // 1. Tab-Adapter sicherstellen, falls er noch null ist
+        if (adapterTabRecycling == null) {
+            adapterTabRecycling = new AdapterTabs(context, this);
+        }
+        for (AlbumController album : BrowserContainer.list()) {
+            if (album instanceof NinjaWebView) {
+                ((NinjaWebView) album).setAdapterTabRecycling(adapterTabRecycling);
+            }
+        }
+        adapterTabRecycling.setActiveAlbum(currentAlbumController);
+
+        // 2. RecyclerView einmalig sauber konfigurieren
+        if (recyclerViewTabs != null) {
+            LinearLayoutManager layoutManager = new LinearLayoutManager(context);
+            layoutManager.setStackFromEnd(true); // <-- Sorgt dafür, dass auch bei 2 Tabs unten befüllt wird!
+            recyclerViewTabs.setLayoutManager(layoutManager);
+
+            if (recyclerViewTabs.getItemAnimator() instanceof SimpleItemAnimator) {
+                ((SimpleItemAnimator) recyclerViewTabs.getItemAnimator()).setSupportsChangeAnimations(false);
+            }
+            recyclerViewTabs.setAdapter(adapterTabRecycling);
+            if (adapterTabRecycling.getItemCount() > 0) {
+                recyclerViewTabs.scrollToPosition(adapterTabRecycling.getItemCount() - 1);
+            }
+            HelperUtils.setupDialogDividers(recyclerViewTabs, scrollDividerTop, scrollDividerBottom);
+        }
 
         final AtomicInteger intPage = new AtomicInteger();
         var pageZeroBadge = bottom_navigation.getOrCreateBadge(R.id.page_0);
 
-        // DP in Pixel umrechnen für alle Bildschirmgrößen
         float density = context.getResources().getDisplayMetrics().density;
-        pageZeroBadge.setHorizontalOffset(Math.round(0 * density)); // 6dp weiter nach links (ins Icon hinein)
-        pageZeroBadge.setVerticalOffset(Math.round(5 * density));   // 8dp weiter nach unten (näher ans Icon)
+        pageZeroBadge.setHorizontalOffset(Math.round(0 * density));
+        pageZeroBadge.setVerticalOffset(Math.round(5 * density));
         if (BrowserContainer.size() > 1) {
             pageZeroBadge.setNumber(BrowserContainer.size());
         }
 
         // 3. Navigation-Listener für die Übersicht festlegen
         bottom_navigation.setOnItemSelectedListener(menuItem -> {
-
-            final View scrollDividerBottom = dialogOverview.findViewById(R.id.scrollDividerBottom);
-            final View scrollDividerTop = dialogOverview.findViewById(R.id.scrollDividerTop);
-            final NestedScrollView scrollViewTabs = dialogOverview.findViewById(R.id.scrollViewTabs);
-            assert null != scrollDividerBottom;
-            assert null != scrollDividerTop;
-            assert null != scrollViewTabs;
-            HelperUtils.setupDialogDividers(listView, scrollDividerTop, scrollDividerBottom);
-
             final int itemId = menuItem.getItemId();
-
             // REITER A: Offene Tabs (Page 0)
             if (itemId == R.id.page_0) {
                 fab_overview.setImageResource(R.drawable.icon_tab);
                 overViewTab = getString(R.string.album_title_tab);
                 intPage.set(R.id.page_0);
-                listView.setVisibility(GONE);
-                tab_container.setVisibility(VISIBLE);
-                scrollDividerTop.setVisibility(GONE);
-                scrollDividerBottom.setVisibility(GONE);
+                recyclerViewTabs.setAdapter(adapterTabRecycling);
+                if (adapterTabRecycling.getItemCount() > 0) {
+                    recyclerViewTabs.scrollToPosition(adapterTabRecycling.getItemCount() - 1);
+                }
             }
             // REITER B: Lesezeichen (Page 2)
             else if (itemId == R.id.page_2) {
@@ -807,60 +824,63 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                 }
                 overViewTab = getString(R.string.album_title_bookmarks);
                 intPage.set(R.id.page_2);
-                listView.setVisibility(VISIBLE);
-                tab_container.setVisibility(GONE);
 
                 action.open(false);
                 final List<Record> bookmarkList = action.listBookmark(activity, filter, filterBy);
                 action.close();
 
-                adapter = new AdapterRecord(context, bookmarkList);
-                listView.setAdapter(adapter);
-                adapter.notifyDataSetChanged();
+                adapter = new AdapterRecord(context, bookmarkList, new AdapterRecord.OnRecordClickListener() {
+                    @Override
+                    public void onItemClick(Record record, int position) {
+                        ninjaWebView.loadUrl(record.getUrl());
+                        hideOverview();
+                    }
+
+                    @Override
+                    public void onItemLongClick(View anchorView, Record record, int position) {
+                        showOverflow(dialogOverview, anchorView, 3, record.getTitle(), record.getUrl(), adapter, bookmarkList, position);
+                        hideOverview();
+                    }
+                });
+
+                recyclerViewTabs.setAdapter(adapter);
+                if (adapter.getItemCount() > 0) {
+                    recyclerViewTabs.scrollToPosition(adapter.getItemCount() - 1);
+                }
                 filter = false;
-                listView.setOnItemClickListener((parent, view, position, id) -> {
-                    ninjaWebView.loadUrl(bookmarkList.get(position).getUrl());
-                    hideOverview();
-                });
-
-                listView.setOnItemLongClickListener((parent, view, position, id) -> {
-                    showOverflow(dialogOverview, listView, 3, bookmarkList.get(position).getTitle(), bookmarkList.get(position).getUrl(), adapter, bookmarkList, position); // Korrigiert: getUrl() statt getURL()
-                    return true;
-                });
-
             }
+
             // REITER C: Verlauf / Chronik (Page 3)
             else if (itemId == R.id.page_3) {
                 fab_overview.setImageResource(R.drawable.icon_history);
                 overViewTab = getString(R.string.album_title_history);
                 intPage.set(R.id.page_3);
-                listView.setVisibility(VISIBLE);
-                tab_container.setVisibility(GONE);
 
                 final RecordAction action = new RecordAction(context);
                 action.open(false);
                 final List<Record> historyList = action.listHistory(context);
                 action.close();
-                //noinspection NullableProblems
-                adapter = new AdapterRecord(context, historyList) {
+
+                adapter = new AdapterRecord(context, historyList, new AdapterRecord.OnRecordClickListener() {
                     @Override
-                    public View getView(final int position, final View convertView, @NonNull final ViewGroup parent) {
-                        final View v = super.getView(position, convertView, parent);
-                        v.findViewById(R.id.dateView).setVisibility(VISIBLE);
-                        return v;
+                    public void onItemClick(Record record, int position) {
+                        ninjaWebView.loadUrl(record.getUrl());
+                        hideOverview();
                     }
-                };
-                listView.setAdapter(adapter);
-                adapter.notifyDataSetChanged();
-                listView.setOnItemClickListener((parent, view, position, id) -> {
-                    ninjaWebView.loadUrl(historyList.get(position).getUrl());
-                    hideOverview();
+
+                    @Override
+                    public void onItemLongClick(View anchorView, Record record, int position) {
+                        showOverflow(dialogOverview, anchorView, 4, record.getTitle(), record.getUrl(), adapter, historyList, position);
+                        hideOverview();
+                    }
                 });
-                listView.setOnItemLongClickListener((parent, view, position, id) -> {
-                    showOverflow(dialogOverview, listView, 4, historyList.get(position).getTitle(), historyList.get(position).getUrl(), adapter, historyList, position);
-                    return true;
-                });
+
+                recyclerViewTabs.setAdapter(adapter);
+                if (adapter.getItemCount() > 0) {
+                    recyclerViewTabs.scrollToPosition(adapter.getItemCount() - 1);
+                }
             }
+
             // REITER D: Optionen-Menü (Page 4)
             else if (itemId == R.id.page_4) {
                 final PopupMenu popup = new PopupMenu(this, bottom_navigation.findViewById(R.id.page_2));
@@ -992,7 +1012,6 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
 
         appBar.setOnClickListener(view -> {
             initSearch();
-            sp.edit().putString("sp_search_customSearches", "").apply();
             search_input.setText(ninjaWebView.getUrl());
             dialogSearch.show();
             HelperUtils.showSoftKeyboard(search_input);
@@ -1027,55 +1046,40 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         badgeDrawable.setVerticalOffset(56);
 
         fab_overview.setOnTouchListener(new SwipeTouchListener(context) {
-            public void onSwipeTop() {
-                performGesture("setting_gesture_tb_up", ninjaWebView.getUrl());
-                hideOverview(); }
-            public void onSwipeBottom() {
-                performGesture("setting_gesture_tb_down", ninjaWebView.getUrl());
-                hideOverview(); }
-            public void onSwipeRight() {
-                performGesture("setting_gesture_tb_right", ninjaWebView.getUrl());
-                hideOverview(); }
-            public void onSwipeLeft() {
-                performGesture("setting_gesture_tb_left", ninjaWebView.getUrl());
-                hideOverview(); }
+            public void onSwipeTop() {performGesture("setting_gesture_tb_up", ninjaWebView.getUrl());}
+            public void onSwipeBottom() {performGesture("setting_gesture_tb_down", ninjaWebView.getUrl());}
+            public void onSwipeRight() {performGesture("setting_gesture_tb_right", ninjaWebView.getUrl());}
+            public void onSwipeLeft() {performGesture("setting_gesture_tb_left", ninjaWebView.getUrl());}
         });
 
         fab_menu.setOnTouchListener(new SwipeTouchListener(context) {
-            public void onSwipeTop() {
-                performGesture("setting_gesture_nav_up", ninjaWebView.getUrl());
-                hideOverflow(); }
-            public void onSwipeBottom() {
-                performGesture("setting_gesture_nav_down", ninjaWebView.getUrl());
-                hideOverflow(); }
-            public void onSwipeRight() {
-                performGesture("setting_gesture_nav_right", ninjaWebView.getUrl());
-                hideOverflow(); }
-            public void onSwipeLeft() {
-                performGesture("setting_gesture_nav_left", ninjaWebView.getUrl());
-                hideOverflow(); }
+            public void onSwipeTop() {performGesture("setting_gesture_nav_up", ninjaWebView.getUrl());}
+            public void onSwipeBottom() {performGesture("setting_gesture_nav_down", ninjaWebView.getUrl());}
+            public void onSwipeRight() {performGesture("setting_gesture_nav_right", ninjaWebView.getUrl());}
+            public void onSwipeLeft() {performGesture("setting_gesture_nav_left", ninjaWebView.getUrl());}
         });
 
-        final TextInputLayout search_textField = dialogViewSearch.findViewById(R.id.search_textField);
+        TextInputLayout search_textField = dialogViewSearch.findViewById(R.id.search_textField);
+        search_input = dialogViewSearch.findViewById(R.id.search_input);
+
         search_textField.setStartIconOnClickListener(v -> {
-            if (Objects.requireNonNull(search_input.getText()).toString().isEmpty()) {
-                hideSearch();
-            } else {
-                search_input.setText("");
-            }
+            if (TextUtils.isEmpty(search_input.getText())) hideSearch();
+            else search_input.setText("");
         });
+
+        search_textField.setEndIconOnClickListener(v ->
+                handleFinalSearch(Objects.toString(search_input.getText(), "").trim()));
 
         search_textField.setEndIconOnLongClickListener(v -> {
-            final String query = Objects.requireNonNull(search_input.getText()).toString().trim();
+            String query = Objects.toString(search_input.getText(), "").trim();
             if (!query.isEmpty() && !query.equals(ninjaWebView.getUrl())) {
                 showDialogCustomSearches(query);
+                dialogSearch.cancel();
             } else {
                 CatToast.show(this, R.string.toast_input_empty, 3);
             }
-            return false;
+            return true;
         });
-
-        search_textField.setEndIconOnClickListener(v -> handleFinalSearch(Objects.requireNonNull(search_input.getText()).toString().trim()));
 
         search_input = dialogViewSearch.findViewById(R.id.search_input);
         search_input.setOnEditorActionListener((v, actionId, event) -> {
@@ -1098,7 +1102,6 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                 search_textField.setStartIconTintList(tint);
                 search_textField.setEndIconTintList(tint);
                 adapterSearch.getFilter().filter(s);
-                sp.edit().putString("searchInput", s.toString()).apply();
             }
 
             @Override
@@ -1111,26 +1114,28 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
     // ==========================================
     private void handleFinalSearch(final String query) {
         if (!query.isEmpty() && !query.equals(ninjaWebView.getUrl())) {
-            hideSearch();
             ninjaWebView.loadUrl(query);
+            hideSearch();
         } else {
             CatToast.show(this, R.string.toast_input_empty, 3);
         }
     }
 
     @SuppressLint("UnsafeOptInUsageError")
+    @Override
     public void updateOmniBox() {
-        // 1. Sicheres Casting und Early Return
         if (!(currentAlbumController instanceof NinjaWebView)) return;
         ninjaWebView = (NinjaWebView) currentAlbumController;
 
-        final String url = ninjaWebView.getUrl();
+        // 1. Live-URL aus unserem neuen Echtzeit-Getter holen
+        final String url = ninjaWebView.getAlbumUrl();
+        if (TextUtils.isEmpty(url) || !ninjaWebView.isForeground()) return;
+
         ninjaWebView.initPreferences(url);
         saveOpenedTabs();
 
-        // 2. String-Vergleich umdrehen, um NPEs zu vermeiden
+        // 2. Lesezeichen-Icon prüfen, falls gerade der Lesezeichen-Reiter in der Overview aktiv ist
         if (getString(R.string.album_title_bookmarks).equals(overViewTab)) {
-            // OPTIMIERUNGSHINWEIS: Dieser Block sollte idealerweise in einen Hintergrund-Thread (z.B. Executor oder Coroutine) ausgelagert werden.
             final RecordAction action = new RecordAction(context);
             try {
                 action.open(true);
@@ -1143,35 +1148,65 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             }
         }
 
-        searchOnSiteLayout.setVisibility(GONE);
-        appBar.setVisibility(VISIBLE);
-        searchOnSiteInput.setText("");
-
-        // 3. View-Referenzen einmalig außerhalb der Bedingung holen
-        final int tabCount = BrowserContainer.size();
-        final boolean showBadge = 1 < tabCount;
-        badgeDrawable.setVisible(showBadge);
-        if (showBadge) {
-            badgeDrawable.setNumber(tabCount);
+        // 3. UI-Sichtbarkeiten nur anpassen, wenn nötig
+        if (searchOnSiteLayout.getVisibility() == VISIBLE) {
+            searchOnSiteLayout.setVisibility(GONE);
+            searchOnSiteInput.setText("");
         }
-        BadgeUtils.attachBadgeDrawable(badgeDrawable, fab_overview);
-        bottom_navigation.getOrCreateBadge(R.id.page_0).setNumber(tabCount);
+        if (appBar.getVisibility() != VISIBLE) {
+            appBar.setVisibility(VISIBLE);
+        }
 
-        // 4. Strukturierter Null-Check für URL und Sichtbarkeit
-        if (null != url && ninjaWebView.isForeground()) {
-            setProfileIcon(fab_menu, url);
-            final String title = ninjaWebView.getTitle();
-            appBar_title.setText(TextUtils.isEmpty(title) ? HelperUtils.domain(url) : title);
-            final TextView overflowURL = findViewById(R.id.appbar_URL);
-            if (null != overflowURL) {
-                overflowURL.setText(url);
-                HelperUtils.setHighlightedText(context, overflowURL, HelperUtils.domain(url), url);
-            }
-            Handler handler = new Handler(Looper.getMainLooper());
-            handler.postDelayed(() -> {
+        // 4. Tab-Badges aktualisieren
+        updateTabBadges();
+
+        // 5. Profil-Icon, Titel & URL in Echtzeit setzen
+        setProfileIcon(fab_menu, url);
+
+        final String rawTitle = ninjaWebView.getAlbumTitle();
+        final String displayTitle = TextUtils.isEmpty(rawTitle) ? HelperUtils.domain(url) : rawTitle;
+        if (!displayTitle.contentEquals(appBar_title.getText())) {
+            appBar_title.setText(displayTitle);
+        }
+
+        final TextView overflowURL = findViewById(R.id.appbar_URL);
+        if (overflowURL != null && !url.contentEquals(overflowURL.getText())) {
+            overflowURL.setText(url);
+            HelperUtils.setHighlightedText(context, overflowURL, HelperUtils.domain(url), url);
+        }
+
+        // 6. Live-Favicon flackerfrei setzen (nutzt das Tag des ImageViews aus FaviconHelper)
+        final Bitmap liveIcon = ninjaWebView.getFavicon();
+        final ImageView appBarIcon = contentView.findViewById(R.id.icon_start);
+
+        if (appBarIcon != null) {
+            if (liveIcon != null && !liveIcon.isRecycled()) {
+                // Echtes Live-Icon ist da -> sofort setzen und URL als Tag speichern
+                appBarIcon.setTag(url);
+                appBarIcon.setImageBitmap(liveIcon);
+            } else if (!Objects.equals(url, appBarIcon.getTag())) {
+                // Neue URL, die noch kein Live-Icon hat -> EINMALIG über FaviconHelper laden
+                // (setzt das Cat-Mode-/Broken-Fallback und lädt dann aus der DB)
                 FaviconHelper.setFavicon(context, contentView, url, R.id.icon_start);
-                progressBar.setVisibility(GONE);
-            }, 250); // Hier endet das postDelayed mit der Zeitangabe
+            }
+        }
+    }
+
+    @androidx.annotation.OptIn(markerClass = com.google.android.material.badge.ExperimentalBadgeUtils.class)
+    public void updateTabBadges() {
+        final int tabCount = BrowserContainer.size();
+        final boolean showBadge = tabCount > 1;
+        if (badgeDrawable != null) {
+            badgeDrawable.setVisible(showBadge);
+            if (showBadge) {
+                badgeDrawable.setNumber(tabCount);
+            }
+            if (fab_overview != null) {
+                BadgeUtils.attachBadgeDrawable(badgeDrawable, fab_overview);
+            }
+        }
+        if (bottom_navigation != null) {
+            bottom_navigation.getOrCreateBadge(R.id.page_0).setNumber(tabCount);
         }
     }
 
@@ -1213,38 +1248,54 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         });
     }
     public void initSearch() {
-
         final View scrollDividerBottom = dialogViewSearch.findViewById(R.id.scrollDividerBottom);
         final View scrollDividerTop = dialogViewSearch.findViewById(R.id.scrollDividerTop);
         assert null != scrollDividerBottom;
         assert null != scrollDividerTop;
-        HelperUtils.setupDialogDividers(list_search, scrollDividerTop, scrollDividerBottom);
+
+        // 1. RecyclerView so konfigurieren, dass sie am Boden klebt
+        LinearLayoutManager layoutManager = new LinearLayoutManager(this);
+        layoutManager.setStackFromEnd(true);
+        list_search.setLayoutManager(layoutManager);
+
+        if (list_search.getItemAnimator() instanceof SimpleItemAnimator) {
+            ((SimpleItemAnimator) list_search.getItemAnimator()).setSupportsChangeAnimations(false);
+        }
 
         final RecordAction action = new RecordAction(this);
         final List<Record> list = action.listEntries(activity);
-        adapterSearch = new AdapterSearch(this, R.layout.item_list, list);
 
-        // 1. ListView so konfigurieren, dass sie am Boden klebt
-        list_search.setStackFromBottom(true);
-        list_search.setTranscriptMode(ListView.TRANSCRIPT_MODE_ALWAYS_SCROLL);
+        // 2. Adapter mit Klick- und Long-Click-Listener erstellen
+        adapterSearch = new AdapterSearch(this, R.layout.item_list, list, new AdapterSearch.OnSearchItemClickListener() {
+            @Override
+            public void onItemClick(AdapterSearch.CompleteItem item, int position) {
+                ninjaWebView.loadUrl(item.getUrl());
+                hideSearch();
+            }
+
+            @Override
+            public void onItemLongClick(View anchorView, AdapterSearch.CompleteItem item, int position) {
+                showOverflow(dialogSearch, anchorView, 2, item.getTitle(), item.getUrl(), null, null, 0);
+                hideSearch();
+            }
+        });
+
+        // 3. Ersetzt TRANSCRIPT_MODE_ALWAYS_SCROLL: Scrollt bei neuen Treffern automatisch ganz nach unten
+        adapterSearch.registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() {
+            @Override
+            public void onChanged() {
+                int count = adapterSearch.getItemCount();
+                if (count > 0) {
+                    list_search.scrollToPosition(count - 1);
+                }
+            }
+        });
 
         list_search.setAdapter(adapterSearch);
-        list_search.setTextFilterEnabled(true);
-
-        // 2. Klick-Listener optimiert (Daten direkt aus dem Adapter lesen)
-        list_search.setOnItemClickListener((parent, view, position, id) -> {
-            hideSearch();
-            final AdapterSearch.CompleteItem item = (AdapterSearch.CompleteItem) adapterSearch.getItem(position);
-            ninjaWebView.loadUrl(item.getUrl()); // Nutzt die URL direkt aus dem Objekt statt aus der View
-        });
-
-        list_search.setOnItemLongClickListener((adapterView, view, position, id) -> {
-            final AdapterSearch.CompleteItem item = (AdapterSearch.CompleteItem) adapterSearch.getItem(position);
-            showOverflow(dialogSearch, list_search, 2, item.getTitle(), item.getUrl(), null, null, 0);
-            return true;
-        });
+        HelperUtils.setupDialogDividers(list_search, scrollDividerTop, scrollDividerBottom);
     }
-    
+
+
     private void showOverview() {
         initOverview();
         dialogOverview.show();
@@ -1252,8 +1303,9 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
 
     public void hideSearch() {
         dialogSearch.cancel();
-        try {
-            dialogCustomSearches.cancel();} catch (final Exception e) {Log.i(TAG, "dialogCustomSearches:" + e);}
+        if (dialogCustomSearches != null) {
+            dialogCustomSearches.cancel();
+        }
     }
 
     public void hideOverview() {
@@ -1267,14 +1319,10 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         else if (overViewTab.equals(getString(R.string.album_title_history))) bottom_navigation.setSelectedItemId(R.id.page_3);
     }
 
-    public void hideOverflow () {
-        try {
-            dialog_overflow.cancel();} catch (final Exception e) {Log.i(TAG, "Overflow already closed:" + e);}
-    }
-    private List<MenuItem> loadSelectedFromStorage() {
+    private List<MenuItemOverflow> loadSelectedFromStorage() {
         final SharedPreferences prefs = getSharedPreferences(Settings_Menu.PREF_NAME, MODE_PRIVATE);
         final String jsonString = prefs.getString(Settings_Menu.KEY_LIST, null);
-        final List<MenuItem> selected = new ArrayList<>();
+        final List<MenuItemOverflow> selected = new ArrayList<>();
 
         if (null != jsonString) {
             try {
@@ -1293,7 +1341,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                             iconResId = getIconByResourceKey(title);
                         }
 
-                        selected.add(new MenuItem(title, iconResId, true));
+                        selected.add(new MenuItemOverflow(title, iconResId, true));
                     }
                 }
             } catch (final org.json.JSONException e) {
@@ -1303,7 +1351,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         return selected;
     }
 
-    public void removeItemByIcon(final int targetIconResId, final List<MenuItem> selectedItemsList, final AdapterMenu adapter) {
+    public void removeItemByIcon(final int targetIconResId, final List<MenuItemOverflow> selectedItemsList, final AdapterMenuOverflow adapter) {
         int indexToRemove = -1;
         // 1. Position des Elements anhand der Icon-ID im aktuellen Grid finden
         for (int i = 0; i < selectedItemsList.size(); i++) {
@@ -1395,10 +1443,10 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             final AlertDialog dialogFilter = builderFilter.create();
             HelperUtils.setupDialog(context, dialogFilter);
 
-            final List<GridItem> menuEditFilterList = new ArrayList<>();
+            final List<MenuItem> menuEditFilterList = new ArrayList<>();
             HelperUtils.addFilterItems(activity, menuEditFilterList);
 
-            final AdapterGrid filterAdapter = new AdapterGrid(context, menuEditFilterList, true, (item, position) -> {
+            final AdapterMenu filterAdapter = new AdapterMenu(context, menuEditFilterList, true, (item, position) -> {
                 newIcon = item.data();
                 HelperUtils.setFilterIcons(context, ib_icon, newIcon);
                 dialogFilter.dismiss();
@@ -1417,7 +1465,6 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             action.deleteURL(url, RecordUnit.TABLE_BOOKMARK);
             action.deleteURL(editBottom.getText().toString(), RecordUnit.TABLE_BOOKMARK);
             action.addBookmark(new Record(editTop.getText().toString(), editBottom.getText().toString(), 0, newIcon));
-            updateOmniBox();
             CatToast.show(activity, R.string.app_done, 1);
             action.close();
             bottom_navigation.setSelectedItemId(R.id.page_2);
@@ -1435,10 +1482,6 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
     @SuppressLint("ClickableViewAccessibility")
     public void showOverflow(final Dialog dialog, final View view, final int hideMenu, final String title, final String url, AdapterRecord adapterRecord, final List<Record> recordList, final int location) {
 
-        if (null != dialog_overflow) {
-            dialog_overflow.cancel();
-        }
-
         final View dialogView = View.inflate(context, R.layout.dialog_menu, null);
         final MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(context);
         builder.setView(dialogView);
@@ -1449,14 +1492,14 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         dialog_overflow.show();
 
         final String jsonReceived = getIntent().getStringExtra("SELECTED_DATA");
-        List<MenuItem> selectedItemsList = new ArrayList<>();
+        List<MenuItemOverflow> selectedItemsList = new ArrayList<>();
 
         if (null != jsonReceived) {
             try {
                 final org.json.JSONArray jsonArray = new org.json.JSONArray(jsonReceived);
                 for (int i = 0; i < jsonArray.length(); i++) {
                     final org.json.JSONObject jsonObject = jsonArray.getJSONObject(i);
-                    selectedItemsList.add(new MenuItem(
+                    selectedItemsList.add(new MenuItemOverflow(
                             jsonObject.optString("title", ""),
                             jsonObject.optInt("iconResId", 0),
                             jsonObject.optBoolean("isSelected", true)
@@ -1493,7 +1536,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             }
         });
 
-        for (final MenuItem item : selectedItemsList) {
+        for (final MenuItemOverflow item : selectedItemsList) {
             // Nutzt jetzt die sprachsicheren XML-Ressourcen-Keys statt übersetzter Texte
             final int iconRes = getIconByResourceKey(item.getTitle());
             if (0 != iconRes) {
@@ -1501,100 +1544,109 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             }
         }
 
-        @SuppressLint("NonConstantResourceId") final AdapterMenu adapter = new AdapterMenu(selectedItemsList, item -> {
-            final String favURL = Objects.requireNonNull(sp.getString("favoriteURL", "https://codeberg.org"));
-            final RecordAction action = new RecordAction(context);
-            dialog_overflow.cancel();
+        @SuppressLint("NonConstantResourceId") final AdapterMenuOverflow adapter = new AdapterMenuOverflow(selectedItemsList, item -> {
+            final String favURL = Objects.requireNonNullElse(sp.getString("favoriteURL", "https://codeberg.org"), "https://codeberg.org");
             final int resId = item.getIconResId();
+            // Dialog nur schließen, wenn er nicht erst in postLink benötigt wird
+            //if (resId != R.drawable.icon_post) dialog_overflow.dismiss();
 
             if (resId == R.drawable.icon_fav) {
                 ninjaWebView.loadUrl(favURL);
-            } else if (resId == R.drawable.icon_tab_plus) {
-                if (2 == hideMenu) { dialog.cancel(); }
-                if (Objects.equals(url, ninjaWebView.getUrl())) {
-                    addAlbum(HelperUtils.domain(url), favURL, true);
-                } else {
-                    addAlbum(HelperUtils.domain(url), url, true);
-                }
-            } else if (resId == R.drawable.icon_tab_background) {
-                if (Objects.equals(url, ninjaWebView.getUrl())) {
-                    addAlbum(HelperUtils.domain(url), favURL, false);
-                } else {
-                    addAlbum(HelperUtils.domain(url), url, false);
-                }
+                dialog_overflow.cancel();
+            } else if (resId == R.drawable.icon_tab_plus || resId == R.drawable.icon_tab_background) {
+                boolean foreground = (resId == R.drawable.icon_tab_plus);
+                if (foreground && hideMenu == 2 && dialog != null) dialog.dismiss();
+                String targetUrl = Objects.equals(url, ninjaWebView.getUrl()) ? favURL : url;
+                addAlbum(HelperUtils.domain(url), targetUrl, foreground);
+                dialog_overflow.cancel();
             } else if (resId == R.drawable.icon_refresh) {
                 ninjaWebView.reload();
+                dialog_overflow.cancel();
             } else if (resId == R.drawable.icon_tab_remove) {
                 removeAlbum(currentAlbumController);
-                if (2 > BrowserContainer.size()) {
-                    hideOverview(); }
+                if (BrowserContainer.size() < 2) hideOverview();
+                dialog_overflow.cancel();
             } else if (resId == R.drawable.icon_close) {
                 doubleTapsQuit();
+                dialog_overflow.cancel();
             } else if (resId == R.drawable.icon_bookmark) {
                 saveBookmark(title, url);
+                dialog_overflow.cancel();
             } else if (resId == R.drawable.icon_file) {
-                final PrintManager printManager = (PrintManager) getSystemService(PRINT_SERVICE);
-                final PrintDocumentAdapter printAdapter = ninjaWebView.createPrintDocumentAdapter(title);
-                Objects.requireNonNull(printManager).print(title, printAdapter, new PrintAttributes.Builder().build());
-                sp.edit().putBoolean("pdf_create", true).apply();
+                PrintManager printManager = (PrintManager) getSystemService(PRINT_SERVICE);
+                if (printManager != null) {
+                    printManager.print(title, ninjaWebView.createPrintDocumentAdapter(title), new PrintAttributes.Builder().build());
+                    sp.edit().putBoolean("pdf_create", true).apply();
+                }
+                dialog_overflow.cancel();
             } else if (resId == R.drawable.icon_menu_save) {
                 NinjaDownloadListener.saveAs(activity, ninjaWebView, url, null, null);
             } else if (resId == R.drawable.icon_fav_plus) {
                 sp.edit().putString("favoriteURL", url).apply();
                 CatToast.show(context, R.string.app_done, 1);
+                dialog_overflow.cancel();
             } else if (resId == R.drawable.icon_share) {
                 shareLink(title, url);
+                dialog_overflow.cancel();
             } else if (resId == R.drawable.icon_post) {
                 postLink(title + ": " + url, dialog_overflow);
+                dialog_overflow.cancel();
             } else if (resId == R.drawable.icon_clipboard) {
                 copyLink(url);
+                dialog_overflow.cancel();
             } else if (resId == R.drawable.icon_share_open_with) {
-                final Intent shareIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-                context.startActivity(Intent.createChooser(shareIntent, null));
+                context.startActivity(Intent.createChooser(new Intent(Intent.ACTION_VIEW, Uri.parse(url)), null));
+                dialog_overflow.cancel();
             } else if (resId == R.drawable.icon_home) {
                 HelperUtils.createShortcut(context, title, url);
+                dialog_overflow.cancel();
             } else if (resId == R.drawable.icon_search_site) {
                 searchOnSite();
+                dialog_overflow.cancel();
             } else if (resId == R.drawable.icon_download) {
                 startActivity(Intent.createChooser(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS), null));
+                dialog_overflow.cancel();
             } else if (resId == R.drawable.icon_settings) {
                 startActivity(new Intent(this, Settings_Activity.class));
+                dialog_overflow.cancel();
             } else if (resId == R.drawable.icon_restart) {
                 triggerRebirth(context);
+                dialog_overflow.cancel();
             } else if (resId == R.drawable.icon_help) {
                 BrowserUnit.intentURL(this, Uri.parse("https://codeberg.org/Gaukler_Faun/FOSS_Browser/wiki"));
+                dialog_overflow.cancel();
             } else if (resId == R.drawable.icon_delete) {
-                final Snackbar snackbarSearch = Snackbar.make(view, R.string.hint_database, Snackbar.LENGTH_SHORT);
-                HelperUtils.makeSnackbarRound(snackbarSearch);
-                snackbarSearch.setAction(context.getString(R.string.app_ok), v -> {
+                showDatabaseDeleteSnackbar(dialogView, v -> {
+                    RecordAction action = new RecordAction(context);
                     action.open(true);
                     action.deleteURL(url, RecordUnit.TABLE_BOOKMARK);
                     action.deleteURL(url, RecordUnit.TABLE_HISTORY);
                     action.close();
+
                     initSearch();
-                    final String getText = Objects.requireNonNull(search_input.getText()).toString();
+                    String currentText = Objects.toString(search_input.getText(), "");
                     search_input.setText("");
-                    search_input.setText(getText);
-                    search_input.setSelection(getText.length());
-                });
-                snackbarSearch.show();
-            } else if (resId == R.drawable.icon_delete_alt) {
-                final Snackbar snackbarList = Snackbar.make(view, R.string.hint_database, Snackbar.LENGTH_SHORT);
-                HelperUtils.makeSnackbarRound(snackbarList);
-                snackbarList.setAction(context.getString(R.string.app_ok), v -> {
-                    final Record record = recordList.get(location);
-                    action.open(true);
-                    if (overViewTab.equals(getString(R.string.album_title_bookmarks))) action.deleteURL(record.getUrl(), RecordUnit.TABLE_BOOKMARK);
-                    else if (overViewTab.equals(getString(R.string.album_title_history))) action.deleteURL(record.getUrl(), RecordUnit.TABLE_HISTORY);
-                    action.close();
-                    recordList.remove(location);
-                    adapterRecord.notifyDataSetChanged();
-                    updateOmniBox();
+                    search_input.setText(currentText);
+                    search_input.setSelection(currentText.length());
                     dialog_overflow.cancel();
                 });
-                snackbarList.show();
+            } else if (resId == R.drawable.icon_delete_alt) {
+                showDatabaseDeleteSnackbar(dialogView, v -> {
+                    Record record = recordList.get(location);
+                    RecordAction action = new RecordAction(context);
+                    action.open(true);
+                    if (overViewTab.equals(getString(R.string.album_title_bookmarks))) {
+                        action.deleteURL(record.getUrl(), RecordUnit.TABLE_BOOKMARK);
+                    } else if (overViewTab.equals(getString(R.string.album_title_history))) {
+                        action.deleteURL(record.getUrl(), RecordUnit.TABLE_HISTORY);
+                    }
+                    action.close();
+                    recordList.remove(location);
+                    dialog_overflow.cancel();
+                });
             } else if (resId == R.drawable.icon_edit) {
-                setupEditSubMenu(title, url, recordList, location, action);
+                setupEditSubMenu(title, url, recordList, location, new RecordAction(context));
+                dialog_overflow.cancel();
             }
         });
 
@@ -1637,11 +1689,16 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
 
     }
 
+    private void showDatabaseDeleteSnackbar(View anchorView, View.OnClickListener onConfirm) {
+        Snackbar snackbar = Snackbar.make(anchorView, R.string.hint_database, Snackbar.LENGTH_SHORT);
+        HelperUtils.makeSnackbarRound(snackbar);
+        snackbar.setAction(R.string.app_ok, onConfirm);
+        snackbar.show();
+    }
 
     private void setupProfileCheckbox(final CheckBox checkBox, final String suffix, final boolean defaultValue, final String profile, final String url, final FloatingActionButton buttonProfile) {
         final String finalKey = listStandard.isWhite(url) ? profile : NinjaWebView.getProfile();
         checkBox.setChecked(sp.getBoolean(finalKey + suffix, defaultValue));
-
         checkBox.setOnClickListener(v -> {
             if (!listStandard.isWhite(url) && "profileStandard".equals(NinjaWebView.getProfile())) {
                 ninjaWebView.setProfileChanged();
@@ -1724,7 +1781,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
 
         // 6. Weiterleitungen & ScreenOn & Links
         dialogView.findViewById(R.id.item_checkBox).setOnClickListener(v ->
-                new CustomRedirectsDialog().show(getSupportFragmentManager(), "redirect"));
+                new DialogCustomRedirects().show(getSupportFragmentManager(), "redirect"));
 
         final CheckBox checkbox_screenOn = dialogView.findViewById(R.id.checkbox_screenOn);
         checkbox_screenOn.setChecked(sp.getBoolean("sp_screenOn", false));
@@ -1918,10 +1975,10 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         final CardView cardView = dialogView.findViewById(R.id.item_CardViewItem);
         cardView.setVisibility(GONE);
 
-        final List<GridItem> gridList = new LinkedList<>();
+        final List<MenuItem> gridList = new LinkedList<>();
         HelperUtils.addFilterItems(activity, gridList);
 
-        final AdapterGrid gridAdapter = new AdapterGrid(context, gridList, true, (item, position) -> {
+        final AdapterMenu gridAdapter = new AdapterMenu(context, gridList, true, (item, position) -> {
             filter = true;
             filterBy = item.data();
             dialog.cancel();
@@ -2046,8 +2103,11 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
     }
     private void setCustomFullscreen(final boolean fullscreen) {
         final Window window = getWindow();
+        if (window == null) return;
+
         WindowCompat.setDecorFitsSystemWindows(window, !fullscreen);
         final WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(window, window.getDecorView());
+
         if (fullscreen) {
             insetsController.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
             insetsController.hide(WindowInsetsCompat.Type.systemBars());
@@ -2055,6 +2115,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             insetsController.show(WindowInsetsCompat.Type.systemBars());
         }
     }
+
     private void copyLink(final String url) {
         final ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
         final ClipData clip = ClipData.newPlainText("text", url);
@@ -2064,7 +2125,6 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
 
     public void shareLink(final String title, final String url) {
 
-        hideOverview();
         final List_standard listStandard = new List_standard(context);
         String profile = sp.getString("profile", "profileStandard");
         if (listStandard.isWhite(url)) profile = HelperUtils.domain(url);
@@ -2083,9 +2143,9 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
 
             if (lastIndex.contains(tracking)) {
 
-                final GridItem item_01 = new GridItem(context.getString(R.string.app_ok), R.drawable.icon_check);
-                final GridItem item_02 = new GridItem(context.getString(R.string.app_no), R.drawable.icon_close);
-                final GridItem item_03 = new GridItem(context.getString(R.string.menu_edit), R.drawable.icon_edit);
+                final MenuItem item_01 = new MenuItem(context.getString(R.string.app_ok), R.drawable.icon_check);
+                final MenuItem item_02 = new MenuItem(context.getString(R.string.app_no), R.drawable.icon_close);
+                final MenuItem item_03 = new MenuItem(context.getString(R.string.menu_edit), R.drawable.icon_edit);
 
                 final MaterialAlertDialogBuilder builderTrack = new MaterialAlertDialogBuilder(context);
                 final View dialogView = View.inflate(activity, R.layout.dialog_menu, null);
@@ -2101,12 +2161,12 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                 HelperUtils.setupCardView(activity, dialogView, title, url, ninjaWebView, m, dialogTrack, true);
                 dialogTrack.show();
 
-                final List<GridItem> gridList = new LinkedList<>();
+                final List<MenuItem> gridList = new LinkedList<>();
                 gridList.add(item_01);
                 gridList.add(item_02);
                 gridList.add(item_03);
 
-                final AdapterGrid gridAdapter = new AdapterGrid(context, gridList, (item, position) -> {
+                final AdapterMenu gridAdapter = new AdapterMenu(context, gridList, (item, position) -> {
                     switch (position) {
                         case 0:
                             dialogTrack.cancel();
@@ -2247,12 +2307,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                 else CatToast.show(context, R.string.toast_webview_forward, 2);
                 break;
             case "03":
-                if (null != fullscreenHolder || null != customView || null != videoView) {
-                    Log.v(TAG, "FOSS Browser in fullscreen mode");
-                } else if (ninjaWebView.canGoBack()){
-                    sp.edit().putBoolean("backPressed", true).apply();
-                    ninjaWebView.goBack();
-                } else removeAlbum(currentAlbumController);
+                executeBackPressLogic();
                 break;
             case "04":
                 ninjaWebView.pageUp(true);
@@ -2334,7 +2389,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                 new Handler(Looper.getMainLooper()).postDelayed(this::showOverview, 100);
                 break;
             case "32":
-                WebsiteInfoDialog.show(activity, ninjaWebView, null, ninjaWebView.getTitle(), url);
+                DialogWebsiteInfo.show(activity, ninjaWebView, null, ninjaWebView.getTitle(), url);
                 break;
         }
     }
@@ -2536,15 +2591,17 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         return stringBuilder.toString();
     }
 
-    @SuppressLint("ClickableViewAccessibility")
     private void setWebView(final String title, String url, boolean foreground) {
 
+        final NinjaWebView newWebView = new NinjaWebView(context);
+
+        // 1. Scroll-Animation für AppBar und Buttons
         int[] lastScrollY = {0};
         Handler scrollHandler = new Handler(Looper.getMainLooper());
         final LinearLayout appBarButtons = findViewById(R.id.appBar_buttons);
 
         Runnable scrollRunnable = () -> {
-            final int currentScrollY = ninjaWebView.getScrollY();
+            final int currentScrollY = newWebView.getScrollY();
             if (lastScrollY[0] > currentScrollY && !sp.getBoolean("hideToolbar", false)) {
                 final ObjectAnimator animAppBar = ObjectAnimator.ofFloat(appBar, View.TRANSLATION_Y, 0f);
                 final ObjectAnimator animButtons = ObjectAnimator.ofFloat(appBarButtons, View.TRANSLATION_Y, 0f);
@@ -2560,21 +2617,20 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             lastScrollY[0] = currentScrollY;
         };
 
-        ninjaWebView = new NinjaWebView(context);
-        ninjaWebView.setOnScrollChangeListener((v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
+        newWebView.setOnScrollChangeListener((v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
             scrollHandler.removeCallbacks(scrollRunnable);
             lastScrollY[0] = oldScrollY;
             scrollHandler.postDelayed(scrollRunnable, 50);
         });
 
-        ninjaWebView.setOnLongClickListener(v -> {
-            final WebView.HitTestResult result = ninjaWebView.getHitTestResult();
+        // 2. Long-Click auf Bilder und Links
+        newWebView.setOnLongClickListener(v -> {
+            final WebView.HitTestResult result = newWebView.getHitTestResult();
             final int type = result.getType();
             final String urlResult = result.getExtra();
 
             if (WebView.HitTestResult.IMAGE_TYPE == type) {
                 final String imageURL = result.getExtra();
-                // Optimiertes JavaScript: Findet das Bild auch bei relativen Pfaden im HTML
                 final String script = "javascript:(function() {" +
                         "var allImgs = document.getElementsByTagName('img');" +
                         "var targetImg = null;" +
@@ -2591,13 +2647,10 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                         "return targetImg.alt;" +
                         "})()";
 
-                ninjaWebView.evaluateJavascript(script, value -> {
+                newWebView.evaluateJavascript(script, value -> {
                     if (null != value) {
-                        // 1. Äußere JSON-Anführungszeichen entfernen
                         value = value.replaceAll("^\"|\"$", "").trim();
-                        // 2. Maskierte Anführungszeichen (\") zu normalen (") machen
                         value = value.replace("\\\"", "\"");
-                        // 3. WICHTIG: Die Textzeichen \n durch einen echten System-Zeilenumbruch ersetzen
                         value = value.replace("\\n", "\n").replace("\\r", "\r");
                     }
                     String finalValue = value;
@@ -2611,19 +2664,19 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                             case "ERR_ALT_EMPTY" -> context.getString(R.string.app_error) + ": ERR_ALT_EMPTY";
                             default -> finalValue.replace("\n", " ").replace("\r", " ");
                         };
-                        WebsiteInfoDialog.show(activity, ninjaWebView, textToShow, HelperUtils.domain(urlResult), urlResult);
+                        DialogWebsiteInfo.show(activity, newWebView, textToShow, HelperUtils.domain(urlResult), urlResult);
                     });
                 });
                 return true;
             }
             if (WebView.HitTestResult.SRC_ANCHOR_TYPE == type || WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE == type) {
-
                 showOverflow(null, null, 1, HelperUtils.domain(urlResult), urlResult, null, null, 0);
                 return true;
             }
             return false;
         });
 
+        // 3. Menü und Erststart-Einstellungen
         HelperUtils.initAndLoadMenu(this);
 
         if ("no".equals(Objects.requireNonNull(sp.getString("saved_key_ok", "no")))) {
@@ -2640,7 +2693,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                     .putString("setting_gesture_overViewButton", "18")
                     .putBoolean("sp_autofill", true)
                     .apply();
-            ninjaWebView.setProfileDefaultValues();
+            newWebView.setProfileDefaultValues();
 
             final MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(context);
             final String m = getString(R.string.app_intro_a) + " " + getString(R.string.app_intro_b);
@@ -2653,33 +2706,41 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             HelperUtils.setupDialog(context, dialog);
         }
 
-        ninjaWebView.setBrowserController(this);
-        ninjaWebView.setAlbumTitle(title, url);
-
-        if (url.isEmpty()) ninjaWebView.loadUrl("about:blank");
-        else ninjaWebView.loadUrl(url);
-
-        if (null != currentAlbumController) {
-            ninjaWebView.setPredecessor(currentAlbumController);
-            //save currentAlbumController and use when TAB is closed via Back button
-            final int index = BrowserContainer.indexOf(currentAlbumController) + 1;
-            BrowserContainer.add(ninjaWebView, index);
+        // 4. Controller & Adapter verknüpfen, bevor geladen wird
+        newWebView.setBrowserController(this);
+        if (adapterTabRecycling != null) {
+            newWebView.setAdapterTabRecycling(adapterTabRecycling);
         }
-        else BrowserContainer.add(ninjaWebView);
+        newWebView.setAlbumTitle(title, url);
 
-        if (!foreground) ninjaWebView.deactivate();
-        else {
+        if (url.isEmpty()) newWebView.loadUrl("about:blank");
+        else newWebView.loadUrl(url);
+
+        // 5. Tab in den BrowserContainer und die RecyclerView einreihen
+        int insertIndex;
+        if (null != currentAlbumController) {
+            newWebView.setPredecessor(currentAlbumController);
+            insertIndex = BrowserContainer.indexOf(currentAlbumController) + 1;
+            BrowserContainer.add(newWebView, insertIndex);
+        } else {
+            BrowserContainer.add(newWebView);
+            insertIndex = BrowserContainer.size() - 1;
+        }
+
+        if (adapterTabRecycling != null && insertIndex != -1) {
+            adapterTabRecycling.notifyItemInserted(insertIndex);
+        }
+
+        // 6. Vordergrund vs. Hintergrund behandeln
+        if (!foreground) {
+            newWebView.deactivate();
+            updateTabBadges();
+        }  else {
             for (Dialog d : new Dialog[]{dialog_overflow, dialogSearch, dialogCustomSearches, dialogOverview}) {
                 if (d != null && d.isShowing()) d.cancel();
             }
-            ninjaWebView.setBrowserController(this);
-            ninjaWebView.activate();
-            hideOverview();
-            showAlbum(ninjaWebView);
+            showAlbum(newWebView);
         }
-        final View albumView = ninjaWebView.getAlbumView();
-        tab_container.addView(albumView, WRAP_CONTENT, WRAP_CONTENT);
-        updateOmniBox();
     }
 
     private synchronized void addAlbum(final String title, String url, boolean foreground) {

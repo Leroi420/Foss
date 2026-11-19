@@ -23,13 +23,13 @@ import java.util.Objects;
 import de.baumann.browser.R;
 import de.baumann.browser.unit.BrowserUnit;
 import de.baumann.browser.unit.HelperUtils;
-import de.baumann.browser.view.AdapterSettingsMenu;
-import de.baumann.browser.view.MenuItem;
+import de.baumann.browser.view.AdapterMenuSettings;
+import de.baumann.browser.view.MenuItemOverflow;
 
 public class Settings_Menu extends AppCompatActivity {
 
-    private List<MenuItem> masterList;
-    private AdapterSettingsMenu adapter;
+    private List<MenuItemOverflow> masterList;
+    private AdapterMenuSettings adapter;
     private SharedPreferences sharedPreferences;
 
     public static final String PREF_NAME = "Menu_Preferences";
@@ -59,7 +59,7 @@ public class Settings_Menu extends AppCompatActivity {
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
         if (masterList != null) {
-            for (MenuItem item : masterList) {
+            for (MenuItemOverflow item : masterList) {
                 String aktuellerTitel = item.getTitle();
                 if (aktuellerTitel == null) continue;
                 if (aktuellerTitel.equals(getString(R.string.menu_openFav))) {item.setIconResId(R.drawable.icon_fav);}
@@ -87,7 +87,7 @@ public class Settings_Menu extends AppCompatActivity {
                 else if (aktuellerTitel.equals(getString(R.string.menu_fav))) {item.setIconResId(R.drawable.icon_fav_plus);}
             }
         }
-        adapter = new AdapterSettingsMenu(masterList);
+        adapter = new AdapterMenuSettings(masterList);
         recyclerView.setAdapter(adapter);
 
         ItemTouchHelper.SimpleCallback simpleCallback = new ItemTouchHelper.SimpleCallback(
@@ -152,7 +152,7 @@ public class Settings_Menu extends AppCompatActivity {
                     int iconResId = jsonObject.optInt("iconResId", 0);
                     boolean isSelected = jsonObject.optBoolean("isSelected", true);
 
-                    masterList.add(new MenuItem(title, iconResId, isSelected));
+                    masterList.add(new MenuItemOverflow(title, iconResId, isSelected));
                 }
             } catch (org.json.JSONException e) {
                 android.util.Log.e("Storage", "Fehler beim Laden der JSON-Menüliste", e);
@@ -165,7 +165,7 @@ public class Settings_Menu extends AppCompatActivity {
         if (masterList == null) return;
         try {
             org.json.JSONArray jsonArray = new org.json.JSONArray();
-            for (MenuItem item : masterList) {
+            for (MenuItemOverflow item : masterList) {
                 org.json.JSONObject jsonObject = new org.json.JSONObject();
 
                 jsonObject.put("title", item.getTitle());

@@ -22,7 +22,7 @@ import java.net.URL;
 import de.baumann.browser.R;
 import de.baumann.browser.unit.HelperUtils;
 
-public class WebsiteInfoDialog {
+public class DialogWebsiteInfo {
 
     private static AlertDialog dialogInstance;
     private static String ipAddressV4 = "...";

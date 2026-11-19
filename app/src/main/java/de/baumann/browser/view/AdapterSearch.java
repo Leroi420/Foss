@@ -2,17 +2,19 @@ package de.baumann.browser.view;
 
 import android.content.Context;
 import android.text.TextUtils;
-import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.BaseAdapter;
 import android.widget.Filter;
 import android.widget.Filterable;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.color.MaterialColors;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -26,32 +28,38 @@ import de.baumann.browser.database.Record;
 import de.baumann.browser.unit.FaviconLoader;
 import de.baumann.browser.unit.HelperUtils;
 
-public class AdapterSearch extends BaseAdapter implements Filterable {
+public class AdapterSearch extends RecyclerView.Adapter<AdapterSearch.SearchViewHolder> implements Filterable {
+
+    public interface OnSearchItemClickListener {
+        void onItemClick(CompleteItem item, int position);
+        void onItemLongClick(View anchorView, CompleteItem item, int position);
+    }
+
     private final Context context;
     private final int layoutResId;
     private final List<CompleteItem> originalList = new ArrayList<>();
+    private final List<CompleteItem> resultList = new ArrayList<>();
     private final CompleteFilter filter = new CompleteFilter();
     private final FaviconLoader faviconLoader;
     private final int cardBackgroundColor;
-    private List<CompleteItem> resultList = new ArrayList<>();
+    private final OnSearchItemClickListener listener;
     private String currentSearchQuery = "";
 
-    public AdapterSearch(Context context, int layoutResId, List<Record> recordList) {
+    public AdapterSearch(Context context, int layoutResId, List<Record> recordList, OnSearchItemClickListener listener) {
         this.context = context;
         this.layoutResId = layoutResId;
+        this.listener = listener;
         this.faviconLoader = new FaviconLoader(context);
-
-        TypedValue tv = new TypedValue();
-        context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorSurfaceContainerHighest, tv, true);
-        this.cardBackgroundColor = tv.data;
+        this.cardBackgroundColor = MaterialColors.getColor(
+                context, com.google.android.material.R.attr.colorSurfaceContainerHighest, 0);
 
         if (recordList != null) {
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy.MM.dd", Locale.getDefault());
             HashSet<CompleteItem> uniqueItems = new HashSet<>();
 
             for (Record r : recordList) {
-                if (r.getTitle() != null && !r.getTitle().trim().isEmpty()
-                        && r.getUrl() != null && !r.getUrl().trim().isEmpty()) {
+                if (!TextUtils.isEmpty(r.getTitle()) && !r.getTitle().trim().isEmpty()
+                        && !TextUtils.isEmpty(r.getUrl()) && !r.getUrl().trim().isEmpty()) {
                     uniqueItems.add(new CompleteItem(r.getTitle(), r.getUrl(), r.getTime(), sdf));
                 }
             }
@@ -59,22 +67,15 @@ public class AdapterSearch extends BaseAdapter implements Filterable {
         }
     }
 
-    @Override public int getCount() { return resultList.size(); }
-    @Override public Object getItem(int position) { return resultList.get(position); }
-    @Override public long getItemId(int position) { return position; }
-    @Override public Filter getFilter() { return filter; }
+    @NonNull
+    @Override
+    public SearchViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(context).inflate(layoutResId, parent, false);
+        return new SearchViewHolder(view, cardBackgroundColor);
+    }
 
     @Override
-    public View getView(int position, View convertView, ViewGroup parent) {
-        Holder holder;
-        if (convertView == null) {
-            convertView = LayoutInflater.from(context).inflate(layoutResId, parent, false);
-            holder = new Holder(convertView, cardBackgroundColor);
-            convertView.setTag(holder);
-        } else {
-            holder = (Holder) convertView.getTag();
-        }
-
+    public void onBindViewHolder(@NonNull SearchViewHolder holder, int position) {
         CompleteItem item = resultList.get(position);
         holder.titleView.setText(item.title);
         holder.urlView.setText(item.hasTime() ? item.formattedTime + ": " + item.url : item.url);
@@ -86,30 +87,57 @@ public class AdapterSearch extends BaseAdapter implements Filterable {
             HelperUtils.setHighlightedText(context, holder.urlView, currentSearchQuery);
         }
 
-        return convertView;
+        holder.albumCardView.setOnClickListener(v -> {
+            int pos = holder.getBindingAdapterPosition();
+            if (pos != RecyclerView.NO_POSITION && listener != null) {
+                listener.onItemClick(resultList.get(pos), pos);
+            }
+        });
+
+        holder.albumCardView.setOnLongClickListener(v -> {
+            int pos = holder.getBindingAdapterPosition();
+            if (pos != RecyclerView.NO_POSITION && listener != null) {
+                listener.onItemLongClick(holder.albumCardView, resultList.get(pos), pos);
+            }
+            return true;
+        });
     }
 
-    private static class Holder {
-        final ImageView favicon;
-        final TextView titleView, urlView;
+    @Override
+    public int getItemCount() {
+        return resultList.size();
+    }
 
-        Holder(View view, int cardBackgroundColor) {
+    @Override
+    public Filter getFilter() {
+        return filter;
+    }
+
+    public static class SearchViewHolder extends RecyclerView.ViewHolder {
+        final MaterialCardView albumCardView;
+        final ImageView favicon;
+        final TextView titleView;
+        final TextView urlView;
+
+        SearchViewHolder(@NonNull View view, int cardBackgroundColor) {
+            super(view);
+            albumCardView = view.findViewById(R.id.item_CardViewItem);
             favicon = view.findViewById(R.id.icon_start);
             titleView = view.findViewById(R.id.titleView);
             urlView = view.findViewById(R.id.dateView);
-            MaterialCardView albumCardView = view.findViewById(R.id.item_CardViewItem);
             albumCardView.setCardBackgroundColor(cardBackgroundColor);
         }
     }
 
-    private record SearchMatch(CompleteItem item, int index) { }
+    private record SearchMatch(CompleteItem item, int index) {}
 
     private class CompleteFilter extends Filter {
         @Override
         protected FilterResults performFiltering(CharSequence prefix) {
             FilterResults results = new FilterResults();
             if (TextUtils.isEmpty(prefix)) {
-                results.values = new ArrayList<CompleteItem>();
+                results.values = List.of();
+                results.count = 0;
                 return results;
             }
 
@@ -131,7 +159,7 @@ public class AdapterSearch extends BaseAdapter implements Filterable {
                 }
             }
 
-            matches.sort(Comparator.comparingInt((SearchMatch m) -> m.index).reversed());
+            matches.sort(Comparator.comparingInt(SearchMatch::index).reversed());
 
             List<CompleteItem> workList = new ArrayList<>(matches.size());
             for (SearchMatch match : matches) {
@@ -147,9 +175,11 @@ public class AdapterSearch extends BaseAdapter implements Filterable {
         @Override
         protected void publishResults(CharSequence constraint, FilterResults results) {
             currentSearchQuery = (constraint != null) ? constraint.toString() : "";
-            resultList = (results != null && results.count > 0) ? (List<CompleteItem>) results.values : new ArrayList<>();
-            if (resultList.isEmpty()) notifyDataSetInvalidated();
-            else notifyDataSetChanged();
+            resultList.clear();
+            if (results != null && results.values instanceof List<?> list) {
+                resultList.addAll((List<CompleteItem>) list);
+            }
+            notifyDataSetChanged();
         }
     }
 

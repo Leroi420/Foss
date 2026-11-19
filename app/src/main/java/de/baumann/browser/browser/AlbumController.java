@@ -1,9 +1,11 @@
 package de.baumann.browser.browser;
 
-import android.view.View;
+import android.graphics.Bitmap;
 
 public interface AlbumController {
-    View getAlbumView();
+    String getAlbumTitle();
+    String getAlbumUrl();
+    Bitmap getFavicon();
     void activate();
     void deactivate();
 }

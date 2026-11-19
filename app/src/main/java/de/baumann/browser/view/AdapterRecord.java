@@ -1,16 +1,19 @@
 package de.baumann.browser.view;
 
 import android.content.Context;
-import android.util.TypedValue;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
+import androidx.core.graphics.drawable.DrawableCompat;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.color.MaterialColors;
@@ -24,11 +27,19 @@ import de.baumann.browser.database.Record;
 import de.baumann.browser.unit.FaviconLoader;
 import de.baumann.browser.unit.HelperUtils;
 
-public class AdapterRecord extends ArrayAdapter<Record> {
+public class AdapterRecord extends RecyclerView.Adapter<AdapterRecord.RecordViewHolder> {
+
+    public interface OnRecordClickListener {
+        void onItemClick(Record record, int position);
+        void onItemLongClick(View anchorView, Record record, int position);
+    }
+
     private final Context context;
     private final List<Record> list;
     private final SimpleDateFormat sdf = new SimpleDateFormat("yyyy.MM.dd", Locale.getDefault());
     private final FaviconLoader faviconLoader;
+    private final OnRecordClickListener listener;
+
     private static final int[] COLOR_RES_IDS = {
             0, R.color.grey, R.color.brown, R.color.orange, R.color.yellow,
             R.color.lime, R.color.green, R.color.teal, R.color.blue,
@@ -36,14 +47,11 @@ public class AdapterRecord extends ArrayAdapter<Record> {
     };
     private final int[] resolvedColors = new int[COLOR_RES_IDS.length];
 
-    public AdapterRecord(Context context, List<Record> list) {
-        super(context, R.layout.item_list, list);
+    public AdapterRecord(Context context, List<Record> list, OnRecordClickListener listener) {
         this.context = context;
         this.list = list;
+        this.listener = listener;
         this.faviconLoader = new FaviconLoader(context);
-
-        TypedValue tv = new TypedValue();
-        context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorSurfaceContainerHighest, tv, true);
 
         for (int i = 1; i < COLOR_RES_IDS.length; i++) {
             int rawColor = ResourcesCompat.getColor(context.getResources(), COLOR_RES_IDS[i], null);
@@ -51,17 +59,15 @@ public class AdapterRecord extends ArrayAdapter<Record> {
         }
     }
 
+    @NonNull
     @Override
-    public View getView(int position, View convertView, @NonNull ViewGroup parent) {
-        Holder holder;
-        if (convertView == null) {
-            convertView = LayoutInflater.from(context).inflate(R.layout.item_list, parent, false);
-            holder = new Holder(convertView);
-            convertView.setTag(holder);
-        } else {
-            holder = (Holder) convertView.getTag();
-        }
+    public RecordViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(context).inflate(R.layout.item_list, parent, false);
+        return new RecordViewHolder(view);
+    }
 
+    @Override
+    public void onBindViewHolder(@NonNull RecordViewHolder holder, int position) {
         Record record = list.get(position);
         String url = record.getUrl();
         long time = record.getTime();
@@ -78,23 +84,18 @@ public class AdapterRecord extends ArrayAdapter<Record> {
             HelperUtils.setHighlightedText(context, holder.time, HelperUtils.domain(url), url);
         }
 
-        // Einheitlicher Karten-Hintergrund
-        //holder.cardView.setCardBackgroundColor(defaultSurfaceColor);
-
         // Farbiger Kreis mit Outlined-Rahmen rechts (icon_end)
         int filter = (int) record.getIconColor();
         if (filter >= 1 && filter < resolvedColors.length) {
             holder.iconEnd.clearColorFilter();
-            android.graphics.drawable.Drawable drawable =
-                    androidx.core.content.ContextCompat.getDrawable(context, R.drawable.circle_filter);
+            Drawable drawable = ContextCompat.getDrawable(context, R.drawable.circle_filter);
 
             if (drawable != null) {
                 drawable = drawable.mutate();
-                if (drawable instanceof android.graphics.drawable.LayerDrawable) {
-                    android.graphics.drawable.Drawable fillLayer =
-                            ((android.graphics.drawable.LayerDrawable) drawable).findDrawableByLayerId(R.id.filter_fill);
+                if (drawable instanceof LayerDrawable) {
+                    Drawable fillLayer = ((LayerDrawable) drawable).findDrawableByLayerId(R.id.filter_fill);
                     if (fillLayer != null) {
-                        androidx.core.graphics.drawable.DrawableCompat.setTint(fillLayer, resolvedColors[filter]);
+                        DrawableCompat.setTint(fillLayer, resolvedColors[filter]);
                     }
                 }
                 holder.iconEnd.setImageDrawable(drawable);
@@ -105,23 +106,45 @@ public class AdapterRecord extends ArrayAdapter<Record> {
             holder.iconEnd.setVisibility(View.GONE);
         }
 
-
         faviconLoader.load(url, holder.favicon);
-        return convertView;
+
+        // Klick direkt auf cardView (mit Material-3-Ripple)
+        holder.cardView.setOnClickListener(v -> {
+            int pos = holder.getBindingAdapterPosition();
+            if (pos != RecyclerView.NO_POSITION && listener != null) {
+                listener.onItemClick(list.get(pos), pos);
+            }
+        });
+
+        // Long-Click direkt auf cardView
+        holder.cardView.setOnLongClickListener(v -> {
+            int pos = holder.getBindingAdapterPosition();
+            if (pos != RecyclerView.NO_POSITION && listener != null) {
+                listener.onItemLongClick(holder.cardView, list.get(pos), pos);
+            }
+            return true;
+        });
     }
 
-    private static class Holder {
-        final TextView title, time;
+    @Override
+    public int getItemCount() {
+        return list != null ? list.size() : 0;
+    }
+
+    public static class RecordViewHolder extends RecyclerView.ViewHolder {
+        final TextView title;
+        final TextView time;
         final ImageView favicon;
         final ImageView iconEnd;
         final MaterialCardView cardView;
 
-        Holder(View view) {
-            title = view.findViewById(R.id.titleView);
-            time = view.findViewById(R.id.dateView);
-            favicon = view.findViewById(R.id.icon_start);
-            iconEnd = view.findViewById(R.id.icon_end);
-            cardView = view.findViewById(R.id.item_CardViewItem);
+        RecordViewHolder(@NonNull View itemView) {
+            super(itemView);
+            title = itemView.findViewById(R.id.titleView);
+            time = itemView.findViewById(R.id.dateView);
+            favicon = itemView.findViewById(R.id.icon_start);
+            iconEnd = itemView.findViewById(R.id.icon_end);
+            cardView = itemView.findViewById(R.id.item_CardViewItem);
         }
     }
 }

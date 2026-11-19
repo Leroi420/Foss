@@ -21,11 +21,11 @@ public interface BrowserController {
     void onShowCustomView(View view, WebChromeClient.CustomViewCallback callback);
     void hideOverview();
     void shareLink(String title, String url);
-    void hideOverflow();
     void hideSearch();
     void reloadWebview();
     void onHideCustomView();
     void showDialogFastToggle(String title, String url, FloatingActionButton floatingActionButton);
     void setProfileIcon (FloatingActionButton floatingActionButton, String url);
     void showOverflow(Dialog dialog, View view, int hideMenu, String title, String url, final AdapterRecord adapterRecord, List<Record> recordList, int location);
+    void updateOmniBox();
 }

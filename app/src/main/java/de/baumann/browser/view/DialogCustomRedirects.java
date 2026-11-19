@@ -29,7 +29,7 @@ import de.baumann.browser.R;
 import de.baumann.browser.unit.CustomItemsUtils;
 import de.baumann.browser.unit.HelperUtils;
 
-public class CustomRedirectsDialog extends DialogFragment {
+public class DialogCustomRedirects extends DialogFragment {
     AdapterCustomList adapter;
 
     @NonNull
