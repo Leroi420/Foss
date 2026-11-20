@@ -47,6 +47,7 @@ import android.text.TextWatcher;
 
 import android.util.Log;
 import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -74,7 +75,6 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.PopupMenu;
-import androidx.cardview.widget.CardView;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
@@ -372,9 +372,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         builderOverview.setView(dialogViewOverview);
         dialogOverview = builderOverview.create();
         bottom_navigation = dialogViewOverview.findViewById(R.id.bottom_navigation);
-        // NEU: RecyclerView aus dialogViewOverview holen und konfigurieren
-
-        HelperUtils.setupDialog(context, dialogOverview);
+        Objects.requireNonNull(dialogOverview.getWindow()).setGravity(Gravity.BOTTOM);
         dialogOverview.show();
 
         // Dialog: Suche
@@ -382,7 +380,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         dialogViewSearch = View.inflate(context, R.layout.dialog_search, null);
         builderSearch.setView(dialogViewSearch);
         dialogSearch = builderSearch.create();
-        HelperUtils.setupDialog(context, dialogSearch);
+        Objects.requireNonNull(dialogSearch.getWindow()).setGravity(Gravity.BOTTOM);
         dialogSearch.show();
 
         // 5. Download Receiver (Hier ist dein stabiler Snackbar-Code!)
@@ -785,6 +783,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                 recyclerViewTabs.scrollToPosition(adapterTabRecycling.getItemCount() - 1);
             }
             HelperUtils.setupDialogDividers(recyclerViewTabs, scrollDividerTop, scrollDividerBottom);
+            HelperUtils.attachFastScroller(recyclerViewTabs);
         }
 
         final AtomicInteger intPage = new AtomicInteger();
@@ -839,7 +838,6 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                     @Override
                     public void onItemLongClick(View anchorView, Record record, int position) {
                         showOverflow(dialogOverview, anchorView, 3, record.getTitle(), record.getUrl(), adapter, bookmarkList, position);
-                        hideOverview();
                     }
                 });
 
@@ -871,7 +869,6 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                     @Override
                     public void onItemLongClick(View anchorView, Record record, int position) {
                         showOverflow(dialogOverview, anchorView, 4, record.getTitle(), record.getUrl(), adapter, historyList, position);
-                        hideOverview();
                     }
                 });
 
@@ -1148,15 +1145,6 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             }
         }
 
-        // 3. UI-Sichtbarkeiten nur anpassen, wenn nötig
-        if (searchOnSiteLayout.getVisibility() == VISIBLE) {
-            searchOnSiteLayout.setVisibility(GONE);
-            searchOnSiteInput.setText("");
-        }
-        if (appBar.getVisibility() != VISIBLE) {
-            appBar.setVisibility(VISIBLE);
-        }
-
         // 4. Tab-Badges aktualisieren
         updateTabBadges();
 
@@ -1276,7 +1264,6 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             @Override
             public void onItemLongClick(View anchorView, AdapterSearch.CompleteItem item, int position) {
                 showOverflow(dialogSearch, anchorView, 2, item.getTitle(), item.getUrl(), null, null, 0);
-                hideSearch();
             }
         });
 
@@ -1294,7 +1281,6 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         list_search.setAdapter(adapterSearch);
         HelperUtils.setupDialogDividers(list_search, scrollDividerTop, scrollDividerBottom);
     }
-
 
     private void showOverview() {
         initOverview();
@@ -1441,7 +1427,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                     });
 
             final AlertDialog dialogFilter = builderFilter.create();
-            HelperUtils.setupDialog(context, dialogFilter);
+            Objects.requireNonNull(dialogFilter.getWindow()).setGravity(Gravity.BOTTOM);
 
             final List<MenuItem> menuEditFilterList = new ArrayList<>();
             HelperUtils.addFilterItems(activity, menuEditFilterList);
@@ -1451,7 +1437,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                 HelperUtils.setFilterIcons(context, ib_icon, newIcon);
                 dialogFilter.dismiss();
             });
-            HelperUtils.setupGridRecyclerView(context, dialogViewFilter, filterAdapter);
+            HelperUtils.setupRecylerView(context, dialogViewFilter, filterAdapter);
 
             dialogFilter.show();
         });
@@ -1475,7 +1461,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         builderSubMenuEdit.setView(dialogViewSubMenu);
         final Dialog dialogSubMenuEdit = builderSubMenuEdit.create();
         HelperUtils.setupCardView(activity, dialogViewSubMenu, title, url, ninjaWebView, null, dialogSubMenuEdit, true);
-        HelperUtils.setupDialog(context, dialogSubMenuEdit);
+        Objects.requireNonNull(dialogSubMenuEdit.getWindow()).setGravity(Gravity.BOTTOM);
         dialogSubMenuEdit.show();
     }
 
@@ -1487,7 +1473,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         builder.setView(dialogView);
         dialog_overflow = builder.create();
         HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogView, title, url, ninjaWebView, null, dialog_overflow, true);
-        HelperUtils.setupDialog(context, dialog_overflow);
+        Objects.requireNonNull(dialog_overflow.getWindow()).setGravity(Gravity.BOTTOM);
         FaviconHelper.setFavicon(context, dialogView, url, R.id.icon_start);
         dialog_overflow.show();
 
@@ -1513,7 +1499,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             selectedItemsList = loadSelectedFromStorage();
         }
 
-        final RecyclerView recyclerView = dialogView.findViewById(R.id.recyclerViewGrid);
+        final RecyclerView recyclerView = dialogView.findViewById(R.id.recyclerView);
         final View scrollDividerTop = dialogView.findViewById(R.id.scrollDividerTop);
         final View scrollDividerBottom = dialogView.findViewById(R.id.scrollDividerBottom);
         assert null != scrollDividerTop;
@@ -1553,12 +1539,14 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             if (resId == R.drawable.icon_fav) {
                 ninjaWebView.loadUrl(favURL);
                 dialog_overflow.cancel();
+                hideOverview();
             } else if (resId == R.drawable.icon_tab_plus || resId == R.drawable.icon_tab_background) {
                 boolean foreground = (resId == R.drawable.icon_tab_plus);
                 if (foreground && hideMenu == 2 && dialog != null) dialog.dismiss();
                 String targetUrl = Objects.equals(url, ninjaWebView.getUrl()) ? favURL : url;
                 addAlbum(HelperUtils.domain(url), targetUrl, foreground);
                 dialog_overflow.cancel();
+                hideOverview();
             } else if (resId == R.drawable.icon_refresh) {
                 ninjaWebView.reload();
                 dialog_overflow.cancel();
@@ -1572,6 +1560,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             } else if (resId == R.drawable.icon_bookmark) {
                 saveBookmark(title, url);
                 dialog_overflow.cancel();
+                hideOverview();
             } else if (resId == R.drawable.icon_file) {
                 PrintManager printManager = (PrintManager) getSystemService(PRINT_SERVICE);
                 if (printManager != null) {
@@ -1581,25 +1570,33 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                 dialog_overflow.cancel();
             } else if (resId == R.drawable.icon_menu_save) {
                 NinjaDownloadListener.saveAs(activity, ninjaWebView, url, null, null);
+                dialog_overflow.cancel();
+                hideOverview();
             } else if (resId == R.drawable.icon_fav_plus) {
                 sp.edit().putString("favoriteURL", url).apply();
                 CatToast.show(context, R.string.app_done, 1);
                 dialog_overflow.cancel();
+                hideOverview();
             } else if (resId == R.drawable.icon_share) {
                 shareLink(title, url);
                 dialog_overflow.cancel();
+                hideOverview();
             } else if (resId == R.drawable.icon_post) {
                 postLink(title + ": " + url, dialog_overflow);
                 dialog_overflow.cancel();
+                hideOverview();
             } else if (resId == R.drawable.icon_clipboard) {
                 copyLink(url);
                 dialog_overflow.cancel();
+                hideOverview();
             } else if (resId == R.drawable.icon_share_open_with) {
-                context.startActivity(Intent.createChooser(new Intent(Intent.ACTION_VIEW, Uri.parse(url)), null));
+                startActivity(Intent.createChooser(new Intent(Intent.ACTION_VIEW, Uri.parse(url)), null));
                 dialog_overflow.cancel();
+                hideOverview();
             } else if (resId == R.drawable.icon_home) {
                 HelperUtils.createShortcut(context, title, url);
                 dialog_overflow.cancel();
+                hideOverview();
             } else if (resId == R.drawable.icon_search_site) {
                 searchOnSite();
                 dialog_overflow.cancel();
@@ -1615,6 +1612,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             } else if (resId == R.drawable.icon_help) {
                 BrowserUnit.intentURL(this, Uri.parse("https://codeberg.org/Gaukler_Faun/FOSS_Browser/wiki"));
                 dialog_overflow.cancel();
+                hideOverview();
             } else if (resId == R.drawable.icon_delete) {
                 showDatabaseDeleteSnackbar(dialogView, v -> {
                     RecordAction action = new RecordAction(context);
@@ -1622,26 +1620,25 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                     action.deleteURL(url, RecordUnit.TABLE_BOOKMARK);
                     action.deleteURL(url, RecordUnit.TABLE_HISTORY);
                     action.close();
-
-                    initSearch();
-                    String currentText = Objects.toString(search_input.getText(), "");
-                    search_input.setText("");
-                    search_input.setText(currentText);
-                    search_input.setSelection(currentText.length());
+                    adapterSearch.removeItemByUrl(url);
                     dialog_overflow.cancel();
                 });
             } else if (resId == R.drawable.icon_delete_alt) {
                 showDatabaseDeleteSnackbar(dialogView, v -> {
-                    Record record = recordList.get(location);
-                    RecordAction action = new RecordAction(context);
-                    action.open(true);
-                    if (overViewTab.equals(getString(R.string.album_title_bookmarks))) {
-                        action.deleteURL(record.getUrl(), RecordUnit.TABLE_BOOKMARK);
-                    } else if (overViewTab.equals(getString(R.string.album_title_history))) {
-                        action.deleteURL(record.getUrl(), RecordUnit.TABLE_HISTORY);
+                    if (location >= 0 && location < recordList.size()) {
+                        Record record = recordList.get(location);
+                        RecordAction action = new RecordAction(context);
+                        action.open(true);
+                        if (overViewTab.equals(getString(R.string.album_title_bookmarks))) {
+                            action.deleteURL(record.getUrl(), RecordUnit.TABLE_BOOKMARK);
+                        } else if (overViewTab.equals(getString(R.string.album_title_history))) {
+                            action.deleteURL(record.getUrl(), RecordUnit.TABLE_HISTORY);
+                        }
+                        action.close();
+                        // Element entfernen und gezielt die Lösch-Animation auslösen
+                        recordList.remove(location);
+                        adapterRecord.notifyItemRemoved(location);
                     }
-                    action.close();
-                    recordList.remove(location);
                     dialog_overflow.cancel();
                 });
             } else if (resId == R.drawable.icon_edit) {
@@ -1745,7 +1742,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         final RelativeLayout checkbox_reset = dialogView.findViewById(R.id.checkbox_reset);
 
         HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogView, title, url, ninjaWebView, null, dialogFastToggle, false);
-        HelperUtils.setupDialog(context, dialogFastToggle);
+        Objects.requireNonNull(dialogFastToggle.getWindow()).setGravity(Gravity.BOTTOM);
 
         ib_save.setVisibility(isWhite ? GONE : VISIBLE);
         ib_delete.setVisibility(isWhite ? VISIBLE : GONE);
@@ -1970,12 +1967,11 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         builder.setNegativeButton(R.string.app_cancel, (d, w) -> d.cancel());
         final AlertDialog dialog = builder.create();
         dialog.show();
-
-        HelperUtils.setupDialog(context, dialog);
-        final CardView cardView = dialogView.findViewById(R.id.item_CardViewItem);
+        Objects.requireNonNull(dialog.getWindow()).setGravity(Gravity.BOTTOM);
+        RelativeLayout cardView = dialogView.findViewById(R.id.item_CardViewItem);
         cardView.setVisibility(GONE);
 
-        final List<MenuItem> gridList = new LinkedList<>();
+        List<MenuItem> gridList = new LinkedList<>();
         HelperUtils.addFilterItems(activity, gridList);
 
         final AdapterMenu gridAdapter = new AdapterMenu(context, gridList, true, (item, position) -> {
@@ -1985,7 +1981,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             bottom_navigation.setSelectedItemId(R.id.page_2);
         });
 
-        HelperUtils.setupGridRecyclerView(context, dialogView, gridAdapter);
+        HelperUtils.setupRecylerView(context, dialogView, gridAdapter);
 
     }
 
@@ -2061,7 +2057,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
 
             final AlertDialog dialogCustomSearchesNew = builderAddCustom.create();
             dialogCustomSearchesNew.show();
-            HelperUtils.setupDialog(context, dialogCustomSearchesNew);
+            Objects.requireNonNull(dialogCustomSearchesNew.getWindow()).setGravity(Gravity.BOTTOM);
         });
         // 6. Aktion: Abbrechen (Negative Button)
         builder.setNegativeButton(R.string.app_cancel, (d, w) -> {
@@ -2081,7 +2077,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         // 8. Haupt-Dialog fertigstellen, einblenden und konfigurieren
         dialogCustomSearches = builder.create();
         dialogCustomSearches.show();
-        HelperUtils.setupDialog(context, dialogCustomSearches);
+        Objects.requireNonNull(dialogCustomSearches.getWindow()).setGravity(Gravity.BOTTOM);
     }
 
     private void doubleTapsQuit() {
@@ -2157,7 +2153,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                 overflowMessage.setVisibility(View.VISIBLE);
 
                 final AlertDialog dialogTrack = builderTrack.create();
-                HelperUtils.setupDialog(context, dialogTrack);
+                Objects.requireNonNull(dialogTrack.getWindow()).setGravity(Gravity.BOTTOM);
                 HelperUtils.setupCardView(activity, dialogView, title, url, ninjaWebView, m, dialogTrack, true);
                 dialogTrack.show();
 
@@ -2216,12 +2212,12 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                             builder.setView(dialogEdit);
                             final Dialog dialog = builder.create();
                             HelperUtils.setupCardView(activity, dialogEdit, title, url, ninjaWebView, u, dialog, true);
-                            HelperUtils.setupDialog(context, dialog);
+                            Objects.requireNonNull(dialog.getWindow()).setGravity(Gravity.BOTTOM);
                             dialog.show();
                             break;
                     }
                 });
-                HelperUtils.setupGridRecyclerView(context, dialogView, gridAdapter);
+                HelperUtils.setupRecylerView(context, dialogView, gridAdapter);
             }
         } else {
             final Intent sharingIntent = new Intent(Intent.ACTION_SEND);
@@ -2270,7 +2266,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
 
             final Dialog dialog = builder.create();
             dialog.show();
-            HelperUtils.setupDialog(context, dialog);
+            Objects.requireNonNull(dialog.getWindow()).setGravity(Gravity.BOTTOM);
         }
     }
     private void searchOnSite() {
@@ -2703,7 +2699,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             builder.setPositiveButton(R.string.app_ok, (dialog, whichButton) -> dialog.cancel());
             final AlertDialog dialog = builder.create();
             dialog.show();
-            HelperUtils.setupDialog(context, dialog);
+            Objects.requireNonNull(dialog.getWindow()).setGravity(Gravity.BOTTOM);
         }
 
         // 4. Controller & Adapter verknüpfen, bevor geladen wird

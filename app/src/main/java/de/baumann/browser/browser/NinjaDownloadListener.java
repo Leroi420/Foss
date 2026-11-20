@@ -13,6 +13,7 @@ import android.os.Looper;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.View;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
@@ -33,6 +34,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Objects;
 
 import de.baumann.browser.R;
 import de.baumann.browser.unit.BrowserUnit;
@@ -145,7 +147,7 @@ public class NinjaDownloadListener implements DownloadListener {
 
             AlertDialog dialog = builder.create();
             HelperUtils.setupCardView(activity, dialogView, filename, url, webView, activity.getString(R.string.menu_save_as), dialog, true);
-            HelperUtils.setupDialog(activity, dialog);
+            Objects.requireNonNull(dialog.getWindow()).setGravity(Gravity.BOTTOM);
             dialog.show();
 
         } catch (Exception e) {

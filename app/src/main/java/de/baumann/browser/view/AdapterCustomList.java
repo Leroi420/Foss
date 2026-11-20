@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.util.Log;
 import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -205,7 +206,7 @@ public class AdapterCustomList extends RecyclerView.Adapter<AdapterCustomList.Un
         builder.setView(dialogView);
         AlertDialog dialog = builder.create();
         dialog.show();
-        HelperUtils.setupDialog(context, dialog);
+        Objects.requireNonNull(dialog.getWindow()).setGravity(Gravity.BOTTOM);
     }
 
     public void triggerSave() {

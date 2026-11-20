@@ -10,11 +10,9 @@
         android:id="@+id/recyclerViewTabs"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_alignParentTop="true"
         android:layout_above="@+id/bottom_navigation"
-        android:layout_marginTop="@dimen/spacing_large"
-        android:scrollbars="vertical"
-        android:fadeScrollbars="true" />
+        android:layout_alignParentTop="true"
+        android:layout_marginTop="@dimen/spacing_large" />
 
     <View
         android:id="@+id/scrollDividerBottom"

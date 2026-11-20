@@ -7,6 +7,7 @@ import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.method.LinkMovementMethod;
 import android.text.style.ClickableSpan;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.webkit.WebView;
@@ -18,6 +19,7 @@ import androidx.core.widget.NestedScrollView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.net.InetAddress;
 import java.net.URL;
+import java.util.Objects;
 
 import de.baumann.browser.R;
 import de.baumann.browser.unit.HelperUtils;
@@ -209,6 +211,6 @@ public class DialogWebsiteInfo {
         dialogInstance.show();
 
         HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogView, title, url, webView, null, dialogInstance, true);
-        HelperUtils.setupDialog(context, dialogInstance);
+        Objects.requireNonNull(dialogInstance.getWindow()).setGravity(Gravity.BOTTOM);
     }
 }

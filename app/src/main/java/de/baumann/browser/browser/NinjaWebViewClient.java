@@ -10,6 +10,7 @@ import android.net.Uri;
 import android.net.http.SslError;
 import android.os.Message;
 import android.text.InputType;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -83,6 +84,7 @@ public class NinjaWebViewClient extends WebViewClient {
         return true;
     }
 
+    @SuppressLint("SetJavaScriptEnabled")
     @Override
     public void onPageFinished(WebView view, String url) {
         super.onPageFinished(view, url);
@@ -178,7 +180,7 @@ public class NinjaWebViewClient extends WebViewClient {
                 if (!wasJsEnabled) {
                     settings.setJavaScriptEnabled(false);
                 }
-            }), wasJsEnabled ? 0 : 100);
+            }), wasJsEnabled ? 0 : 150);
         }
 
     }
@@ -307,7 +309,7 @@ public class NinjaWebViewClient extends WebViewClient {
         overflowMessage.setText(message);
         overflowMessage.setVisibility(View.VISIBLE);
         HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogView, view.getTitle(), view.getUrl(), view, message, dialog, true);
-        HelperUtils.setupDialog(context, dialog);
+        Objects.requireNonNull(dialog.getWindow()).setGravity(Gravity.BOTTOM);
         dialog.show();
     }
     @SuppressLint("WebViewClientOnReceivedSslError")
@@ -341,7 +343,7 @@ public class NinjaWebViewClient extends WebViewClient {
         overflowMessage.setVisibility(View.VISIBLE);
 
         HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogView, view.getTitle(), url, view, message, dialog, true);
-        HelperUtils.setupDialog(context, dialog);
+        Objects.requireNonNull(dialog.getWindow()).setGravity(Gravity.BOTTOM);
         dialog.show();
     }
 
@@ -379,7 +381,7 @@ public class NinjaWebViewClient extends WebViewClient {
         if (activity != null) {
             HelperUtils.setupCardView(activity, dialogView, ninjaWebView.getTitle(), ninjaWebView.getUrl(), ninjaWebView, null, dialog, true);
         }
-        HelperUtils.setupDialog(context, dialog);
+        Objects.requireNonNull(dialog.getWindow()).setGravity(Gravity.BOTTOM);
         dialog.show();
     }
 

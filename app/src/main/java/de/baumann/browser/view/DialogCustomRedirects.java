@@ -4,6 +4,7 @@ import android.app.Dialog;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
@@ -83,7 +84,7 @@ public class DialogCustomRedirects extends DialogFragment {
 
         // 6. Dialog erstellen und formatieren
         AlertDialog dialog = builder.create();
-        HelperUtils.setupDialog(requireContext(), dialog);
+        Objects.requireNonNull(dialog.getWindow()).setGravity(Gravity.BOTTOM);
 
         // Klick-Verhalten für "Erstellen" überschreiben
         dialog.setOnShowListener(dI -> {
@@ -138,6 +139,6 @@ public class DialogCustomRedirects extends DialogFragment {
         builder.setView(dialogView);
         AlertDialog dialog = builder.create();
         dialog.show();
-        HelperUtils.setupDialog(requireContext(), dialog);
+        Objects.requireNonNull(dialog.getWindow()).setGravity(Gravity.BOTTOM);
     }
 }

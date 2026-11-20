@@ -6,6 +6,7 @@
     android:layout_height="@dimen/appBar_size"
     android:layout_alignParentBottom="true"
     android:background="?attr/colorSurfaceContainer"
+    android:visibility="gone"
     android:gravity="center_vertical">
 
     <View

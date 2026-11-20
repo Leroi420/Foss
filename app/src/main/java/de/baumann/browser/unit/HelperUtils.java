@@ -30,7 +30,6 @@ import android.content.pm.ShortcutManager;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Color;
-import android.graphics.PorterDuff;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
@@ -47,12 +46,9 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewTreeObserver;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.WebView;
-import android.widget.AbsListView;
 import android.widget.EditText;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
@@ -67,7 +63,6 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
@@ -178,8 +173,8 @@ public class HelperUtils {
         }
     }
 
-    public static void addFilterItems(Activity activity, List<MenuItem> gridList) {
-        if (activity == null || gridList == null) return;
+    public static void addFilterItems(Activity activity, List<MenuItem> itemList) {
+        if (activity == null || itemList == null) return;
         SharedPreferences preferences = getSp(activity);
 
         // R.string.setting_theme_system wurde hier entfernt (jetzt 11 Elemente)
@@ -195,7 +190,7 @@ public class HelperUtils {
             if (preferences.getBoolean("filter_" + suffix, true)) {
                 String defaultColorName = activity.getString(colorResIds[i - 1]);
                 String title = preferences.getString("icon_" + suffix, defaultColorName);
-                gridList.add(new MenuItem(title, 12 - i));
+                itemList.add(new MenuItem(title, 12 - i));
             }
         }
     }
@@ -238,21 +233,6 @@ public class HelperUtils {
             editText.selectAll();
         }, 200);
     }
-
-    public static void setupDialog(Context context, Dialog dialog) {
-        if (dialog == null) return;
-
-        ImageView iv = dialog.findViewById(android.R.id.icon);
-        if (iv != null) {
-            int errorColor = MaterialColors.getColor(context, androidx.appcompat.R.attr.colorError, Color.RED);
-            iv.setColorFilter(errorColor, PorterDuff.Mode.SRC_IN);
-        }
-
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setGravity(Gravity.BOTTOM);
-        }
-    }
-
 
     public static void setHighlightedText(@NonNull Context context, @NonNull TextView tv, @NonNull String textToHighlight) {
         setHighlightedText(context, tv, textToHighlight, null);
@@ -413,7 +393,7 @@ public class HelperUtils {
 
         // 5. Dialog anzeigen
         androidx.appcompat.app.AlertDialog dialog = builder.show();
-        HelperUtils.setupDialog(context, dialog);
+        Objects.requireNonNull(dialog.getWindow()).setGravity(Gravity.BOTTOM);
 
         // 6. Links im Text automatisch klickbar machen
         TextView messageTextView = dialog.findViewById(android.R.id.message);
@@ -494,10 +474,10 @@ public class HelperUtils {
             buttonProfile.setOnClickListener(v -> {
                 if (show) {
                     controller.showDialogFastToggle(domain, onlyURL, buttonProfile);
+                    dismissDialog(dialog);
                 } else {
                     CatToast.show(activity, "It is how it is.", 4);
                 }
-                dismissDialog(dialog);
             });
 
             buttonProfile.setOnLongClickListener(v -> {
@@ -519,74 +499,63 @@ public class HelperUtils {
         if (dialog != null && dialog.isShowing()) dialog.dismiss();
     }
 
-
-    public static void setupDialogDividers(@NonNull final View scrollView, final View topDivider, final View bottomDivider) {
-        if (scrollView instanceof RecyclerView rv) {
-            attachRecyclerViewListener(rv, topDivider, bottomDivider);
-        } else if (scrollView instanceof NestedScrollView nsv) {
-            nsv.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener) (v, x, y, oldX, oldY) ->
-                    updateDividers(v, topDivider, bottomDivider));
-        } else if (scrollView instanceof AbsListView listView) {
-            listView.setOnScrollListener(new AbsListView.OnScrollListener() {
-                @Override public void onScrollStateChanged(AbsListView view, int scrollState) {}
-                @Override public void onScroll(AbsListView view, int first, int visible, int total) {
-                    updateDividers(view, topDivider, bottomDivider);
-                }
-            });
-        } else if (scrollView instanceof ViewGroup container) {
-            RecyclerView internalRv = findRecyclerView(container);
-            if (internalRv != null) {
-                attachRecyclerViewListener(internalRv, topDivider, bottomDivider);
+    public static void setupDialogDividers(@NonNull final View targetView, final View topDivider, final View bottomDivider) {
+        if (targetView instanceof RecyclerView rv) {
+            bindScrollableView(rv, topDivider, bottomDivider);
+        } else if (targetView instanceof NestedScrollView nsv) {
+            bindScrollableView(nsv, topDivider, bottomDivider);
+        } else if (targetView instanceof ViewGroup container) {
+            View scrollable = findScrollableView(container);
+            if (scrollable != null) {
+                bindScrollableView(scrollable, topDivider, bottomDivider);
             } else {
                 container.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
                     @Override
                     public void onLayoutChange(View v, int l, int t, int r, int b, int oL, int oT, int oR, int oB) {
-                        RecyclerView rv = findRecyclerView(container);
-                        if (rv != null) {
+                        View found = findScrollableView(container);
+                        if (found != null) {
                             container.removeOnLayoutChangeListener(this);
-                            setupDialogDividers(rv, topDivider, bottomDivider);
+                            bindScrollableView(found, topDivider, bottomDivider);
                         }
                     }
                 });
             }
         }
-
-        // Initiale Prüfung direkt nach dem Layout-Aufbau
-        scrollView.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-            @Override
-            public void onGlobalLayout() {
-                scrollView.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                View target = (scrollView instanceof ViewGroup vg
-                        && !(scrollView instanceof RecyclerView || scrollView instanceof AbsListView || scrollView instanceof NestedScrollView))
-                        ? Objects.requireNonNullElse(findRecyclerView(vg), scrollView)
-                        : scrollView;
-                updateDividers(target, topDivider, bottomDivider);
-            }
-        });
     }
 
-    private static void attachRecyclerViewListener(RecyclerView rv, View topDivider, View bottomDivider) {
-        rv.addOnScrollListener(new RecyclerView.OnScrollListener() {
-            @Override
-            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                updateDividers(recyclerView, topDivider, bottomDivider);
-            }
-        });
+    private static void bindScrollableView(@NonNull View scrollable, View topDivider, View bottomDivider) {
+        if (scrollable instanceof RecyclerView rv) {
+            rv.addOnScrollListener(new RecyclerView.OnScrollListener() {
+                @Override
+                public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                    updateDividers(recyclerView, topDivider, bottomDivider);
+                }
+            });
+        } else if (scrollable instanceof NestedScrollView nsv) {
+            nsv.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener) (v, x, y, oldX, oldY) ->
+                    updateDividers(v, topDivider, bottomDivider));
+        }
+
+        // Initiale Prüfung & automatische Aktualisierung bei Größen-/Inhaltsänderungen
+        scrollable.addOnLayoutChangeListener((v, l, t, r, b, oL, oT, oR, oB) ->
+                updateDividers(scrollable, topDivider, bottomDivider));
     }
 
-    private static void updateDividers(View scrollView, View topDivider, View bottomDivider) {
-        if (scrollView.getVisibility() != View.VISIBLE) return;
-        toggleDivider(topDivider, scrollView.canScrollVertically(-1));
-        toggleDivider(bottomDivider, scrollView.canScrollVertically(1));
+    private static void updateDividers(@NonNull View scrollable, View topDivider, View bottomDivider) {
+        if (scrollable.getVisibility() != View.VISIBLE) return;
+        toggleDivider(topDivider, scrollable.canScrollVertically(-1));
+        toggleDivider(bottomDivider, scrollable.canScrollVertically(1));
     }
 
-    private static RecyclerView findRecyclerView(ViewGroup viewGroup) {
+    private static View findScrollableView(ViewGroup viewGroup) {
         for (int i = 0; i < viewGroup.getChildCount(); i++) {
             View child = viewGroup.getChildAt(i);
-            if (child instanceof RecyclerView rv) return rv;
+            if (child instanceof RecyclerView || child instanceof NestedScrollView) {
+                return child;
+            }
             if (child instanceof ViewGroup vg) {
-                RecyclerView rv = findRecyclerView(vg);
-                if (rv != null) return rv;
+                View found = findScrollableView(vg);
+                if (found != null) return found;
             }
         }
         return null;
@@ -596,7 +565,8 @@ public class HelperUtils {
         if (divider == null) return;
 
         boolean isShown = Boolean.TRUE.equals(divider.getTag());
-        if (isShown == show && divider.getVisibility() == (show ? View.VISIBLE : View.INVISIBLE)) return;
+        int targetVisibility = show ? View.VISIBLE : View.INVISIBLE;
+        if (isShown == show && divider.getVisibility() == targetVisibility) return;
 
         divider.setTag(show);
         divider.animate().cancel();
@@ -624,8 +594,8 @@ public class HelperUtils {
         return null;
     }
 
-    public static void setupGridRecyclerView(Context context, View dialogView, RecyclerView.Adapter<?> adapter) {
-        final RecyclerView recyclerView = dialogView.findViewById(R.id.recyclerViewGrid);
+    public static void setupRecylerView (Context context, View dialogView, RecyclerView.Adapter<?> adapter) {
+        final RecyclerView recyclerView = dialogView.findViewById(R.id.recyclerView);
         if (recyclerView == null) return;
 
         final View scrollDividerTop = dialogView.findViewById(R.id.scrollDividerTop);
@@ -636,9 +606,8 @@ public class HelperUtils {
 
         final int orientation = context.getResources().getConfiguration().orientation;
         final int spanCount = (orientation == Configuration.ORIENTATION_LANDSCAPE) ? 2 : 1;
-        recyclerView.setLayoutManager(new GridLayoutManager(context, spanCount));
-
         final int topSpacing = context.getResources().getDimensionPixelSize(R.dimen.spacing_medium);
+        recyclerView.setLayoutManager(new GridLayoutManager(context, spanCount));
         recyclerView.addItemDecoration(new RecyclerView.ItemDecoration() {
             @Override
             public void getItemOffsets(@NonNull Rect outRect, @NonNull View view,
@@ -651,4 +620,106 @@ public class HelperUtils {
         });
         recyclerView.setAdapter(adapter);
     }
+
+    public static void attachFastScroller(@NonNull RecyclerView rv) {
+        rv.setVerticalScrollBarEnabled(false);
+
+        final float density = rv.getResources().getDisplayMetrics().density;
+        final int thumbWidth = (int) (6 * density);
+        final int thumbHeight = (int) (48 * density);
+        final int touchWidth = (int) (28 * density);
+        final int marginEnd = (int) (3 * density);
+
+        final int colorIdle = 0xFF757575;
+        final int colorActive = com.google.android.material.color.MaterialColors.getColor(
+                rv, com.google.android.material.R.attr.colorSecondaryContainer, 0xFF6750A4);
+
+        final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        final boolean[] isDragging = {false};
+        final float[] alpha = {0f};
+
+        final android.animation.ValueAnimator fadeAnim = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        fadeAnim.setDuration(180);
+        fadeAnim.addUpdateListener(anim -> {
+            alpha[0] = (float) anim.getAnimatedValue();
+            rv.invalidate();
+        });
+
+        final Runnable hideRunnable = () -> {
+            fadeAnim.setFloatValues(alpha[0], 0f);
+            fadeAnim.start();
+        };
+
+        rv.addItemDecoration(new RecyclerView.ItemDecoration() {
+            @Override
+            public void onDrawOver(@NonNull android.graphics.Canvas c, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+                if (alpha[0] <= 0f && !isDragging[0]) return;
+                int range = parent.computeVerticalScrollRange();
+                int extent = parent.computeVerticalScrollExtent();
+                if (range <= extent) return;
+
+                int offset = parent.computeVerticalScrollOffset();
+                float ratio = (float) offset / (range - extent);
+                float top = ratio * (parent.getHeight() - thumbHeight);
+                float left = parent.getWidth() - thumbWidth - marginEnd;
+
+                paint.setColor(isDragging[0] ? colorActive : colorIdle);
+                paint.setAlpha(isDragging[0] ? 240 : (int) (160 * alpha[0]));
+                c.drawRoundRect(left, top, left + thumbWidth, top + thumbHeight, thumbWidth / 2f, thumbWidth / 2f, paint);
+            }
+        });
+
+        rv.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                if (dy != 0) {
+                    rv.removeCallbacks(hideRunnable);
+                    if (alpha[0] < 1f && !fadeAnim.isRunning()) {
+                        fadeAnim.setFloatValues(alpha[0], 1f);
+                        fadeAnim.start();
+                    }
+                    rv.postDelayed(hideRunnable, 1200);
+                }
+            }
+        });
+
+        rv.addOnItemTouchListener(new RecyclerView.SimpleOnItemTouchListener() {
+            @Override
+            public boolean onInterceptTouchEvent(@NonNull RecyclerView r, @NonNull android.view.MotionEvent e) {
+                if (e.getAction() == android.view.MotionEvent.ACTION_DOWN
+                        && e.getX() >= r.getWidth() - touchWidth
+                        && r.computeVerticalScrollRange() > r.computeVerticalScrollExtent()) {
+                    isDragging[0] = true;
+                    fadeAnim.cancel();
+                    alpha[0] = 1f;
+                    r.removeCallbacks(hideRunnable);
+                    r.invalidate();
+                    return true;
+                }
+                return false;
+            }
+
+            @Override
+            public void onTouchEvent(@NonNull RecyclerView r, @NonNull android.view.MotionEvent e) {
+                if (!isDragging[0]) return;
+                if (e.getAction() == android.view.MotionEvent.ACTION_MOVE) {
+                    int range = r.computeVerticalScrollRange();
+                    int extent = r.computeVerticalScrollExtent();
+                    int maxOffset = range - extent;
+                    if (maxOffset > 0) {
+                        float ratio = Math.max(0f, Math.min(1f, (e.getY() - thumbHeight / 2f) / (r.getHeight() - thumbHeight)));
+                        int targetOffset = (int) (ratio * maxOffset);
+                        int currentOffset = r.computeVerticalScrollOffset();
+                        r.scrollBy(0, targetOffset - currentOffset);
+                    }
+                } else if (e.getAction() == android.view.MotionEvent.ACTION_UP || e.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
+                    isDragging[0] = false;
+                    r.postDelayed(hideRunnable, 1200);
+                    r.invalidate();
+                }
+            }
+        });
+    }
+
+
 }

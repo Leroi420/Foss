@@ -9,6 +9,7 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.util.AttributeSet;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
@@ -386,7 +387,7 @@ public class NinjaWebView extends WebView implements AlbumController  {
 
                 AlertDialog dialogTrack = builderTrack.create();
                 HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogView, HelperUtils.domain(url), url,this, m, dialogTrack, true);
-                HelperUtils.setupDialog(context, dialogTrack);
+                Objects.requireNonNull(dialogTrack.getWindow()).setGravity(Gravity.BOTTOM);
                 dialogTrack.show();
                 dialogTrack.setCancelable(false);
 
@@ -435,7 +436,7 @@ public class NinjaWebView extends WebView implements AlbumController  {
                             builder.setView(dialogEdit);
                             Dialog dialog = builder.create();
                             HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogEdit, HelperUtils.domain(urlToLoad), urlToLoad, this, u, dialog, true);
-                            HelperUtils.setupDialog(context, dialog);
+                            Objects.requireNonNull(dialog.getWindow()).setGravity(Gravity.BOTTOM);
                             dialog.setCancelable(false);
                             dialog.show();
                             HelperUtils.showSoftKeyboard(input);
@@ -443,7 +444,7 @@ public class NinjaWebView extends WebView implements AlbumController  {
                     }
                 });
 
-                HelperUtils.setupGridRecyclerView(context, dialogView, gridAdapter);
+                HelperUtils.setupRecylerView(context, dialogView, gridAdapter);
 
             }
 
@@ -473,7 +474,7 @@ public class NinjaWebView extends WebView implements AlbumController  {
 
             AlertDialog dialog = builder.create();
             HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogView, HelperUtils.domain(url), url, this, context.getString(R.string.toast_unsecured), dialog, true);
-            HelperUtils.setupDialog(context, dialog);
+            Objects.requireNonNull(dialog.getWindow()).setGravity(Gravity.BOTTOM);
             dialog.show();
             dialog.setCancelable(false);
 
@@ -503,7 +504,7 @@ public class NinjaWebView extends WebView implements AlbumController  {
                 }
             });
 
-            HelperUtils.setupGridRecyclerView(context, dialogView, gridAdapter);
+            HelperUtils.setupRecylerView(context, dialogView, gridAdapter);
 
         } else {
             initPreferences(BrowserUnit.queryWrapper(context, urlToLoad));

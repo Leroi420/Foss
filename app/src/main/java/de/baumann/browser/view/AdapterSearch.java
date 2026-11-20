@@ -208,4 +208,19 @@ public class AdapterSearch extends RecyclerView.Adapter<AdapterSearch.SearchView
             return title.hashCode() ^ url.hashCode();
         }
     }
+    public void removeItemByUrl(String url) {
+        if (TextUtils.isEmpty(url)) return;
+
+        // 1. Alle Einträge mit dieser URL aus der Gesamtliste entfernen
+        originalList.removeIf(item -> url.equals(item.getUrl()));
+
+        // 2. Aus der angezeigten Liste entfernen und die Animation auslösen
+        // (Rückwärts iterieren, damit sich Indizes beim Löschen nicht verschieben)
+        for (int i = resultList.size() - 1; i >= 0; i--) {
+            if (url.equals(resultList.get(i).getUrl())) {
+                resultList.remove(i);
+                notifyItemRemoved(i);
+            }
+        }
+    }
 }
