@@ -45,7 +45,7 @@ public class EditTextSwitchPreference extends EditTextPreference {
         if (!hasXmlIcon) {
             boolean isFilter = isFilterPreference();
             if (isFilter) {
-                setIcon(R.drawable.circle_filter);
+                setIcon(R.drawable.icon_circle);
             }
             setIconSpaceReserved(isFilter);
         }
@@ -100,7 +100,7 @@ public class EditTextSwitchPreference extends EditTextPreference {
 
         int filterColor = resolveFilterColor(ctx);
         if (filterColor != 0) {
-            iconView.setImageResource(R.drawable.circle_filter);
+            iconView.setImageResource(R.drawable.icon_circle);
             ImageViewCompat.setImageTintList(iconView, ColorStateList.valueOf(filterColor));
             setIconVisibility(iconView, iconFrame, true);
         } else {

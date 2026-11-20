@@ -102,7 +102,7 @@ public class AdapterMenu extends RecyclerView.Adapter<AdapterMenu.ViewHolder> {
 
             if (filterIndex != 0) {
                 holder.iconImageView.clearColorFilter();
-                Drawable drawable = ContextCompat.getDrawable(context, R.drawable.circle_filter);
+                Drawable drawable = ContextCompat.getDrawable(context, R.drawable.icon_circle);
                 if (drawable != null) {
                     drawable = drawable.mutate();
                     if (drawable instanceof LayerDrawable) {

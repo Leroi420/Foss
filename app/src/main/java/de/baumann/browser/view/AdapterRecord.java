@@ -88,7 +88,7 @@ public class AdapterRecord extends RecyclerView.Adapter<AdapterRecord.RecordView
         int filter = (int) record.getIconColor();
         if (filter >= 1 && filter < resolvedColors.length) {
             holder.iconEnd.clearColorFilter();
-            Drawable drawable = ContextCompat.getDrawable(context, R.drawable.circle_filter);
+            Drawable drawable = ContextCompat.getDrawable(context, R.drawable.icon_circle);
 
             if (drawable != null) {
                 drawable = drawable.mutate();
