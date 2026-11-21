@@ -54,12 +54,13 @@ public class AdapterProfileList extends RecyclerView.Adapter<AdapterProfileList.
 
         holder.deleteEntry.setOnClickListener(v -> {
             if (deleteListener != null) {
-                int currentPos = holder.getAdapterPosition();
+                int currentPos = holder.getBindingAdapterPosition();
                 if (currentPos != RecyclerView.NO_POSITION) {
                     deleteListener.onDeleteClick(v, currentPos, list.get(currentPos));
                 }
             }
         });
+
     }
 
     @Override

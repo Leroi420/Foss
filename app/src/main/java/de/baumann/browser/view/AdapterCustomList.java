@@ -105,9 +105,6 @@ public class AdapterCustomList extends RecyclerView.Adapter<AdapterCustomList.Un
 // ==========================================
         if (adapterType == TYPE_REDIRECTS) {
             if (holder.checkboxRedirect != null) holder.checkboxRedirect.setVisibility(VISIBLE);
-
-            // ÄNDERUNG: Wenn die Mülltonne AUCH bei Redirects da sein soll -> VISIBLE.
-            // Falls sie dort unsichtbar sein sollte, stimmte dein Code, aber das Icon war standardmäßig im XML auf GONE.
             if (holder.remove != null) holder.remove.setVisibility(VISIBLE);
 
             if (holder.checkboxRedirect != null && holder.textGroup != null) {
@@ -116,13 +113,21 @@ public class AdapterCustomList extends RecyclerView.Adapter<AdapterCustomList.Un
                 holder.checkboxRedirect.setOnCheckedChangeListener((buttonView, isChecked) -> sp.edit().putBoolean(current.source(), isChecked).apply());
                 holder.textGroup.setOnClickListener(iV -> showEditDialog(holder, current, sp));
             }
-            holder.itemView.setOnClickListener(null);
+            holder.albumCardView.setOnClickListener(null);
+            holder.albumCardView.setClickable(false);
         } else {
-            if (holder.checkboxRedirect != null) holder.checkboxRedirect.setVisibility(GONE); // Checkbox aus
-            if (holder.remove != null) holder.remove.setVisibility(VISIBLE); // Mülltonne an
+            if (holder.checkboxRedirect != null) holder.checkboxRedirect.setVisibility(GONE);
+            if (holder.remove != null) holder.remove.setVisibility(VISIBLE);
 
             HelperUtils.setHighlightedText(context, holder.target, HelperUtils.domain(current.target()), current.target());
-            holder.itemView.setOnClickListener(v -> handleSearchClick(current));
+
+            // WICHTIG: Listener auf albumCardView setzen, nicht auf itemView!
+            holder.albumCardView.setClickable(true);
+            holder.albumCardView.setOnClickListener(v -> handleSearchClick(current));
+            if (holder.textGroup != null) {
+                holder.textGroup.setOnClickListener(null);
+                holder.textGroup.setClickable(false);
+            }
         }
 
 

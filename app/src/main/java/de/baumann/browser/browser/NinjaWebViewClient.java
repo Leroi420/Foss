@@ -115,74 +115,14 @@ public class NinjaWebViewClient extends WebViewClient {
             String script = BannerBlock.getBannerBlockScriptPageFinished();
             if (script != null) view.evaluateJavascript(script, null);
         }
+    }
 
-        if (view != null) {
-            android.webkit.WebSettings settings = view.getSettings();
-            boolean wasJsEnabled = settings.getJavaScriptEnabled();
-
-            if (!wasJsEnabled) {
-                settings.setJavaScriptEnabled(true);
-            }
-
-            android.util.TypedValue bgValue = new android.util.TypedValue();
-            android.util.TypedValue textValue = new android.util.TypedValue();
-
-            // 1. Highlight-Farbe aus dem aktuellen Theme auslesen (zieht automatisch Day oder Night)
-            view.getContext().getTheme().resolveAttribute(
-                    android.R.attr.textColorHighlight,
-                    bgValue,
-                    true
-            );
-
-            // 2. Passende Schriftfarbe für den Kontrast auslesen
-            view.getContext().getTheme().resolveAttribute(
-                    com.google.android.material.R.attr.colorOnSurface,
-                    textValue,
-                    true
-            );
-
-            int bgColor = (bgValue.resourceId != 0)
-                    ? androidx.core.content.ContextCompat.getColor(view.getContext(), bgValue.resourceId)
-                    : bgValue.data;
-
-            int textColor = (textValue.resourceId != 0)
-                    ? androidx.core.content.ContextCompat.getColor(view.getContext(), textValue.resourceId)
-                    : textValue.data;
-
-            int r = android.graphics.Color.red(bgColor);
-            int g = android.graphics.Color.green(bgColor);
-            int b = android.graphics.Color.blue(bgColor);
-
-            // Textmarkierung: Sattere 55 % Deckkraft
-            String selectionRgba = String.format(java.util.Locale.US, "rgba(%d, %d, %d, 0.55)", r, g, b);
-
-            // Link-Antippen (Tap-Highlight): Gut sichtbare 38 % Deckkraft
-            String tapRgba = String.format(java.util.Locale.US, "rgba(%d, %d, %d, 0.38)", r, g, b);
-
-            String textHex = String.format("#%06X", (0xFFFFFF & textColor));
-
-            // 3. CSS für Textmarkierung UND Link-Antippen erstellen
-            String css = "::selection { background-color: " + selectionRgba + " !important; color: " + textHex + " !important; } " +
-                    "* { -webkit-tap-highlight-color: " + tapRgba + " !important; outline-color: " + tapRgba + " !important; }";
-
-            String js = "(function() {" +
-                    "  var style = document.getElementById('custom-selection-style');" +
-                    "  if (!style) {" +
-                    "    style = document.createElement('style');" +
-                    "    style.id = 'custom-selection-style';" +
-                    "    document.head.appendChild(style);" +
-                    "  }" +
-                    "  style.innerHTML = '" + css + "';" +
-                    "})();";
-
-            // 4. Einfügen und JS bei Bedarf direkt wieder deaktivieren
-            view.postDelayed(() -> view.evaluateJavascript(js, value -> {
-                if (!wasJsEnabled) {
-                    settings.setJavaScriptEnabled(false);
-                }
-            }), wasJsEnabled ? 0 : 150);
+    @Override
+    public void onPageCommitVisible(WebView view, String url) {
+        super.onPageCommitVisible(view, url);
+        if (view instanceof NinjaWebView) {
+            ((NinjaWebView) view).applyCustomSelectionStyle();
         }
-
     }
 
     @Override

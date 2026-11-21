@@ -30,41 +30,49 @@ public class DeleteUtils {
 
         if (cookies) {
             CookieManager cookieManager = CookieManager.getInstance();
-
-            // Whitelist-Logik: Wir durchsuchen die Haupt-SharedPreferences nach Profilen
-            SharedPreferences sharedPrefs = context.getSharedPreferences(context.getPackageName() + "_preferences", Context.MODE_PRIVATE);
+            SharedPreferences sharedPrefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
             Map<String, ?> allEntries = sharedPrefs.getAll();
             Map<String, String> savedCookies = new HashMap<>();
 
             for (Map.Entry<String, ?> entry : allEntries.entrySet()) {
                 String key = entry.getKey();
-                // Prüfen, ob der Schlüssel auf das Profil-Cookie-Muster passt und aktiviert ist
                 if (key.endsWith("_cookies") && entry.getValue() instanceof Boolean && (Boolean) entry.getValue()) {
                     String domainProfile = key.substring(0, key.lastIndexOf("_cookies"));
 
-                    // URL-Format für den CookieManager sicherstellen
-                    String url = domainProfile.startsWith("http") ? domainProfile : "https://" + domainProfile;
+                    // Globale Profile und leere Keys überspringen!
+                    if (domainProfile.equals("profileStandard")
+                            || domainProfile.equals("profileChanged")
+                            || !domainProfile.contains(".")) {
+                        continue;
+                    }
 
+                    String url = domainProfile.startsWith("http") ? domainProfile : "https://" + domainProfile;
                     String cookieStr = cookieManager.getCookie(url);
                     if (cookieStr != null && !cookieStr.isEmpty()) {
-                        savedCookies.put(url, cookieStr);
+                        savedCookies.put(domainProfile, cookieStr);
                     }
                 }
             }
 
-            // Alle Cookies aus dem System entfernen
-            cookieManager.removeAllCookies(null);
-            cookieManager.flush();
+            // WICHTIG: Erst im Callback wiederherstellen, NACHDEM Android fertig gelöscht hat!
+            cookieManager.removeAllCookies(removed -> {
+                for (Map.Entry<String, String> entry : savedCookies.entrySet()) {
+                    String domain = entry.getKey().replaceFirst("^https?://", "");
+                    String url = "https://" + domain;
+                    String[] individualCookies = entry.getValue().split(";");
 
-            // Cookies der erlaubten Profile wiederherstellen
-            for (Map.Entry<String, String> entry : savedCookies.entrySet()) {
-                String[] individualCookies = entry.getValue().split(";");
-                for (String cookie : individualCookies) {
-                    cookieManager.setCookie(entry.getKey(), cookie.trim());
+                    for (String cookie : individualCookies) {
+                        String trimmed = cookie.trim();
+                        if (!trimmed.isEmpty()) {
+                            // Mit domain= und path=/ setzen, damit auch Subdomains (www.) angemeldet bleiben
+                            cookieManager.setCookie(url, trimmed + "; domain=." + domain + "; path=/; Secure");
+                        }
+                    }
                 }
-            }
-            cookieManager.flush();
+                cookieManager.flush();
+            });
         }
+
 
         if (database) {
             WebStorage.getInstance().deleteAllData();

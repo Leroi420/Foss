@@ -3,21 +3,23 @@ package de.baumann.browser.view;
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
-import android.annotation.SuppressLint;
 import android.content.Context;
-import android.graphics.Color;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.TextView;
+
 import androidx.annotation.NonNull;
 import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.RecyclerView;
+
 import java.util.List;
 
 import de.baumann.browser.R;
+import de.baumann.browser.unit.MenuHelper;
 
 public class AdapterMenuSettings extends RecyclerView.Adapter<AdapterMenuSettings.ViewHolder> {
 
@@ -34,47 +36,49 @@ public class AdapterMenuSettings extends RecyclerView.Adapter<AdapterMenuSetting
         return new ViewHolder(view);
     }
 
-    @SuppressLint("DiscouragedApi")
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         MenuItemOverflow item = itemList.get(position);
         Context context = holder.itemView.getContext();
-        String technicalKey = item.getTitle();
-        int stringResId = context.getResources().getIdentifier(technicalKey, "string", context.getPackageName());
 
-        holder.textView.setText(context.getString(stringResId));
+        // Titel und Icon sauber über MenuHelper setzen
+        holder.textView.setText(MenuHelper.getTitle(context, item.getTitle()));
         holder.imageView.setImageResource(item.getIconResId());
-        // 1. WICHTIG: Eventuelle alte Listener entfernen, bevor der Status gesetzt wird
+
+        // 1. Alte Listener entfernen
         holder.checkBox.setVisibility(VISIBLE);
         holder.checkBox.setOnCheckedChangeListener(null);
-        holder.itemView.setOnClickListener(null);
+        holder.rowCardView.setOnClickListener(null);
 
         // 2. Visuellen Status setzen
         holder.checkBox.setChecked(item.isSelected());
-        if (item.isSelected()) {
-            holder.cardView.setCardBackgroundColor(Color.parseColor("#E3F2FD")); // Sanftes Blau
-        } else {
-            holder.cardView.setCardBackgroundColor(Color.WHITE);
-        }
+        updateCardColor(context, holder.rowCardView, item.isSelected());
 
-        // 3. Listener für die Checkbox (falls direkt auf das Häkchen getippt wird)
+        // 3. Listener für die Checkbox
         holder.checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
             item.setSelected(isChecked);
-            // Hintergrundfarbe der Karte sofort anpassen
-            if (isChecked) {
-                holder.cardView.setCardBackgroundColor(Color.parseColor("#E3F2FD"));
-            } else {
-                holder.cardView.setCardBackgroundColor(Color.WHITE);
-            }
+            updateCardColor(context, holder.rowCardView, isChecked);
         });
 
-        // 4. Listener für die gesamte Zeile (schaltet den Status um)
-        holder.itemView.setOnClickListener(v -> {
+        // 4. Listener auf die gesamte Karte (item_CardViewItem) legen
+        holder.rowCardView.setClickable(true);
+        holder.rowCardView.setOnClickListener(v -> {
             boolean nextState = !item.isSelected();
             item.setSelected(nextState);
-            // Nutzt die aktuelle Position des ViewHolders für ein sauberes UI-Update
-            notifyItemChanged(holder.getBindingAdapterPosition());
+            int currentPos = holder.getBindingAdapterPosition();
+            if (currentPos != RecyclerView.NO_POSITION) {
+                notifyItemChanged(currentPos);
+            }
         });
+    }
+
+    private void updateCardColor(Context context, CardView cardView, boolean isSelected) {
+        TypedValue typedValue = new TypedValue();
+        int colorAttr = isSelected
+                ? com.google.android.material.R.attr.colorSecondaryContainer
+                : com.google.android.material.R.attr.colorSurfaceContainerHighest;
+        context.getTheme().resolveAttribute(colorAttr, typedValue, true);
+        cardView.setCardBackgroundColor(typedValue.data);
     }
 
     @Override
@@ -86,17 +90,19 @@ public class AdapterMenuSettings extends RecyclerView.Adapter<AdapterMenuSetting
         final TextView textView;
         final ImageView imageView;
         final CheckBox checkBox;
-        final CardView cardView;
+        final CardView rowCardView;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             textView = itemView.findViewById(R.id.titleView);
             imageView = itemView.findViewById(R.id.icon_start);
             checkBox = itemView.findViewById(R.id.item_checkBox);
-            cardView = itemView.findViewById(R.id.item_cardView);
+            rowCardView = itemView.findViewById(R.id.item_CardViewItem);
 
             TextView tv = itemView.findViewById(R.id.dateView);
-            tv.setVisibility(GONE);
+            if (tv != null) {
+                tv.setVisibility(GONE);
+            }
         }
     }
 }

@@ -131,6 +131,7 @@ import de.baumann.browser.database.RecordAction;
 import de.baumann.browser.database.RecordUnit;
 import de.baumann.browser.unit.CustomItemsUtils;
 import de.baumann.browser.unit.HelperUtils;
+import de.baumann.browser.unit.MenuHelper;
 import de.baumann.browser.view.AdapterTabs;
 import de.baumann.browser.view.CatToast;
 import de.baumann.browser.view.DialogCustomRedirects;
@@ -2673,7 +2674,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         });
 
         // 3. Menü und Erststart-Einstellungen
-        HelperUtils.initAndLoadMenu(this);
+        MenuHelper.loadMenuList(this);
 
         if ("no".equals(Objects.requireNonNull(sp.getString("saved_key_ok", "no")))) {
             sp.edit().putString("saved_key_ok", "yes")

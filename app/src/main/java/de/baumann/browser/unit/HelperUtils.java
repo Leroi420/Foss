@@ -66,7 +66,6 @@ import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -76,13 +75,11 @@ import java.util.regex.Pattern;
 
 import de.baumann.browser.R;
 import de.baumann.browser.activity.BrowserActivity;
-import de.baumann.browser.activity.Settings_Menu;
 import de.baumann.browser.browser.BrowserController;
 import de.baumann.browser.browser.List_standard;
 import de.baumann.browser.database.FaviconHelper;
 import de.baumann.browser.view.CatToast;
 import de.baumann.browser.view.MenuItem;
-import de.baumann.browser.view.MenuItemOverflow;
 import de.baumann.browser.view.NinjaWebView;
 import de.baumann.browser.view.DialogWebsiteInfo;
 
@@ -275,75 +272,10 @@ public class HelperUtils {
         tv.setText(wordToSpan, TextView.BufferType.SPANNABLE);
     }
 
-
     private static int resolveThemeColor(Context context, int attributeResId) {
         TypedValue typedValue = new TypedValue();
         context.getTheme().resolveAttribute(attributeResId, typedValue, true);
         return typedValue.data;
-    }
-
-    public static void initAndLoadMenu(Context context) {
-        SharedPreferences sharedPreferences = context.getSharedPreferences(Settings_Menu.PREF_NAME, Context.MODE_PRIVATE);
-        String jsonString = sharedPreferences.getString(Settings_Menu.KEY_LIST, null);
-        List<MenuItemOverflow> list = new ArrayList<>();
-
-        if (jsonString != null) {
-            try {
-                org.json.JSONArray jsonArray = new org.json.JSONArray(jsonString);
-                for (int i = 0; i < jsonArray.length(); i++) {
-                    org.json.JSONObject jsonObject = jsonArray.getJSONObject(i);
-                    list.add(new MenuItemOverflow(
-                            jsonObject.optString("title", ""),
-                            jsonObject.optInt("iconResId", 0),
-                            jsonObject.optBoolean("isSelected", true)
-                    ));
-                }
-            } catch (org.json.JSONException e) {
-                android.util.Log.e("SettingsMenu", "Fehler beim Initialisieren der Liste", e);
-                list.clear();
-            }
-        }
-
-        if (list.isEmpty()) {
-            // SPRACHSICHER: Wir speichern die festen XML-String-Keys statt den übersetzten Texten!
-            list.add(new MenuItemOverflow("menu_openFav", R.drawable.icon_fav, true));
-            list.add(new MenuItemOverflow("menu_fav", R.drawable.icon_fav_plus, true));
-            list.add(new MenuItemOverflow("main_menu_new_tabOpen", R.drawable.icon_tab_plus, true));
-            list.add(new MenuItemOverflow("main_menu_new_tab", R.drawable.icon_tab_background, true));
-            list.add(new MenuItemOverflow("menu_closeTab", R.drawable.icon_tab_remove, true));
-            list.add(new MenuItemOverflow("menu_other_searchSite", R.drawable.icon_search_site, true));
-            list.add(new MenuItemOverflow("menu_reload", R.drawable.icon_refresh, true));
-            list.add(new MenuItemOverflow("menu_share_link", R.drawable.icon_share, true));
-            list.add(new MenuItemOverflow("menu_shareClipboard", R.drawable.icon_clipboard, true));
-            list.add(new MenuItemOverflow("dialog_postOnWebsite", R.drawable.icon_post, true));
-            list.add(new MenuItemOverflow("menu_save_bookmark", R.drawable.icon_bookmark, true));
-            list.add(new MenuItemOverflow("menu_save_pdf", R.drawable.icon_file, true));
-            list.add(new MenuItemOverflow("menu_save_as", R.drawable.icon_menu_save, true));
-            list.add(new MenuItemOverflow("menu_shareOpenWith", R.drawable.icon_share_open_with, true));
-            list.add(new MenuItemOverflow("menu_sc", R.drawable.icon_home, true));
-            list.add(new MenuItemOverflow("menu_download", R.drawable.icon_download, true));
-            list.add(new MenuItemOverflow("setting_label", R.drawable.icon_settings, true));
-            list.add(new MenuItemOverflow("menu_restart", R.drawable.icon_restart, true));
-            list.add(new MenuItemOverflow("menu_quit", R.drawable.icon_close, true));
-            list.add(new MenuItemOverflow("menu_edit", R.drawable.icon_edit, true));
-            list.add(new MenuItemOverflow("menu_delete", R.drawable.icon_delete, true));
-            list.add(new MenuItemOverflow("menu_delete_entry", R.drawable.icon_delete_alt, true));
-            list.add(new MenuItemOverflow("app_help", R.drawable.icon_help, true));
-
-            try {
-                org.json.JSONArray jsonArray = new org.json.JSONArray();
-                for (MenuItemOverflow item : list) {
-                    org.json.JSONObject jsonObject = new org.json.JSONObject();
-                    jsonObject.put("title", item.getTitle());
-                    jsonObject.put("iconResId", item.getIconResId());
-                    jsonObject.put("isSelected", item.isSelected());
-                    jsonArray.put(jsonObject);
-                }
-                sharedPreferences.edit().putString(Settings_Menu.KEY_LIST, jsonArray.toString()).apply();
-            } catch (org.json.JSONException e) {
-                android.util.Log.e("SettingsMenu", "Fehler beim Speichern der Defaults", e);
-            }
-        }
     }
 
     public static void showCustomMaterialDialogWithTwoActions(
@@ -720,6 +652,4 @@ public class HelperUtils {
             }
         });
     }
-
-
 }

@@ -15,8 +15,6 @@
         android:layout_width="match_parent"
         android:layout_height="?android:attr/listPreferredItemHeightSmall"
         android:minHeight="?android:attr/listPreferredItemHeightSmall"
-        android:clickable="true"
-        android:focusable="true"
         app:cardCornerRadius="@dimen/spacing_large">
 
     <RelativeLayout
