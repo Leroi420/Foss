@@ -1483,7 +1483,8 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                         newIcon = 0;
                         HelperUtils.setFilterIcons(context, ib_icon, newIcon);
                         dialog.dismiss();
-                    });
+                    })
+                    .setNegativeButton(R.string.app_cancel, (dialog, which) -> dialog.dismiss());
 
             final AlertDialog dialogFilter = builderFilter.create();
             Objects.requireNonNull(dialogFilter.getWindow()).setGravity(Gravity.BOTTOM);

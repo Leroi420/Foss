@@ -78,9 +78,9 @@
                     android:id="@+id/menu_progress_bar"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="?attr/colorSurfaceContainer"
+                    android:background="?attr/colorSecondaryContainer"
                     app:indicatorColor="?attr/colorSecondary"
-                    app:trackColor="?attr/colorSecondaryContainer"
+                    app:trackColor="?attr/colorSurfaceContainerHigh"
                     app:indicatorSize="20dp"
                     app:trackThickness="@dimen/spacing_xsmall"/>
 
