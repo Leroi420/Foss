@@ -1,11 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="adblock_list_standard">Standardne (HaGeZi Light – Soovitatav)</string>
+    <string name="adblock_list_strict">Range (HaGeZi Pro – Maksimaalne kaitse)</string>
+    <string name="adblock_list_classic">Klassikaline (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">Kohandatud URL…</string>
+
+    <string name="permission_camera">Kaamera</string>
+    <string name="permission_mic">Mikrofon</string>
+    <string name="permission_disabled">Praeguses profiilis keelatud.</string>
+    <string name="tracking">Eemalda jälgimisparameetrid</string>
+
+    <string name="setting_title_profiles_permissions">Saidi õigused</string>
+    <string name="setting_title_profiles_storage">Küpsised ja saidi andmed</string>
+    <string name="setting_title_profiles_content">Sisu ja kuva</string>
+
     <string name="app_never">Mitte kunagi</string>
     <string name="app_always">Alati</string>
     <string name="app_session">… selles sessioonis?</string>
     <string name="app_name">FOSS Brauser</string>
     <string name="app_ok">Sobib</string>
-    <string name="app_no">Ei</string>
     <string name="app_help">Abiteave</string>
     <string name="app_cancel">Katkesta</string>
     <string name="app_done">Valmis</string>
@@ -14,7 +27,6 @@
     <string name="app_error_save">Juba salvestatud.</string>
     <string name="app_permission">Selle funktsionaalsuse kasutamiseks pead lubama vajalikud õigused.</string>
     <string name="app_permission_notification">Teavitused</string>
-    <string name="list_empty">Tühi loend</string>
     <string name="album_title_bookmarks">Järjehoidjad</string>
     <string name="album_title_history">Ajalugu</string>
     <string name="album_title_tab">Avatud vahekaardid</string>
@@ -61,7 +73,6 @@
     <string name="setting_label">Seadistused</string>
     <string name="setting_title_browser">Brauseri seadistused</string>
     <string name="setting_title_search_engine">Otsingumootor</string>
-    <string name="setting_title_trackingURL">Jälitavate võrguaadresside hüpikaken</string>
     <string name="setting_title_font">Kirjatüübi suurus</string>
     <string name="setting_title_savedWebSites">Salvestatud veebisaidid</string>
     <string name="setting_title_dom">DOM-i andmeruum</string>
@@ -70,7 +81,6 @@
     <string name="color_lime">Laimiroheline</string>
     <string name="main_omnibox_input_hint">Otsi midagi oder sisesta võrguaadress</string>
     <string name="dialog_content_ssl_error">Selle veebisaidi sertifikaat pole usaldusväärne. Kas jätkame ikkagi?</string>
-    <string name="dialog_tracking">Ilmselt on tegemist jälitava võrguaadressiga. Eemaldan jälitava osa:</string>
     <string name="privacy_redirect_title">Ümbersuunamised</string>
     <string name="dialog_URL_hint">Võrguaadress:</string>
     <string name="setting_title_deny_cookie_banners">Saitide küpsiseteavituste blokeerija</string>
@@ -84,7 +94,6 @@
     <string name="setting_title_profiles_standard_always">Kasuta uute domeenide ja vahekaartide puhul standardprofiili.</string>
     <string name="setting_title_profiles_dataUsage">Andmekasutus</string>
     <string name="target">Siht</string>
-    <string name="setting_title_profiles_Security">Turvalisus</string>
     <string name="setting_title_images">Pildid</string>
     <string name="setting_title_cookie">Küpsised</string>
     <string name="setting_title_cookie_thirdParty">Kolmandate osapoolte küpsised</string>

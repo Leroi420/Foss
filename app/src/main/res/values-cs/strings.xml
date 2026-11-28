@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <string name="adblock_list_standard">Standardní (HaGeZi Light – Doporučeno)</string>
+    <string name="adblock_list_strict">Přísný (HaGeZi Pro – Maximální ochrana)</string>
+    <string name="adblock_list_classic">Klasický (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">Vlastní URL…</string>
+
+    <string name="permission_camera">Kamera</string>
+    <string name="permission_mic">Mikrofon</string>
+    <string name="permission_disabled">V aktuálním profilu zakázáno.</string>
+    <string name="tracking">Odstranit sledovací parametry</string>
+
+    <string name="setting_title_profiles_permissions">Oprávnění webu</string>
+    <string name="setting_title_profiles_storage">Soubory cookie a data webů</string>
+    <string name="setting_title_profiles_content">Obsah a zobrazení</string>
+
     <string name="app_name">FOSS Browser</string>
     <string name="app_ok">OK</string>
     <string name="app_help">Nápověda</string>
@@ -7,7 +22,6 @@
     <string name="app_done">Hotovo</string>
     <string name="app_error">Chyba</string>
     <string name="app_permission">Chcete-li použít tuto funkci, musíte udělit oprávnění. Poté aplikaci restartujte.</string>
-    <string name="list_empty">Seznam je prázdný</string>
     <string name="album_title_bookmarks">Záložky</string>
     <string name="album_title_history">Historie</string>
     <string name="album_title_tab">Otevřené karty</string>
@@ -62,7 +76,6 @@
     <string name="setting_title_profiles_standard">Standardní</string>
     <string name="setting_title_profiles_dataUsage">Využití dat</string>
     <string name="setting_title_profiles_privacy">Soukromí</string>
-    <string name="setting_title_profiles_Security">Zabezpečení</string>
     <string name="setting_title_images">Obrázky</string>
     <string name="setting_title_cookie">Cookies</string>
     <string name="setting_title_javascript_popUp">Vyskakovací okna</string>
@@ -130,9 +143,6 @@
     <string name="app_intro_b">Aktuálně otevřená webová stránka je WIKI prohlížeče FOSS. Tato stránka je také uložena jako první záložka. Na WIKI najdete užitečné tipy a odkazy.</string>
     <string name="setting_title_deny_cookie_banners">Blokátor bannerů cookie</string>
     <string name="dialog_sortDomain">Třídit podle domény</string>
-    <string name="dialog_tracking">Možná adresa URL pro sledování. Odstranění sledovací části:</string>
-    <string name="app_no">Ne</string>
-    <string name="setting_title_trackingURL">Vyskakovací okno Tracking-URL</string>
     <string name="app_never">Nikdy</string>
     <string name="app_always">Vždy</string>
     <string name="app_session">… v probíhajícím zasedání?</string>

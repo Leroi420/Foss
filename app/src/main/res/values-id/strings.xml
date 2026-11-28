@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="adblock_list_standard">Standar (HaGeZi Light – Disarankan)</string>
+    <string name="adblock_list_strict">Ketat (HaGeZi Pro – Perlindungan Maksimal)</string>
+    <string name="adblock_list_classic">Klasik (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">URL Kustom…</string>
+
+    <string name="permission_camera">Kamera</string>
+    <string name="permission_mic">Mikrofon</string>
+    <string name="permission_disabled">Dinonaktifkan di profil saat ini.</string>
+    <string name="tracking">Hapus parameter pelacakan</string>
+
+    <string name="setting_title_profiles_permissions">Izin situs</string>
+    <string name="setting_title_profiles_storage">Cookie &amp; data situs</string>
+    <string name="setting_title_profiles_content">Konten &amp; tampilan</string>
+
     <string name="app_name">FOSS Browser</string>
     <string name="app_ok">Oke</string>
     <string name="app_help">Bantuan</string>
@@ -7,7 +21,6 @@
     <string name="app_done">Selesai</string>
     <string name="app_error">Kesalahan</string>
     <string name="app_permission">Anda harus memberikan izin untuk menggunakan fitur ini.</string>
-    <string name="list_empty">Daftar Kosong</string>
     <string name="album_title_bookmarks">Penanda</string>
     <string name="album_title_history">Riwayat</string>
     <string name="album_title_tab">Tab Terbuka</string>
@@ -61,7 +74,6 @@
     <string name="setting_title_profiles_standard">Standar</string>
     <string name="setting_title_profiles_dataUsage">Penggunaan data</string>
     <string name="setting_title_profiles_privacy">Privasi</string>
-    <string name="setting_title_profiles_Security">Keamanan</string>
     <string name="setting_title_images">Gambar</string>
     <string name="setting_title_cookie">Cookie</string>
     <string name="setting_title_javascript_popUp">Pop-up</string>
@@ -130,9 +142,6 @@
     <string name="app_error_save">Sudah disimpan.</string>
     <string name="setting_title_deny_cookie_banners">Pemblokir Banner Cookie</string>
     <string name="dialog_sortDomain">Urutkan berdasarkan domain</string>
-    <string name="dialog_tracking">Kemungkinan URL pelacakan. Hapus bagian pelacakan:</string>
-    <string name="setting_title_trackingURL">Pop-up URL pelacakan</string>
-    <string name="app_no">Tidak</string>
     <string name="app_never">Tidak pernah</string>
     <string name="app_always">Selalu</string>
     <string name="app_session">… dalam sesi saat ini?</string>

@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="adblock_list_standard">Standard (HaGeZi Light – Recommandé)</string>
+    <string name="adblock_list_strict">Strict (HaGeZi Pro – Protection maximale)</string>
+    <string name="adblock_list_classic">Classique (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">URL personnalisée…</string>
+
+    <string name="permission_camera">Caméra</string>
+    <string name="permission_mic">Microphone</string>
+    <string name="permission_disabled">Désactivé dans le profil actuel.</string>
+    <string name="tracking">Supprimer les paramètres de suivi</string>
+
+    <string name="setting_title_profiles_permissions">Autorisations du site</string>
+    <string name="setting_title_profiles_storage">Cookies et données de site</string>
+    <string name="setting_title_profiles_content">Contenu et affichage</string>
+
     <string name="app_name">FOSS Browser</string>
     <string name="app_ok">OK</string>
     <string name="app_help">Aide</string>
@@ -7,7 +21,6 @@
     <string name="app_done">Fait</string>
     <string name="app_error">Erreur</string>
     <string name="app_permission">Pour utiliser cette fonctionnalité, vous devez accorder la permission.</string>
-    <string name="list_empty">Liste vide</string>
     <string name="album_title_bookmarks">Signets</string>
     <string name="album_title_history">Historique</string>
     <string name="album_title_tab">Onglets ouverts</string>
@@ -62,7 +75,6 @@
     <string name="setting_title_profiles_standard">Standard</string>
     <string name="setting_title_profiles_dataUsage">Utilisation des données</string>
     <string name="setting_title_profiles_privacy">Vie privée</string>
-    <string name="setting_title_profiles_Security">Sécurité</string>
     <string name="setting_title_images">Images</string>
     <string name="setting_title_cookie">Cookies</string>
     <string name="setting_title_javascript_popUp">Fenêtres contextuelles</string>
@@ -130,9 +142,6 @@
     <string name="app_intro_a">Merci d\'utiliser FOSS Browser!</string>
     <string name="setting_title_deny_cookie_banners">Bloqueur de bannières de cookies</string>
     <string name="dialog_sortDomain">Trier par domaine</string>
-    <string name="dialog_tracking">URL de suivi possible. Supprimer la partie \"tracking\" :</string>
-    <string name="setting_title_trackingURL">Fenêtre contextuelle de suivi de l\'URL</string>
-    <string name="app_no">Non</string>
     <string name="app_always">Toujours</string>
     <string name="app_session">… dans la session en cours ?</string>
     <string name="app_never">Jamais</string>

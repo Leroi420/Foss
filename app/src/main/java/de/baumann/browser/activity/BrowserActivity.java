@@ -47,6 +47,7 @@ import android.text.TextWatcher;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -239,7 +240,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             }
         } else {
             callback.onPermissionResult(false);
-            String text = name + ": " + getString(R.string.permission_diabled);
+            String text = name + ": " + getString(R.string.permission_disabled);
             CatToast.show(context, text, 2);
         }
     }
@@ -1780,7 +1781,8 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         final boolean isWhite = listStandard.isWhite(url);
 
         // 2. Dialog initialisieren und anzeigen
-        final View dialogView = View.inflate(context, R.layout.dialog_fast_toggle, null);
+        final MaterialAlertDialogBuilder builderFastToggle = new MaterialAlertDialogBuilder(context);
+        final View dialogView = LayoutInflater.from(builderFastToggle.getContext()).inflate(R.layout.dialog_fast_toggle, null);
 
         final View scrollDividerTop = dialogView.findViewById(R.id.scrollDividerTop);
         final View scrollDividerBottom = dialogView.findViewById(R.id.scrollDividerBottom);
@@ -1790,7 +1792,6 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         assert null != scrollDividerBottom;
         HelperUtils.setupDialogDividers(scrollView, scrollDividerTop, scrollDividerBottom);
 
-        final MaterialAlertDialogBuilder builderFastToggle = new MaterialAlertDialogBuilder(context);
         builderFastToggle.setView(dialogView);
         final AlertDialog dialogFastToggle = builderFastToggle.create();dialogFastToggle.setOnDismissListener(dialogInterface -> setProfileIcon(floatingActionButton, url));
         dialogFastToggle.show();
@@ -1801,6 +1802,14 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         final Button ib_delete = dialogView.findViewById(R.id.ib_delete);
         final ImageView icon_standard = dialogView.findViewById(R.id.icon_standard);
         final RelativeLayout checkbox_reset = dialogView.findViewById(R.id.checkbox_reset);
+
+        // Icons für die Buttons direkt im Code setzen
+        ((com.google.android.material.button.MaterialButton) ib_save).setIconResource(R.drawable.icon_menu_save);
+        ((com.google.android.material.button.MaterialButton) ib_delete).setIconResource(R.drawable.icon_delete);
+        ((com.google.android.material.button.MaterialButton) dialogView.findViewById(R.id.ib_reload)).setIconResource(R.drawable.icon_refresh);
+        ((com.google.android.material.button.MaterialButton) dialogView.findViewById(R.id.ib_settings)).setIconResource(R.drawable.icon_settings);
+        ((com.google.android.material.button.MaterialButton) dialogView.findViewById(R.id.button_help)).setIconResource(R.drawable.icon_help);
+        ((com.google.android.material.button.MaterialButton) dialogView.findViewById(R.id.item_checkBox)).setIconResource(R.drawable.icon_redirect);
 
         HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogView, title, url, ninjaWebView, null, dialogFastToggle, false);
         Objects.requireNonNull(dialogFastToggle.getWindow()).setGravity(Gravity.BOTTOM);

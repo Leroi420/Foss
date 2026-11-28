@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="adblock_list_standard">Tiêu chuẩn (HaGeZi Light – Khuyên dùng)</string>
+    <string name="adblock_list_strict">Nghiêm ngặt (HaGeZi Pro – Bảo vệ tối đa)</string>
+    <string name="adblock_list_classic">Cổ điển (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">URL tùy chỉnh…</string>
+
+    <string name="permission_camera">Máy ảnh</string>
+    <string name="permission_mic">Micrô</string>
+    <string name="permission_disabled">Đã tắt trong hồ sơ hiện tại.</string>
+    <string name="tracking">Xóa tham số theo dõi</string>
+
+    <string name="setting_title_profiles_permissions">Quyền của trang web</string>
+    <string name="setting_title_profiles_storage">Cookie và dữ liệu trang web</string>
+    <string name="setting_title_profiles_content">Nội dung và hiển thị</string>
+
     <string name="app_name">FOSS Browser</string>
     <string name="app_ok">OK</string>
     <string name="app_help">Trợ giúp</string>
@@ -7,7 +21,6 @@
     <string name="app_done">Xong</string>
     <string name="app_error">Lỗi</string>
     <string name="app_permission">Bạn phải cấp quyền để sử dụng tính năng này.</string>
-    <string name="list_empty">Danh sách trống</string>
     <string name="album_title_bookmarks">Dấu trang</string>
     <string name="album_title_history">Lịch sử</string>
     <string name="album_title_tab">Tab đang mở</string>
@@ -61,7 +74,6 @@
     <string name="setting_title_profiles_standard">Tiêu chuẩn</string>
     <string name="setting_title_profiles_dataUsage">Sử dụng dữ liệu</string>
     <string name="setting_title_profiles_privacy">Quyền riêng tư</string>
-    <string name="setting_title_profiles_Security">Bảo mật</string>
     <string name="setting_title_images">Hình ảnh</string>
     <string name="setting_title_cookie">Cookie</string>
     <string name="setting_title_javascript_popUp">Cửa sổ bật lên</string>
@@ -123,7 +135,6 @@
     <string name="app_always">Luôn luôn</string>
     <string name="app_restart">Khi khởi động lại</string>
     <string name="app_session">… trong phiên hiện tại?</string>
-    <string name="app_no">Không</string>
     <string name="app_error_copy">Vui lòng chọn và sao chép văn bản thủ công</string>
     <string name="app_error_save">Đã lưu.</string>
     <string name="app_permission_notification">Thông báo</string>
@@ -131,9 +142,7 @@
     <string name="menu_shareOpenWith">Mở bằng …</string>
     <string name="dialog_sortDomain">Sắp xếp theo tên miền</string>
     <string name="dialog_backGround">Mở liên kết trong nền …</string>
-    <string name="dialog_tracking">Có thể là URL theo dõi. Xóa phần theo dõi:</string>
     <string name="setting_title_deny_cookie_banners">Trình chặn biểu ngữ cookie</string>
-    <string name="setting_title_trackingURL">Cửa sổ bật lên URL theo dõi</string>
     <string name="setting_title_savedWebSites">Trang web đã lưu</string>
     <string name="setting_title_dynColors">Màu động</string>
     <string name="privacy_redirect_use">Sử dụng chuyển hướng</string>

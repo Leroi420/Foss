@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="adblock_list_standard">Standaard (HaGeZi Light – Aanbevolen)</string>
+    <string name="adblock_list_strict">Strikt (HaGeZi Pro – Maximale bescherming)</string>
+    <string name="adblock_list_classic">Klassiek (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">Aangepaste URL…</string>
+
+    <string name="permission_camera">Camera</string>
+    <string name="permission_mic">Microfoon</string>
+    <string name="permission_disabled">Uitgeschakeld in het huidige profiel.</string>
+    <string name="tracking">Trackingparameters verwijderen</string>
+
+    <string name="setting_title_profiles_permissions">Sitemachtigingen</string>
+    <string name="setting_title_profiles_storage">Cookies en sitegegevens</string>
+    <string name="setting_title_profiles_content">Inhoud en weergave</string>
+
     <string name="app_name">FOSS Browser</string>
     <string name="app_ok">OK</string>
     <string name="app_help">Help</string>
@@ -7,7 +21,6 @@
     <string name="app_done">Gereed</string>
     <string name="app_error">Fout</string>
     <string name="app_permission">Je moet toestemming verlenen om deze functie te gebruiken.</string>
-    <string name="list_empty">Lege lijst</string>
     <string name="album_title_bookmarks">Bladwijzers</string>
     <string name="album_title_history">Geschiedenis</string>
     <string name="album_title_tab">Geopende tabbladen</string>
@@ -62,7 +75,6 @@
     <string name="setting_title_profiles_standard">Standaard</string>
     <string name="setting_title_profiles_dataUsage">Gegevensverbruik</string>
     <string name="setting_title_profiles_privacy">Privacy</string>
-    <string name="setting_title_profiles_Security">Beveiliging</string>
     <string name="setting_title_images">Afbeeldingen</string>
     <string name="setting_title_cookie">Cookies</string>
     <string name="setting_title_javascript_popUp">Pop-ups</string>
@@ -130,9 +142,6 @@
     <string name="app_intro_b">De momenteel geopende website is de WIKI van FOSS Browser. Deze site is ook opgeslagen als je eerste bladwijzer. Op de WIKI kun je handige tips en links vinden.</string>
     <string name="dialog_sortDomain">Sorteren op domein</string>
     <string name="setting_title_deny_cookie_banners">Cookiebannerblokkering</string>
-    <string name="dialog_tracking">Mogelijke tracking-URL. Trackinggedeelte verwijderen:</string>
-    <string name="app_no">Nee</string>
-    <string name="setting_title_trackingURL">Pop-up voor tracking-URL</string>
     <string name="app_never">Nooit</string>
     <string name="app_always">Altijd</string>
     <string name="app_session">… in de huidige sessie?</string>

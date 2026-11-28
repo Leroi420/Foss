@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="adblock_list_standard">Standardowy (HaGeZi Light – Zalecane)</string>
+    <string name="adblock_list_strict">Restrykcyjny (HaGeZi Pro – Maksymalna ochrona)</string>
+    <string name="adblock_list_classic">Klasyczny (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">Niestandardowy adres URL…</string>
+
+    <string name="permission_camera">Aparat</string>
+    <string name="permission_mic">Mikrofon</string>
+    <string name="permission_disabled">Wyłączone w bieżącym profilu.</string>
+    <string name="tracking">Usuń parametry śledzące</string>
+
+    <string name="setting_title_profiles_permissions">Uprawnienia witryny</string>
+    <string name="setting_title_profiles_storage">Pliki cookie i dane witryn</string>
+    <string name="setting_title_profiles_content">Treść i wyświetlanie</string>
+
     <string name="app_name">FOSS Browser</string>
     <string name="app_ok">OK</string>
     <string name="app_help">Pomoc</string>
@@ -7,7 +21,6 @@
     <string name="app_done">Gotowe</string>
     <string name="app_error">Błąd</string>
     <string name="app_permission">Musisz udzielić uprawnienia, aby korzystać z tej funkcji.</string>
-    <string name="list_empty">Pusta lista</string>
     <string name="album_title_bookmarks">Zakładki</string>
     <string name="album_title_history">Historia</string>
     <string name="album_title_tab">Otwarte karty</string>
@@ -62,7 +75,6 @@
     <string name="setting_title_profiles_standard">Standardowy</string>
     <string name="setting_title_profiles_dataUsage">Użycie danych</string>
     <string name="setting_title_profiles_privacy">Prywatność</string>
-    <string name="setting_title_profiles_Security">Bezpieczeństwo</string>
     <string name="setting_title_images">Obrazy</string>
     <string name="setting_title_cookie">Pliki cookie</string>
     <string name="setting_title_javascript_popUp">Wyskakujące okna</string>
@@ -130,9 +142,6 @@
     <string name="menu_shareOpenWith">Otwórz za pomocą …</string>
     <string name="dialog_sortDomain">Sortuj według domeny</string>
     <string name="setting_title_deny_cookie_banners">Blokowanie banerów cookie</string>
-    <string name="dialog_tracking">Możliwy adres URL śledzenia. Usuń część śledzącą:</string>
-    <string name="app_no">Nie</string>
-    <string name="setting_title_trackingURL">Wyskakujące okno śledzenia URL</string>
     <string name="app_always">Zawsze</string>
     <string name="app_never">Nigdy</string>
     <string name="app_session">… w bieżącej sesji?</string>

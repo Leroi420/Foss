@@ -1,12 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="adblock_list_standard">標準 (HaGeZi Light – 推薦)</string>
+    <string name="adblock_list_strict">嚴格 (HaGeZi Pro – 最大保護)</string>
+    <string name="adblock_list_classic">經典 (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">自訂 URL…</string>
+
+    <string name="permission_camera">相機</string>
+    <string name="permission_mic">麥克風</string>
+    <string name="permission_disabled">在目前設定檔中已停用。</string>
+    <string name="tracking">移除追蹤參數</string>
+
+    <string name="setting_title_profiles_permissions">網站權限</string>
+    <string name="setting_title_profiles_storage">Cookie 與網站資料</string>
+    <string name="setting_title_profiles_content">內容與顯示</string>
+
     <string name="app_name">FOSS Browser</string>
     <string name="app_ok">確定</string>
     <string name="app_help">說明</string>
     <string name="app_done">完成</string>
     <string name="app_error">錯誤</string>
     <string name="app_permission">您必須授予權限才能使用此功能。</string>
-    <string name="list_empty">清單為空</string>
     <string name="album_title_tab">已開啟的分頁</string>
     <string name="create_new">新增</string>
     <string name="color_red">紅色</string>
@@ -54,7 +67,6 @@
     <string name="setting_title_profiles_standard">標準</string>
     <string name="setting_title_profiles_dataUsage">流量使用</string>
     <string name="setting_title_profiles_privacy">隱私權</string>
-    <string name="setting_title_profiles_Security">安全性</string>
     <string name="setting_title_images">圖片</string>
     <string name="setting_title_cookie">Cookie</string>
     <string name="setting_title_javascript_popUp">彈出式視窗</string>
@@ -126,7 +138,6 @@
     <string name="custom_searches_title">快速搜尋 …</string>
     <string name="menu_shareOpenWith">開啟方式 …</string>
     <string name="dialog_backGround">在背景開啟連結 …</string>
-    <string name="dialog_tracking">可能的追蹤網址。移除追蹤部分：</string>
     <string name="setting_title_cookie_thirdParty">第三方 Cookie</string>
     <string name="title_appDatabase">資料庫</string>
     <string name="app_intro_a">感謝您使用 FOSS Browser！</string>
@@ -134,8 +145,6 @@
     <string name="app_never">從不</string>
     <string name="setting_title_deny_cookie_banners">Cookie 橫幅封鎖程式</string>
     <string name="dialog_sortDomain">按網域排序</string>
-    <string name="app_no">否</string>
-    <string name="setting_title_trackingURL">追蹤網址彈出式視窗</string>
     <string name="app_permission_notification">通知</string>
     <string name="setting_title_savedWebSites">已儲存的網站</string>
     <string name="setting_title_dynColors">動態色彩</string>

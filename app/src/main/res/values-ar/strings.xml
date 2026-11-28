@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <string name="adblock_list_standard">قياسي (HaGeZi Light – موصى به)</string>
+    <string name="adblock_list_strict">صارم (HaGeZi Pro – أقصى حماية)</string>
+    <string name="adblock_list_classic">كلاسيكي (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">رابط مخصص…</string>
+
+    <string name="permission_camera">الكاميرا</string>
+    <string name="permission_mic">الميكروفون</string>
+    <string name="permission_disabled">معطّل في الملف الشخصي الحالي.</string>
+    <string name="tracking">إزالة معاملات التتبع</string>
+
+    <string name="setting_title_profiles_permissions">أذونات الموقع</string>
+    <string name="setting_title_profiles_storage">ملفات تعريف الارتباط وبيانات الموقع</string>
+    <string name="setting_title_profiles_content">المحتوى والعرض</string>
+
     <string name="app_name">المتصفح الحر FOSS Browser</string>
     <string name="app_ok">موافق</string>
     <string name="app_help">مساعدة</string>
@@ -7,7 +22,6 @@
     <string name="app_done">تم</string>
     <string name="app_error">خطأ</string>
     <string name="app_permission">لاستخدام هذه الميزة، يجب أن تمنح الإذن. بعد ذلك أعد تشغيل التطبيق.</string>
-    <string name="list_empty">القائمة فارغة</string>
     <string name="album_title_bookmarks">العلامات</string>
     <string name="album_title_history">السجل</string>
     <string name="album_title_tab">علامات التبويب المفتوحة</string>
@@ -61,7 +75,6 @@
     <string name="setting_title_profiles_standard">قياسي</string>
     <string name="setting_title_profiles_dataUsage">استخدام البيانات</string>
     <string name="setting_title_profiles_privacy">الخصوصية</string>
-    <string name="setting_title_profiles_Security">الأمان</string>
     <string name="setting_title_images">الصور</string>
     <string name="setting_title_cookie">الكعكات</string>
     <string name="setting_title_javascript_popUp">نوافذ منبثقة</string>
@@ -130,9 +143,6 @@
     <string name="app_intro_b">الموقع المفتوح حالياً هو WIKI لمتصفح FOSS. يتم حفظ هذا الموقع أيضاً كأول إشارة مرجعية لك. في WIKI يمكنك العثور على نصائح وروابط مفيدة.</string>
     <string name="dialog_sortDomain">فرز حسب المجال</string>
     <string name="setting_title_deny_cookie_banners">مانع شعارات ملفات تعريف الارتباط</string>
-    <string name="dialog_tracking">عنوان URL التتبع المحتمل. إزالة جزء التتبع:</string>
-    <string name="setting_title_trackingURL">تتبع-URL المنبثق</string>
-    <string name="app_no">لا يوجد</string>
     <string name="app_always">دائماً</string>
     <string name="app_session">… في الدورة الحالية؟</string>
     <string name="app_never">أبداً</string>

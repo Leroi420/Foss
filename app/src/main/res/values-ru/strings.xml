@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="adblock_list_standard">Стандартный (HaGeZi Light – Рекомендуется)</string>
+    <string name="adblock_list_strict">Строгий (HaGeZi Pro – Максимальная защита)</string>
+    <string name="adblock_list_classic">Классический (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">Свой URL…</string>
+
+    <string name="permission_camera">Камера</string>
+    <string name="permission_mic">Микрофон</string>
+    <string name="permission_disabled">Отключено в текущем профиле.</string>
+    <string name="tracking">Удалять параметры отслеживания</string>
+
+    <string name="setting_title_profiles_permissions">Разрешения сайтов</string>
+    <string name="setting_title_profiles_storage">Файлы cookie и данные сайтов</string>
+    <string name="setting_title_profiles_content">Содержимое и отображение</string>
+
     <string name="app_name">FOSS Browser</string>
     <string name="app_ok">ОК</string>
     <string name="app_help">Справка</string>
@@ -7,7 +21,6 @@
     <string name="app_done">Готово</string>
     <string name="app_error">Ошибка</string>
     <string name="app_permission">Чтобы использовать эту функцию, необходимо предоставить разрешение.</string>
-    <string name="list_empty">Список пуст</string>
     <string name="album_title_bookmarks">Закладки</string>
     <string name="album_title_history">История</string>
     <string name="album_title_tab">Открытые вкладки</string>
@@ -62,7 +75,6 @@
     <string name="setting_title_profiles_standard">Стандартный</string>
     <string name="setting_title_profiles_dataUsage">Использование данных</string>
     <string name="setting_title_profiles_privacy">Конфиденциальность</string>
-    <string name="setting_title_profiles_Security">Безопасность</string>
     <string name="setting_title_images">Изображения</string>
     <string name="setting_title_cookie">Файлы cookie</string>
     <string name="setting_title_javascript_popUp">Всплывающие окна</string>
@@ -130,9 +142,6 @@
     <string name="menu_shareOpenWith">Открыть с помощью …</string>
     <string name="setting_title_deny_cookie_banners">Блокировщик баннеров cookie</string>
     <string name="dialog_sortDomain">Сортировать по домену</string>
-    <string name="dialog_tracking">Возможный URL отслеживания. Удалить отслеживающую часть:</string>
-    <string name="app_no">Нет</string>
-    <string name="setting_title_trackingURL">Всплывающее окно URL отслеживания</string>
     <string name="app_never">Никогда</string>
     <string name="app_always">Всегда</string>
     <string name="app_session">… в текущей сессии?</string>

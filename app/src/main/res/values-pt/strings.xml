@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="adblock_list_standard">Padrão (HaGeZi Light – Recomendado)</string>
+    <string name="adblock_list_strict">Rigoroso (HaGeZi Pro – Proteção máxima)</string>
+    <string name="adblock_list_classic">Clássico (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">URL personalizada…</string>
+
+    <string name="permission_camera">Câmera</string>
+    <string name="permission_mic">Microfone</string>
+    <string name="permission_disabled">Desativado no perfil atual.</string>
+    <string name="tracking">Remover parâmetros de rastreamento</string>
+
+    <string name="setting_title_profiles_permissions">Permissões do site</string>
+    <string name="setting_title_profiles_storage">Cookies e dados do site</string>
+    <string name="setting_title_profiles_content">Conteúdo e exibição</string>
+
     <string name="app_name">FOSS Browser</string>
     <string name="app_ok">OK</string>
     <string name="app_help">Ajuda</string>
@@ -7,7 +21,6 @@
     <string name="app_done">Concluído</string>
     <string name="app_error">Erro</string>
     <string name="app_permission">Você precisa conceder permissão para usar este recurso.</string>
-    <string name="list_empty">Lista vazia</string>
     <string name="album_title_bookmarks">Favoritos</string>
     <string name="album_title_history">Histórico</string>
     <string name="album_title_tab">Abas abertas</string>
@@ -62,7 +75,6 @@
     <string name="setting_title_profiles_standard">Padrão</string>
     <string name="setting_title_profiles_dataUsage">Uso de dados</string>
     <string name="setting_title_profiles_privacy">Privacidade</string>
-    <string name="setting_title_profiles_Security">Segurança</string>
     <string name="setting_title_images">Imagens</string>
     <string name="setting_title_cookie">Cookies</string>
     <string name="setting_title_javascript">JavaScript</string>
@@ -130,9 +142,6 @@
     <string name="app_intro_b">O site aberto no momento é a WIKI do FOSS Browser. Este site também está salvo como seu primeiro Favorito. Na WIKI você encontra dicas e links úteis.</string>
     <string name="setting_title_deny_cookie_banners">Bloqueador de banners de cookies</string>
     <string name="dialog_sortDomain">Ordenar por domínio</string>
-    <string name="app_no">Não</string>
-    <string name="dialog_tracking">Possível URL de rastreamento. Remover parte de rastreamento:</string>
-    <string name="setting_title_trackingURL">Pop-up de URL de rastreamento</string>
     <string name="app_never">Nunca</string>
     <string name="app_always">Sempre</string>
     <string name="app_session">… na sessão atual?</string>

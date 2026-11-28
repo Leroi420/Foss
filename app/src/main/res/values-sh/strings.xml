@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="adblock_list_standard">Standardni (HaGeZi Light – Preporučeno)</string>
+    <string name="adblock_list_strict">Strogi (HaGeZi Pro – Maksimalna zaštita)</string>
+    <string name="adblock_list_classic">Klasični (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">Prilagođeni URL…</string>
+
+    <string name="permission_camera">Kamera</string>
+    <string name="permission_mic">Mikrofon</string>
+    <string name="permission_disabled">Onemogućeno u trenutnom profilu.</string>
+    <string name="tracking">Ukloni parametre praćenja</string>
+
+    <string name="setting_title_profiles_permissions">Dozvole sajta</string>
+    <string name="setting_title_profiles_storage">Kolačići i podaci sajta</string>
+    <string name="setting_title_profiles_content">Sadržaj i prikaz</string>
+
     <string name="app_name">FOSS Browser</string>
     <string name="app_ok">U redu</string>
     <string name="app_help">Pomoć</string>
@@ -7,7 +21,6 @@
     <string name="app_done">Gotovo</string>
     <string name="app_error">Greška</string>
     <string name="app_permission">Morate dati dopuštenje za korištenje ove značajke.</string>
-    <string name="list_empty">Prazan popis</string>
     <string name="album_title_bookmarks">Knjižne oznake</string>
     <string name="album_title_history">Povijest</string>
     <string name="album_title_tab">Otvorene kartice</string>
@@ -60,7 +73,6 @@
     <string name="setting_title_profiles_standard">Standardno</string>
     <string name="setting_title_profiles_dataUsage">Potrošnja podataka</string>
     <string name="setting_title_profiles_privacy">Privatnost</string>
-    <string name="setting_title_profiles_Security">Sigurnost</string>
     <string name="setting_title_images">Slike</string>
     <string name="setting_title_cookie">Kolačići</string>
     <string name="setting_title_javascript_popUp">Skočni prozori</string>
@@ -121,7 +133,6 @@
     <string name="app_error_save">Već spremljeno.</string>
     <string name="app_intro_a">Hvala što koristite FOSS Browser!</string>
     <string name="app_intro_b">Trenutno otvorena web-stranica je WIKI preglednika FOSS Browser. Ova je stranica također spremljena kao vaša prva knjižna oznaka. Na WIKI-ju možete pronaći korisne savjete i poveznice.</string>
-    <string name="app_no">Ne</string>
     <string name="app_permission_notification">Obavijesti</string>
     <string name="create_new">Novo</string>
     <string name="target">Odredište</string>
@@ -130,7 +141,6 @@
     <string name="dialog_content_resubmission">Ponovno poslati podatke?</string>
     <string name="dialog_sortDomain">Sortiraj po domeni</string>
     <string name="dialog_supported">Podržane su samo tekstualne datoteke.</string>
-    <string name="dialog_tracking">Mogući URL za praćenje. Ukloni dio za praćenje:</string>
     <string name="menu_delete_entry">Izbriši unos</string>
     <string name="menu_share_altText">Podijeli zamjenski tekst</string>
     <string name="menu_shareOpenWith">Otvori pomoću …</string>
@@ -144,7 +154,6 @@
     <string name="privacy_redirect_use">Koristi preusmjeravanja</string>
     <string name="setting_title_cookie_thirdParty">Kolačići trećih strana</string>
     <string name="setting_title_deny_cookie_banners">Blokator bannera za kolačiće</string>
-    <string name="setting_title_trackingURL">Skočni prozor za URL praćenja</string>
     <string name="setting_title_userAgent_desktop">Korisnički agent za računalo</string>
     <string name="setting_title_userAgent_mobile">Mobilni korisnički agent</string>
     <string name="webview_data">Ostali WebView podaci</string>

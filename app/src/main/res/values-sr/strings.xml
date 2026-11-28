@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="adblock_list_standard">Стандардни (HaGeZi Light – Препоручено)</string>
+    <string name="adblock_list_strict">Строги (HaGeZi Pro – Максимална заштита)</string>
+    <string name="adblock_list_classic">Класични (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">Прилагођени URL…</string>
+
+    <string name="permission_camera">Камера</string>
+    <string name="permission_mic">Микрофон</string>
+    <string name="permission_disabled">Онемогућено у тренутном профилу.</string>
+    <string name="tracking">Уклони параметре праћења</string>
+
+    <string name="setting_title_profiles_permissions">Дозволе сајта</string>
+    <string name="setting_title_profiles_storage">Колачићи и подаци сајта</string>
+    <string name="setting_title_profiles_content">Садржај и приказ</string>
+
     <string name="app_name">FOSS Browser</string>
     <string name="app_ok">У реду</string>
     <string name="app_help">Помоћ</string>
@@ -7,7 +21,6 @@
     <string name="app_done">Готово</string>
     <string name="app_error">Грешка</string>
     <string name="app_permission">Морате дати дозволу да бисте користили ову функцију.</string>
-    <string name="list_empty">Празна листа</string>
     <string name="album_title_bookmarks">Обележивачи</string>
     <string name="album_title_history">Историја</string>
     <string name="album_title_tab">Отворене картице</string>
@@ -62,7 +75,6 @@
     <string name="setting_title_profiles_standard">Стандардни</string>
     <string name="setting_title_profiles_dataUsage">Потрошња података</string>
     <string name="setting_title_profiles_privacy">Приватност</string>
-    <string name="setting_title_profiles_Security">Безбедност</string>
     <string name="setting_title_images">Слике</string>
     <string name="setting_title_cookie">Колачићи</string>
     <string name="setting_title_javascript_popUp">Искачући прозори</string>
@@ -123,7 +135,6 @@
     <string name="app_always">Увек</string>
     <string name="app_restart">При поновном покретању</string>
     <string name="app_session">… у тренутној сесији?</string>
-    <string name="app_no">Не</string>
     <string name="app_error_copy">Ручно изаберите и копирајте текст</string>
     <string name="app_error_save">Већ је сачувано.</string>
     <string name="app_permission_notification">Обавештења</string>
@@ -131,9 +142,7 @@
     <string name="menu_shareOpenWith">Отвори помоћу …</string>
     <string name="dialog_sortDomain">Сортирај по домену</string>
     <string name="dialog_backGround">Отвори везе у позадини …</string>
-    <string name="dialog_tracking">Могући URL за праћење. Уклони део за праћење:</string>
     <string name="setting_title_deny_cookie_banners">Блокатор банера за колачиће</string>
-    <string name="setting_title_trackingURL">Искачући прозор за URL праћења</string>
     <string name="setting_title_savedWebSites">Сачуване веб-локације</string>
     <string name="setting_title_dynColors">Динамичке боје</string>
     <string name="privacy_redirect_use">Користи преусмеравања</string>

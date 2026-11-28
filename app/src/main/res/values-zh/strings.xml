@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="adblock_list_standard">标准 (HaGeZi Light – 推荐)</string>
+    <string name="adblock_list_strict">严格 (HaGeZi Pro – 最大保护)</string>
+    <string name="adblock_list_classic">经典 (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">自定义 URL…</string>
+
+    <string name="permission_camera">相机</string>
+    <string name="permission_mic">麦克风</string>
+    <string name="permission_disabled">在当前配置文件中已禁用。</string>
+    <string name="tracking">移除跟踪参数</string>
+
+    <string name="setting_title_profiles_permissions">网站权限</string>
+    <string name="setting_title_profiles_storage">Cookie 和网站数据</string>
+    <string name="setting_title_profiles_content">内容和显示</string>
+
     <string name="app_name">FOSS Browser</string>
     <string name="app_ok">确定</string>
     <string name="app_help">帮助</string>
@@ -7,7 +21,6 @@
     <string name="app_done">完成</string>
     <string name="app_error">错误</string>
     <string name="app_permission">您必须授予权限才能使用此功能。</string>
-    <string name="list_empty">空列表</string>
     <string name="album_title_bookmarks">书签</string>
     <string name="album_title_history">历史记录</string>
     <string name="album_title_tab">已打开的标签页</string>
@@ -62,7 +75,6 @@
     <string name="setting_title_profiles_standard">标准</string>
     <string name="setting_title_profiles_dataUsage">流量使用</string>
     <string name="setting_title_profiles_privacy">隐私</string>
-    <string name="setting_title_profiles_Security">安全性</string>
     <string name="setting_title_images">图片</string>
     <string name="setting_title_cookie">Cookie</string>
     <string name="setting_title_javascript_popUp">弹出窗口</string>
@@ -130,9 +142,6 @@
     <string name="app_intro_a">感谢您使用 FOSS Browser！</string>
     <string name="setting_title_deny_cookie_banners">Cookie 横幅拦截器</string>
     <string name="dialog_sortDomain">按域名排序</string>
-    <string name="dialog_tracking">可能的跟踪网址。移除跟踪部分：</string>
-    <string name="setting_title_trackingURL">跟踪网址弹出窗口</string>
-    <string name="app_no">否</string>
     <string name="app_never">从不</string>
     <string name="app_always">始终</string>
     <string name="app_session">…在当前会话中？</string>

@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="adblock_list_standard">Norma (HaGeZi Light – Rekomendita)</string>
+    <string name="adblock_list_strict">Strikta (HaGeZi Pro – Maksimuma protekto)</string>
+    <string name="adblock_list_classic">Klasika (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">Propra URL…</string>
+
+    <string name="permission_camera">Fotilo</string>
+    <string name="permission_mic">Mikrofono</string>
+    <string name="permission_disabled">Malŝaltita en la nuna profilo.</string>
+    <string name="tracking">Forigi spurajn parametrojn</string>
+
+    <string name="setting_title_profiles_permissions">Retejaj permesoj</string>
+    <string name="setting_title_profiles_storage">Kuketoj kaj retejaj datumoj</string>
+    <string name="setting_title_profiles_content">Enhavo kaj ekrano</string>
+
     <string name="album_title_bookmarks">Legosignoj</string>
     <string name="album_title_history">Historio</string>
     <string name="album_title_tab">Malfermitaj Langetoj</string>
@@ -14,7 +28,6 @@
     <string name="app_intro_b">La nuntempe malfermita retejo estas la VIKI de FOSS Retumilo. Ĉi tiu retejo ankaŭ estas konservita kiel via unua legosigno. En la VIKI vi povas trovi utilajn konsiletojn kaj ligilojn.</string>
     <string name="app_name">FOSS Retumilo</string>
     <string name="app_never">Neniam</string>
-    <string name="app_no">Ne</string>
     <string name="app_ok">Bone</string>
     <string name="app_permission">Vi devas doni permeson por uzi ĉi tiun funkcion.</string>
     <string name="app_permission_notification">Sciigoj</string>
@@ -49,12 +62,10 @@
     <string name="dialog_sortName">Ordigi laŭ nomo</string>
     <string name="dialog_supported">Nur tekstaj dosieroj estas subtenataj.</string>
     <string name="dialog_title_hint">Titolo:</string>
-    <string name="dialog_tracking">Ebla spurada URL. Forigu la spuran parton:</string>
     <string name="dialog_URL_hint">URL:</string>
     <string name="hint_blob">Ne eblas elŝuti en ĉi tiu langeto. Ĉu provi en nova\?</string>
     <string name="hint_database">Ĉi tio forigos la nunajn datumojn. Ĉu daŭrigi\?</string>
     <string name="hint_DRM_Media">Ĉu permesi reprodukton de DRM-protektita amaskomunikilaro\?</string>
-    <string name="list_empty">Malplena Listo</string>
     <string name="main_menu_new_tab">Nova langeto (fono)</string>
     <string name="main_menu_new_tabOpen">Nova langeto (malfono)</string>
     <string name="main_omnibox_input_hint">Serĉu aŭ tajpu URL</string>
@@ -141,7 +152,6 @@
     <string name="setting_title_microphone">Permesi uzon de mikrofono</string>
     <string name="setting_title_profiles_dataUsage">Datum-uzo</string>
     <string name="setting_title_profiles_privacy">Privateco</string>
-    <string name="setting_title_profiles_Security">Sekureco</string>
     <string name="setting_title_profiles_standard">Normala</string>
     <string name="setting_title_profiles_standard_always">Ŝanĝi al norma profilo por novaj domajnoj kaj langetoj.</string>
     <string name="setting_title_save_data">Peti \'Konservi datumojn\'</string>
@@ -149,7 +159,6 @@
     <string name="setting_title_screenOn">Konservi la ekranon ŝaltita</string>
     <string name="setting_title_search_engine">Serĉilo</string>
     <string name="setting_title_searchEngine">Propra serĉilo</string>
-    <string name="setting_title_trackingURL">Ŝprucfenestro de spura URL</string>
     <string name="setting_title_ui">Konduto/UI</string>
     <string name="setting_title_userAgent_desktop">Propra labortabla uzantagento</string>
     <string name="setting_title_userAgent_mobile">Propra poŝtelefona uzanto-agento</string>

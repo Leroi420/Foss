@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="adblock_list_standard">Standart (HaGeZi Light – Önerilen)</string>
+    <string name="adblock_list_strict">Sıkı (HaGeZi Pro – Maksimum Koruma)</string>
+    <string name="adblock_list_classic">Klasik (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">Özel URL…</string>
+
+    <string name="permission_camera">Kamera</string>
+    <string name="permission_mic">Mikrofon</string>
+    <string name="permission_disabled">Mevcut profilde devre dışı.</string>
+    <string name="tracking">İzleme parametrelerini kaldır</string>
+
+    <string name="setting_title_profiles_permissions">Site izinleri</string>
+    <string name="setting_title_profiles_storage">Çerezler ve site verileri</string>
+    <string name="setting_title_profiles_content">İçerik ve görünüm</string>
+
     <string name="app_name">FOSS Browser</string>
     <string name="app_ok">Tamam</string>
     <string name="app_help">Yardım</string>
@@ -7,7 +21,6 @@
     <string name="app_done">Bitti</string>
     <string name="app_error">Hata</string>
     <string name="app_permission">Bu özelliği kullanmak için izin vermelisiniz.</string>
-    <string name="list_empty">Liste boş</string>
     <string name="album_title_bookmarks">Yer işaretleri</string>
     <string name="album_title_history">Geçmiş</string>
     <string name="album_title_tab">Açık sekmeler</string>
@@ -62,7 +75,6 @@
     <string name="setting_title_profiles_standard">Standart</string>
     <string name="setting_title_profiles_dataUsage">Veri kullanımı</string>
     <string name="setting_title_profiles_privacy">Gizlilik</string>
-    <string name="setting_title_profiles_Security">Güvenlik</string>
     <string name="setting_title_images">Resimler</string>
     <string name="setting_title_cookie">Çerezler</string>
     <string name="setting_title_javascript_popUp">Açılır pencereler</string>
@@ -130,9 +142,6 @@
     <string name="app_intro_a">FOSS Browser\'ı kullandığınız için teşekkürler!</string>
     <string name="dialog_sortDomain">Alan adına göre sırala</string>
     <string name="setting_title_deny_cookie_banners">Çerez banner engelleyici</string>
-    <string name="app_no">Hayır</string>
-    <string name="dialog_tracking">Olası izleme URL\'si. İzleme kısmını kaldır:</string>
-    <string name="setting_title_trackingURL">İzleme URL\'si açılır penceresi</string>
     <string name="app_never">Asla</string>
     <string name="app_session">… mevcut oturumda mı?</string>
     <string name="app_always">Her zaman</string>

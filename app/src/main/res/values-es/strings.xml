@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="adblock_list_standard">Estándar (HaGeZi Light – Recomendado)</string>
+    <string name="adblock_list_strict">Estricto (HaGeZi Pro – Protección máxima)</string>
+    <string name="adblock_list_classic">Clásico (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">URL personalizada…</string>
+
+    <string name="permission_camera">Cámara</string>
+    <string name="permission_mic">Micrófono</string>
+    <string name="permission_disabled">Desactivado en el perfil actual.</string>
+    <string name="tracking">Eliminar parámetros de seguimiento</string>
+
+    <string name="setting_title_profiles_permissions">Permisos del sitio</string>
+    <string name="setting_title_profiles_storage">Cookies y datos de sitios</string>
+    <string name="setting_title_profiles_content">Contenido y visualización</string>
+
     <string name="app_name">Navegador FOSS</string>
     <string name="app_ok">Ok</string>
     <string name="app_help">Ayuda</string>
@@ -7,7 +21,6 @@
     <string name="app_done">Listo</string>
     <string name="app_error">Error</string>
     <string name="app_permission">Debe conceder permiso para utilizar esta función.</string>
-    <string name="list_empty">Lista vacía</string>
     <string name="album_title_bookmarks">Marcadores</string>
     <string name="album_title_history">Historial</string>
     <string name="album_title_tab">Pestañas abiertas</string>
@@ -62,7 +75,6 @@
     <string name="setting_title_profiles_standard">Estándar</string>
     <string name="setting_title_profiles_dataUsage">Uso de datos</string>
     <string name="setting_title_profiles_privacy">Privacidad</string>
-    <string name="setting_title_profiles_Security">Seguridad</string>
     <string name="setting_title_images">Imágenes</string>
     <string name="setting_title_cookie">Cookies</string>
     <string name="setting_title_javascript">JavaScript</string>
@@ -130,9 +142,6 @@
     <string name="app_intro_b">El sitio web actualmente abierto es el WIKI de FOSS Browser. Este sitio también se guarda como primer Marcador. En la WIKI puedes encontrar consejos útiles y enlaces.</string>
     <string name="dialog_sortDomain">Ordenar por dominio</string>
     <string name="setting_title_deny_cookie_banners">Bloqueador de banners de cookies</string>
-    <string name="dialog_tracking">Posible URL de seguimiento. Eliminar parte de seguimiento:</string>
-    <string name="app_no">No</string>
-    <string name="setting_title_trackingURL">Ventana emergente Tracking-URL</string>
     <string name="app_always">Siempre</string>
     <string name="app_session">… en la sesión actual?</string>
     <string name="app_never">Nunca</string>

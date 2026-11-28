@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="adblock_list_standard">標準 (HaGeZi Light – 推奨)</string>
+    <string name="adblock_list_strict">厳格 (HaGeZi Pro – 最大限の保護)</string>
+    <string name="adblock_list_classic">クラシック (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">カスタム URL…</string>
+
+    <string name="permission_camera">カメラ</string>
+    <string name="permission_mic">マイク</string>
+    <string name="permission_disabled">現在のプロファイルでは無効です。</string>
+    <string name="tracking">トラッキングパラメータを削除</string>
+
+    <string name="setting_title_profiles_permissions">サイトの権限</string>
+    <string name="setting_title_profiles_storage">Cookie とサイトデータ</string>
+    <string name="setting_title_profiles_content">コンテンツと表示</string>
+
     <string name="app_name">FOSS Browser</string>
     <string name="app_ok">OK</string>
     <string name="app_help">ヘルプ</string>
@@ -7,7 +21,6 @@
     <string name="app_done">完了</string>
     <string name="app_error">エラー</string>
     <string name="app_permission">この機能を使用するには権限を許可する必要があります。</string>
-    <string name="list_empty">リストが空です</string>
     <string name="album_title_bookmarks">ブックマーク</string>
     <string name="album_title_history">履歴</string>
     <string name="album_title_tab">開いているタブ</string>
@@ -62,7 +75,6 @@
     <string name="setting_title_profiles_standard">標準</string>
     <string name="setting_title_profiles_dataUsage">データ使用量</string>
     <string name="setting_title_profiles_privacy">プライバシー</string>
-    <string name="setting_title_profiles_Security">セキュリティ</string>
     <string name="setting_title_images">画像</string>
     <string name="setting_title_cookie">Cookie</string>
     <string name="setting_title_javascript_popUp">ポップアップ</string>
@@ -130,9 +142,6 @@
     <string name="menu_shareOpenWith">アプリで開く …</string>
     <string name="dialog_sortDomain">ドメイン順</string>
     <string name="setting_title_deny_cookie_banners">Cookie バナーブロッカー</string>
-    <string name="dialog_tracking">トラッキング URL の可能性があります。トラッキング部分を削除:</string>
-    <string name="setting_title_trackingURL">トラッキング URL ポップアップ</string>
-    <string name="app_no">いいえ</string>
     <string name="app_session">… 現在のセッションで？</string>
     <string name="app_never">しない</string>
     <string name="app_always">常に</string>

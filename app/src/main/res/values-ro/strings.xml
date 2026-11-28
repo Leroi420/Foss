@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="adblock_list_standard">Standard (HaGeZi Light – Recomandat)</string>
+    <string name="adblock_list_strict">Strict (HaGeZi Pro – Protecție maximă)</string>
+    <string name="adblock_list_classic">Clasic (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">URL personalizat…</string>
+
+    <string name="permission_camera">Cameră</string>
+    <string name="permission_mic">Microfon</string>
+    <string name="permission_disabled">Dezactivat în profilul actual.</string>
+    <string name="tracking">Elimină parametrii de urmărire</string>
+
+    <string name="setting_title_profiles_permissions">Permisiunile site-ului</string>
+    <string name="setting_title_profiles_storage">Cookie-uri și date ale site-urilor</string>
+    <string name="setting_title_profiles_content">Conținut și afișare</string>
+
     <string name="app_name">FOSS Browser</string>
     <string name="app_ok">OK</string>
     <string name="app_help">Ajutor</string>
@@ -7,7 +21,6 @@
     <string name="app_done">Gata</string>
     <string name="app_error">Eroare</string>
     <string name="app_permission">Trebuie să acorzi permisiunea pentru a folosi această funcție.</string>
-    <string name="list_empty">Listă goală</string>
     <string name="album_title_bookmarks">Marcaje</string>
     <string name="album_title_history">Istoric</string>
     <string name="album_title_tab">File deschise</string>
@@ -62,7 +75,6 @@
     <string name="setting_title_profiles_standard">Standard</string>
     <string name="setting_title_profiles_dataUsage">Utilizare date</string>
     <string name="setting_title_profiles_privacy">Confidențialitate</string>
-    <string name="setting_title_profiles_Security">Securitate</string>
     <string name="setting_title_images">Imagini</string>
     <string name="setting_title_cookie">Cookie-uri</string>
     <string name="setting_title_javascript_popUp">Ferestre pop-up</string>
@@ -130,9 +142,6 @@
     <string name="app_intro_b">Site-ul web deschis în prezent este WIKI-ul FOSS Browser. Acest site este salvat și ca primul tău marcaj. Pe WIKI poți găsi sfaturi și linkuri utile.</string>
     <string name="setting_title_deny_cookie_banners">Blocare bannere cookie</string>
     <string name="dialog_sortDomain">Sortează după domeniu</string>
-    <string name="dialog_tracking">Posibil URL de urmărire. Elimină partea de urmărire:</string>
-    <string name="app_no">Nu</string>
-    <string name="setting_title_trackingURL">Pop-up URL de urmărire</string>
     <string name="app_never">Niciodată</string>
     <string name="app_always">Întotdeauna</string>
     <string name="app_session">… în sesiunea curentă?</string>

@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="adblock_list_standard">Alapértelmezett (HaGeZi Light – Ajánlott)</string>
+    <string name="adblock_list_strict">Szigorú (HaGeZi Pro – Maximális védelem)</string>
+    <string name="adblock_list_classic">Klasszikus (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">Egyéni URL…</string>
+
+    <string name="permission_camera">Kamera</string>
+    <string name="permission_mic">Mikrofon</string>
+    <string name="permission_disabled">Letiltva az aktuális profilban.</string>
+    <string name="tracking">Követési paraméterek eltávolítása</string>
+
+    <string name="setting_title_profiles_permissions">Webhelyengedélyek</string>
+    <string name="setting_title_profiles_storage">Cookie-k és webhelyadatok</string>
+    <string name="setting_title_profiles_content">Tartalom és megjelenítés</string>
+
     <string name="app_name">FOSS Browser</string>
     <string name="app_ok">OK</string>
     <string name="app_help">Súgó</string>
@@ -7,7 +21,6 @@
     <string name="app_done">Kész</string>
     <string name="app_error">Hiba</string>
     <string name="app_permission">A funkció használatához engedélyt kell adnia. Ezt követően indítsa újra az alkalmazást.</string>
-    <string name="list_empty">A lista üres</string>
     <string name="album_title_bookmarks">Könyvjelzők</string>
     <string name="album_title_history">Előzmények</string>
     <string name="album_title_tab">Megnyitott lapok</string>
@@ -61,7 +74,6 @@
     <string name="setting_title_profiles_standard">Általános</string>
     <string name="setting_title_profiles_dataUsage">Adathasználat</string>
     <string name="setting_title_profiles_privacy">Adatvédelem</string>
-    <string name="setting_title_profiles_Security">Biztonság</string>
     <string name="setting_title_images">Képek</string>
     <string name="setting_title_cookie">Sütik</string>
     <string name="setting_title_javascript_popUp">Popupok</string>
@@ -130,9 +142,6 @@
     <string name="menu_shareOpenWith">Nyissa meg …</string>
     <string name="setting_title_deny_cookie_banners">Cookie banner blokkoló</string>
     <string name="dialog_sortDomain">Rendezés domain szerint</string>
-    <string name="dialog_tracking">Lehetséges követési URL. Távolítsa el a nyomkövető részt:</string>
-    <string name="setting_title_trackingURL">Tracking-URL felugró ablak</string>
-    <string name="app_no">Nem</string>
     <string name="app_never">Soha</string>
     <string name="app_always">Mindig</string>
     <string name="app_session">… az aktuális ülésszakban?</string>

@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<LinearLayout
-    android:layout_width="wrap_content"
+<LinearLayout android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    xmlns:tools="http://schemas.android.com/tools"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://android.com"
+    xmlns:app="http://android.com"
     tools:ignore="ContentDescription"
     xmlns:android="http://schemas.android.com/apk/res/android">
 
@@ -20,50 +19,45 @@
         android:paddingBottom="@dimen/spacing_medium"
         android:background="?attr/colorSecondaryContainer">
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/ib_save"
             style="@style/Widget.Material3.Button.IconButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            app:icon="@drawable/icon_menu_save"
-            app:iconTint="?attr/colorOnSecondaryContainer" />
+            app:icon="@drawable/icon_menu_save" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/ib_delete"
             style="@style/Widget.Material3.Button.IconButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            app:icon="@drawable/icon_delete"
-            app:iconTint="?attr/colorOnSecondaryContainer" />
+            app:icon="@drawable/icon_delete" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/ib_reload"
             style="@style/Widget.Material3.Button.IconButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            app:icon="@drawable/icon_refresh"
-            app:iconTint="?attr/colorOnSecondaryContainer" />
+            app:icon="@drawable/icon_refresh" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/ib_settings"
             style="@style/Widget.Material3.Button.IconButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            app:icon="@drawable/icon_settings"
-            app:iconTint="?attr/colorOnSecondaryContainer" />
+            app:icon="@drawable/icon_settings"/>
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/button_help"
             style="@style/Widget.Material3.Button.IconButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            app:icon="@drawable/icon_help"
-            app:iconTint="?attr/colorOnSecondaryContainer" />
+            app:icon="@drawable/icon_help"/>
 
     </LinearLayout>
 
@@ -98,7 +92,7 @@
                     android:layout_marginTop="@dimen/spacing_medium"
                     android:layout_marginEnd="@dimen/spacing_large"
                     android:layout_marginStart="@dimen/spacing_large"
-                    android:text="@string/setting_title_profiles_Security"
+                    android:text="@string/setting_title_profiles_content"
                     android:textAppearance="?attr/textAppearanceBodyLarge"
                     android:textStyle="bold"/>
 
@@ -111,6 +105,7 @@
                         android:id="@+id/icon_java"
                         android:layout_width="wrap_content"
                         android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:importantForAccessibility="no"
                         android:scaleType="fitCenter"
                         android:src="@drawable/icon_java"
                         android:layout_marginEnd="@dimen/spacing_large"
@@ -129,415 +124,6 @@
                 </RelativeLayout>
 
                 <RelativeLayout
-                    android:layout_marginStart="@dimen/spacing_large"
-                    android:layout_marginEnd="@dimen/spacing_small"
-                    android:layout_width="wrap_content"
-                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
-                    <ImageView
-                        android:id="@+id/icon_javaPopUp"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/icon_popup"
-                        android:layout_marginEnd="@dimen/spacing_large"
-                        android:layout_alignParentStart="true" />
-                    <CheckBox
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:id="@+id/checkbox_javaPopUp"
-                        android:layout_width="wrap_content"
-                        android:layoutDirection="rtl"
-                        android:text="@string/setting_title_javascript_popUp"
-                        android:layout_toEndOf="@+id/icon_javaPopUp"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:layout_alignParentEnd="true"/>
-                </RelativeLayout>
-
-                <RelativeLayout
-                    android:layout_marginStart="@dimen/spacing_large"
-                    android:layout_marginEnd="@dimen/spacing_small"
-                    android:layout_width="wrap_content"
-                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
-                    <ImageView
-                        android:id="@+id/icon_location"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/icon_location"
-                        android:layout_marginEnd="@dimen/spacing_large"
-                        android:layout_alignParentStart="true" />
-                    <CheckBox
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:id="@+id/checkbox_location"
-                        android:layoutDirection="rtl"
-                        android:text="@string/setting_title_location"
-                        android:layout_toEndOf="@+id/icon_location"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:layout_alignParentEnd="true"/>
-                </RelativeLayout>
-
-                <RelativeLayout
-                    android:layout_marginStart="@dimen/spacing_large"
-                    android:layout_marginEnd="@dimen/spacing_small"
-                    android:layout_width="wrap_content"
-                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
-                    <ImageView
-                        android:id="@+id/icon_camera"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/icon_camera"
-                        android:layout_marginEnd="@dimen/spacing_large"
-                        android:layout_alignParentStart="true" />
-                    <CheckBox
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:id="@+id/checkbox_camera"
-                        android:layoutDirection="rtl"
-                        android:text="@string/setting_title_camera"
-                        android:layout_toEndOf="@+id/icon_camera"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:layout_alignParentEnd="true"/>
-                </RelativeLayout>
-
-                <RelativeLayout
-                    android:layout_marginStart="@dimen/spacing_large"
-                    android:layout_marginEnd="@dimen/spacing_small"
-                    android:layout_width="wrap_content"
-                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
-                    <ImageView
-                        android:id="@+id/icon_mic"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/icon_microphone"
-                        android:layout_marginEnd="@dimen/spacing_large"
-                        android:layout_alignParentStart="true" />
-                    <CheckBox
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:id="@+id/checkbox_mic"
-                        android:layoutDirection="rtl"
-                        android:text="@string/setting_title_microphone"
-                        android:layout_toEndOf="@+id/icon_mic"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:layout_alignParentEnd="true"/>
-                </RelativeLayout>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:layout_marginTop="@dimen/spacing_medium"
-                    android:layout_marginEnd="@dimen/spacing_large"
-                    android:layout_marginStart="@dimen/spacing_large"
-                    android:text="@string/setting_title_profiles_privacy"
-                    android:textAppearance="?attr/textAppearanceBodyLarge"
-                    android:textStyle="bold"/>
-
-                <RelativeLayout
-                    android:layout_marginStart="@dimen/spacing_large"
-                    android:layout_marginEnd="@dimen/spacing_small"
-                    android:layout_width="wrap_content"
-                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
-                    <ImageView
-                        android:id="@+id/icon_history"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/icon_history"
-                        android:layout_marginEnd="@dimen/spacing_large"
-                        android:layout_alignParentStart="true" />
-                    <CheckBox
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:id="@+id/checkbox_history"
-                        android:layoutDirection="rtl"
-                        android:text="@string/album_title_history"
-                        android:layout_toEndOf="@+id/icon_history"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:layout_alignParentEnd="true"/>
-                </RelativeLayout>
-
-                <RelativeLayout
-                    android:layout_marginStart="@dimen/spacing_large"
-                    android:layout_marginEnd="@dimen/spacing_small"
-                    android:layout_width="wrap_content"
-                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
-                    <ImageView
-                        android:id="@+id/icon_cookies"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/icon_cookie"
-                        android:layout_marginEnd="@dimen/spacing_large"
-                        android:layout_alignParentStart="true" />
-                    <CheckBox
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:id="@+id/checkbox_cookies"
-                        android:layoutDirection="rtl"
-                        android:text="@string/setting_title_cookie"
-                        android:layout_toEndOf="@+id/icon_cookies"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:layout_alignParentEnd="true"/>
-                </RelativeLayout>
-
-                <RelativeLayout
-                    android:layout_marginStart="@dimen/spacing_large"
-                    android:layout_marginEnd="@dimen/spacing_small"
-                    android:layout_width="wrap_content"
-                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
-                    <ImageView
-                        android:id="@+id/icon_cookiesThirdParty"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/icon_cookie"
-                        android:layout_marginEnd="@dimen/spacing_large"
-                        android:layout_alignParentStart="true" />
-                    <CheckBox
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:id="@+id/checkbox_cookiesThirdParty"
-                        android:layoutDirection="rtl"
-                        android:text="@string/setting_title_cookie_thirdParty"
-                        android:layout_toEndOf="@+id/icon_cookiesThirdParty"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:layout_alignParentEnd="true"/>
-                </RelativeLayout>
-
-                <RelativeLayout
-                    android:layout_marginStart="@dimen/spacing_large"
-                    android:layout_marginEnd="@dimen/spacing_small"
-                    android:layout_width="wrap_content"
-                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
-                    <ImageView
-                        android:id="@+id/icon_cookiesBanner"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/icon_cookie"
-                        android:layout_marginEnd="@dimen/spacing_large"
-                        android:layout_alignParentStart="true" />
-                    <CheckBox
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:id="@+id/checkbox_cookiesBanner"
-                        android:layoutDirection="rtl"
-                        android:text="@string/setting_title_deny_cookie_banners"
-                        android:layout_toEndOf="@+id/icon_cookiesBanner"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:layout_alignParentEnd="true"/>
-                </RelativeLayout>
-
-                <RelativeLayout
-                    android:layout_marginStart="@dimen/spacing_large"
-                    android:layout_marginEnd="@dimen/spacing_small"
-                    android:layout_width="wrap_content"
-                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
-                    <ImageView
-                        android:id="@+id/icon_dom"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/icon_dom"
-                        android:layout_marginEnd="@dimen/spacing_large"
-                        android:layout_alignParentStart="true" />
-                    <CheckBox
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:id="@+id/checkbox_dom"
-                        android:layoutDirection="rtl"
-                        android:text="@string/setting_title_dom"
-                        android:layout_toEndOf="@+id/icon_dom"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:layout_alignParentEnd="true"/>
-                </RelativeLayout>
-
-                <RelativeLayout
-                    android:layout_marginStart="@dimen/spacing_large"
-                    android:layout_marginEnd="@dimen/spacing_small"
-                    android:layout_width="wrap_content"
-                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
-                    <ImageView
-                        android:id="@+id/icon_adBlock"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/icon_adblock"
-                        android:layout_marginEnd="@dimen/spacing_large"
-                        android:layout_alignParentStart="true"
-                        tools:ignore="TooManyViews" />
-                    <CheckBox
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:id="@+id/checkbox_adBlock"
-                        android:layoutDirection="rtl"
-                        android:text="@string/setting_title_adblock"
-                        android:layout_toEndOf="@+id/icon_adBlock"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:layout_alignParentEnd="true"/>
-                </RelativeLayout>
-
-                <RelativeLayout
-                    android:layout_marginStart="@dimen/spacing_large"
-                    android:layout_marginEnd="@dimen/spacing_small"
-                    android:layout_width="wrap_content"
-                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
-                    <ImageView
-                        android:id="@+id/icon_fingerPrint"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/icon_fingerprint"
-                        android:layout_marginEnd="@dimen/spacing_large"
-                        android:layout_alignParentStart="true" />
-                    <CheckBox
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:id="@+id/checkbox_fingerPrint"
-                        android:layoutDirection="rtl"
-                        android:text="@string/setting_title_fingerPrint"
-                        android:layout_toEndOf="@+id/icon_fingerPrint"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:layout_alignParentEnd="true"/>
-                </RelativeLayout>
-
-                <RelativeLayout
-                    android:layout_marginStart="@dimen/spacing_large"
-                    android:layout_marginEnd="@dimen/spacing_small"
-                    android:layout_width="wrap_content"
-                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
-                    <ImageView
-                        android:id="@+id/icon_trackingURL"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/icon_tracking"
-                        android:layout_marginEnd="@dimen/spacing_large"
-                        android:layout_alignParentStart="true" />
-                    <CheckBox
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:id="@+id/checkbox_trackingURL"
-                        android:layoutDirection="rtl"
-                        android:text="@string/setting_title_trackingURL"
-                        android:layout_toEndOf="@+id/icon_trackingURL"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:layout_alignParentEnd="true"/>
-                </RelativeLayout>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:layout_marginTop="@dimen/spacing_medium"
-                    android:layout_marginEnd="@dimen/spacing_large"
-                    android:layout_marginStart="@dimen/spacing_large"
-                    android:text="@string/setting_title_profiles_dataUsage"
-                    android:textAppearance="?attr/textAppearanceBodyLarge"
-                    android:textStyle="bold"/>
-
-                <RelativeLayout
-                    android:layout_marginStart="@dimen/spacing_large"
-                    android:layout_marginEnd="@dimen/spacing_small"
-                    android:layout_width="wrap_content"
-                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
-                    <ImageView
-                        android:id="@+id/icon_image"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/icon_image"
-                        android:layout_marginEnd="@dimen/spacing_large"
-                        android:layout_alignParentStart="true" />
-                    <CheckBox
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:id="@+id/checkbox_image"
-                        android:layoutDirection="rtl"
-                        android:text="@string/setting_title_images"
-                        android:layout_toEndOf="@+id/icon_image"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:layout_alignParentEnd="true"/>
-                </RelativeLayout>
-
-                <RelativeLayout
-                    android:layout_marginStart="@dimen/spacing_large"
-                    android:layout_marginEnd="@dimen/spacing_small"
-                    android:layout_width="wrap_content"
-                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
-                    <ImageView
-                        android:id="@+id/icon_saveData"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/icon_savedata"
-                        android:layout_marginEnd="@dimen/spacing_large"
-                        android:layout_alignParentStart="true" />
-                    <CheckBox
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:id="@+id/checkbox_saveData"
-                        android:layoutDirection="rtl"
-                        android:text="@string/setting_title_save_data"
-                        android:layout_toEndOf="@+id/icon_saveData"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:layout_alignParentEnd="true"/>
-                </RelativeLayout>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:layout_marginTop="@dimen/spacing_medium"
-                    android:layout_marginEnd="@dimen/spacing_large"
-                    android:layout_marginStart="@dimen/spacing_large"
-                    android:text="@string/setting_title_ui"
-                    android:textAppearance="?attr/textAppearanceBodyLarge"
-                    android:textStyle="bold"/>
-
-                <RelativeLayout
-                    android:layout_marginStart="@dimen/spacing_large"
-                    android:layout_marginEnd="@dimen/spacing_small"
-                    android:layout_width="wrap_content"
-                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
-                    <ImageView
-                        android:id="@+id/icon_drm"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/icon_movie"
-                        android:layout_marginEnd="@dimen/spacing_large"
-                        android:layout_alignParentStart="true" />
-                    <CheckBox
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:id="@+id/checkbox_drm"
-                        android:layoutDirection="rtl"
-                        android:text="@string/hint_DRM_Media"
-                        android:layout_toEndOf="@+id/icon_drm"
-                        android:layout_width="wrap_content"
-                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                        android:layout_alignParentEnd="true"/>
-                </RelativeLayout>
-
-                <RelativeLayout
                     android:id="@+id/layout_nightView"
                     android:layout_marginStart="@dimen/spacing_large"
                     android:layout_marginEnd="@dimen/spacing_small"
@@ -547,6 +133,7 @@
                         android:id="@+id/icon_nightView"
                         android:layout_width="wrap_content"
                         android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:importantForAccessibility="no"
                         android:scaleType="fitCenter"
                         android:src="@drawable/icon_night"
                         android:layout_marginEnd="@dimen/spacing_large"
@@ -572,6 +159,7 @@
                         android:id="@+id/icon_desktop"
                         android:layout_width="wrap_content"
                         android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:importantForAccessibility="no"
                         android:scaleType="fitCenter"
                         android:src="@drawable/icon_desktop"
                         android:layout_marginEnd="@dimen/spacing_large"
@@ -583,6 +171,441 @@
                         android:layoutDirection="rtl"
                         android:text="@string/menu_desktopView"
                         android:layout_toEndOf="@+id/icon_desktop"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:layout_alignParentEnd="true"/>
+                </RelativeLayout>
+
+                <RelativeLayout
+                    android:layout_marginStart="@dimen/spacing_large"
+                    android:layout_marginEnd="@dimen/spacing_small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
+                    <ImageView
+                        android:id="@+id/icon_drm"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/icon_movie"
+                        android:layout_marginEnd="@dimen/spacing_large"
+                        android:layout_alignParentStart="true" />
+                    <CheckBox
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:id="@+id/checkbox_drm"
+                        android:layoutDirection="rtl"
+                        android:text="@string/hint_DRM_Media"
+                        android:layout_toEndOf="@+id/icon_drm"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:layout_alignParentEnd="true"/>
+                </RelativeLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:layout_marginEnd="@dimen/spacing_large"
+                    android:layout_marginStart="@dimen/spacing_large"
+                    android:text="@string/setting_title_profiles_privacy"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textStyle="bold"/>
+
+                <RelativeLayout
+                    android:layout_marginStart="@dimen/spacing_large"
+                    android:layout_marginEnd="@dimen/spacing_small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
+                    <ImageView
+                        android:id="@+id/icon_adBlock"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/icon_adblock"
+                        android:layout_marginEnd="@dimen/spacing_large"
+                        android:layout_alignParentStart="true"
+                        tools:ignore="TooManyViews" />
+                    <CheckBox
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:id="@+id/checkbox_adBlock"
+                        android:layoutDirection="rtl"
+                        android:text="@string/setting_title_adblock"
+                        android:layout_toEndOf="@+id/icon_adBlock"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:layout_alignParentEnd="true"/>
+                </RelativeLayout>
+
+                <RelativeLayout
+                    android:layout_marginStart="@dimen/spacing_large"
+                    android:layout_marginEnd="@dimen/spacing_small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
+                    <ImageView
+                        android:id="@+id/icon_trackingURL"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/icon_tracking"
+                        android:layout_marginEnd="@dimen/spacing_large"
+                        android:layout_alignParentStart="true" />
+                    <CheckBox
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:id="@+id/checkbox_trackingURL"
+                        android:layoutDirection="rtl"
+                        android:text="@string/tracking"
+                        android:layout_toEndOf="@+id/icon_trackingURL"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:layout_alignParentEnd="true"/>
+                </RelativeLayout>
+
+                <RelativeLayout
+                    android:layout_marginStart="@dimen/spacing_large"
+                    android:layout_marginEnd="@dimen/spacing_small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
+                    <ImageView
+                        android:id="@+id/icon_fingerPrint"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/icon_fingerprint"
+                        android:layout_marginEnd="@dimen/spacing_large"
+                        android:layout_alignParentStart="true" />
+                    <CheckBox
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:id="@+id/checkbox_fingerPrint"
+                        android:layoutDirection="rtl"
+                        android:text="@string/setting_title_fingerPrint"
+                        android:layout_toEndOf="@+id/icon_fingerPrint"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:layout_alignParentEnd="true"/>
+                </RelativeLayout>
+
+                <RelativeLayout
+                    android:layout_marginStart="@dimen/spacing_large"
+                    android:layout_marginEnd="@dimen/spacing_small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
+                    <ImageView
+                        android:id="@+id/icon_cookiesBanner"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/icon_cookie"
+                        android:layout_marginEnd="@dimen/spacing_large"
+                        android:layout_alignParentStart="true" />
+                    <CheckBox
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:id="@+id/checkbox_cookiesBanner"
+                        android:layoutDirection="rtl"
+                        android:text="@string/setting_title_deny_cookie_banners"
+                        android:layout_toEndOf="@+id/icon_cookiesBanner"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:layout_alignParentEnd="true"/>
+                </RelativeLayout>
+
+                <RelativeLayout
+                    android:layout_marginStart="@dimen/spacing_large"
+                    android:layout_marginEnd="@dimen/spacing_small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
+                    <ImageView
+                        android:id="@+id/icon_history"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/icon_history"
+                        android:layout_marginEnd="@dimen/spacing_large"
+                        android:layout_alignParentStart="true" />
+                    <CheckBox
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:id="@+id/checkbox_history"
+                        android:layoutDirection="rtl"
+                        android:text="@string/album_title_history"
+                        android:layout_toEndOf="@+id/icon_history"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:layout_alignParentEnd="true"/>
+                </RelativeLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:layout_marginEnd="@dimen/spacing_large"
+                    android:layout_marginStart="@dimen/spacing_large"
+                    android:text="@string/setting_title_profiles_permissions"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textStyle="bold"/>
+
+                <RelativeLayout
+                    android:layout_marginStart="@dimen/spacing_large"
+                    android:layout_marginEnd="@dimen/spacing_small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
+                    <ImageView
+                        android:id="@+id/icon_location"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/icon_location"
+                        android:layout_marginEnd="@dimen/spacing_large"
+                        android:layout_alignParentStart="true" />
+                    <CheckBox
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:id="@+id/checkbox_location"
+                        android:layoutDirection="rtl"
+                        android:text="@string/setting_title_location"
+                        android:layout_toEndOf="@+id/icon_location"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:layout_alignParentEnd="true"/>
+                </RelativeLayout>
+
+                <RelativeLayout
+                    android:layout_marginStart="@dimen/spacing_large"
+                    android:layout_marginEnd="@dimen/spacing_small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
+                    <ImageView
+                        android:id="@+id/icon_camera"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/icon_camera"
+                        android:layout_marginEnd="@dimen/spacing_large"
+                        android:layout_alignParentStart="true" />
+                    <CheckBox
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:id="@+id/checkbox_camera"
+                        android:layoutDirection="rtl"
+                        android:text="@string/setting_title_camera"
+                        android:layout_toEndOf="@+id/icon_camera"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:layout_alignParentEnd="true"/>
+                </RelativeLayout>
+
+                <RelativeLayout
+                    android:layout_marginStart="@dimen/spacing_large"
+                    android:layout_marginEnd="@dimen/spacing_small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
+                    <ImageView
+                        android:id="@+id/icon_mic"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/icon_microphone"
+                        android:layout_marginEnd="@dimen/spacing_large"
+                        android:layout_alignParentStart="true" />
+                    <CheckBox
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:id="@+id/checkbox_mic"
+                        android:layoutDirection="rtl"
+                        android:text="@string/setting_title_microphone"
+                        android:layout_toEndOf="@+id/icon_mic"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:layout_alignParentEnd="true"/>
+                </RelativeLayout>
+
+                <RelativeLayout
+                    android:layout_marginStart="@dimen/spacing_large"
+                    android:layout_marginEnd="@dimen/spacing_small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
+                    <ImageView
+                        android:id="@+id/icon_javaPopUp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/icon_popup"
+                        android:layout_marginEnd="@dimen/spacing_large"
+                        android:layout_alignParentStart="true" />
+                    <CheckBox
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:id="@+id/checkbox_javaPopUp"
+                        android:layout_width="wrap_content"
+                        android:layoutDirection="rtl"
+                        android:text="@string/setting_title_javascript_popUp"
+                        android:layout_toEndOf="@+id/icon_javaPopUp"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:layout_alignParentEnd="true"/>
+                </RelativeLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:layout_marginEnd="@dimen/spacing_large"
+                    android:layout_marginStart="@dimen/spacing_large"
+                    android:text="@string/setting_title_profiles_storage"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textStyle="bold"/>
+
+                <RelativeLayout
+                    android:layout_marginStart="@dimen/spacing_large"
+                    android:layout_marginEnd="@dimen/spacing_small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
+                    <ImageView
+                        android:id="@+id/icon_cookies"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/icon_cookie"
+                        android:layout_marginEnd="@dimen/spacing_large"
+                        android:layout_alignParentStart="true" />
+                    <CheckBox
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:id="@+id/checkbox_cookies"
+                        android:layoutDirection="rtl"
+                        android:text="@string/setting_title_cookie"
+                        android:layout_toEndOf="@+id/icon_cookies"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:layout_alignParentEnd="true"/>
+                </RelativeLayout>
+
+                <RelativeLayout
+                    android:layout_marginStart="@dimen/spacing_large"
+                    android:layout_marginEnd="@dimen/spacing_small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
+                    <ImageView
+                        android:id="@+id/icon_cookiesThirdParty"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/icon_cookie"
+                        android:layout_marginEnd="@dimen/spacing_large"
+                        android:layout_alignParentStart="true" />
+                    <CheckBox
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:id="@+id/checkbox_cookiesThirdParty"
+                        android:layoutDirection="rtl"
+                        android:text="@string/setting_title_cookie_thirdParty"
+                        android:layout_toEndOf="@+id/icon_cookiesThirdParty"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:layout_alignParentEnd="true"/>
+                </RelativeLayout>
+
+                <RelativeLayout
+                    android:layout_marginStart="@dimen/spacing_large"
+                    android:layout_marginEnd="@dimen/spacing_small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
+                    <ImageView
+                        android:id="@+id/icon_dom"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/icon_dom"
+                        android:layout_marginEnd="@dimen/spacing_large"
+                        android:layout_alignParentStart="true" />
+                    <CheckBox
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:id="@+id/checkbox_dom"
+                        android:layoutDirection="rtl"
+                        android:text="@string/setting_title_dom"
+                        android:layout_toEndOf="@+id/icon_dom"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:layout_alignParentEnd="true"/>
+                </RelativeLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:layout_marginEnd="@dimen/spacing_large"
+                    android:layout_marginStart="@dimen/spacing_large"
+                    android:text="@string/setting_title_profiles_dataUsage"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textStyle="bold"/>
+
+                <RelativeLayout
+                    android:layout_marginStart="@dimen/spacing_large"
+                    android:layout_marginEnd="@dimen/spacing_small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
+                    <ImageView
+                        android:id="@+id/icon_saveData"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/icon_savedata"
+                        android:layout_marginEnd="@dimen/spacing_large"
+                        android:layout_alignParentStart="true" />
+                    <CheckBox
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:id="@+id/checkbox_saveData"
+                        android:layoutDirection="rtl"
+                        android:text="@string/setting_title_save_data"
+                        android:layout_toEndOf="@+id/icon_saveData"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:layout_alignParentEnd="true"/>
+                </RelativeLayout>
+
+                <RelativeLayout
+                    android:layout_marginStart="@dimen/spacing_large"
+                    android:layout_marginEnd="@dimen/spacing_small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="?android:attr/listPreferredItemHeightSmall">
+                    <ImageView
+                        android:id="@+id/icon_image"
+                        android:layout_width="wrap_content"
+                        android:layout_height="?android:attr/listPreferredItemHeightSmall"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/icon_image"
+                        android:layout_marginEnd="@dimen/spacing_large"
+                        android:layout_alignParentStart="true" />
+                    <CheckBox
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:id="@+id/checkbox_image"
+                        android:layoutDirection="rtl"
+                        android:text="@string/setting_title_images"
+                        android:layout_toEndOf="@+id/icon_image"
                         android:layout_width="wrap_content"
                         android:layout_height="?android:attr/listPreferredItemHeightSmall"
                         android:layout_alignParentEnd="true"/>
@@ -679,6 +702,7 @@
                         android:id="@+id/icon_standard"
                         android:layout_width="wrap_content"
                         android:layout_height="match_parent"
+                        android:importantForAccessibility="no"
                         android:scaleType="fitCenter"
                         android:src="@drawable/icon_popup"
                         android:layout_marginEnd="15dp"

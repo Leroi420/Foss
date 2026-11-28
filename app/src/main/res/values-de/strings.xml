@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources>    <string name="adblock_list_standard">Standard (HaGeZi Light – Empfohlen)</string>
+    <string name="adblock_list_strict">Strikt (HaGeZi Pro – Maximaler Schutz)</string>
+    <string name="adblock_list_classic">Klassisch (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">Benutzerdefinierte URL…</string>
+
+    <string name="permission_camera">Kamera</string>
+    <string name="permission_mic">Mikrofon</string>
+    <string name="permission_disabled">Im aktuellen Profil deaktiviert.</string>
+    <string name="tracking">Tracking-Parameter entfernen</string>
+
+    <string name="setting_title_profiles_permissions">Website-Berechtigungen</string>
+    <string name="setting_title_profiles_storage">Cookies &amp; Websitedaten</string>
+    <string name="setting_title_profiles_content">Inhalt &amp; Anzeige</string>
+
     <!-- General App Strings -->
     <string name="album_title_bookmarks">Lesezeichen</string>
     <string name="album_title_history">Verlauf</string>
@@ -13,12 +26,10 @@
     <string name="app_intro_a">Danke, dass du den FOSS Browser nutzt!</string>
     <string name="app_intro_b">Die aktuelle Seite ist das FOSS Browser-WIKI und als dein erstes Lesezeichen gespeichert. Hier findest du Tipps und Links.</string>
     <string name="app_name">FOSS Browser</string>
-    <string name="app_no">Nein</string>
     <string name="app_ok">OK</string>
     <string name="app_permission">Diese Funktion erfordert deine Berechtigung.</string>
     <string name="app_permission_notification">Benachrichtigungen</string>
     <string name="create_new">Neu</string>
-    <string name="list_empty">Leere Liste</string>
     <string name="source">Quelle</string>
     <string name="target">Ziel</string>
     <!-- Dialogs & Prompts -->
@@ -37,7 +48,6 @@
     <string name="dialog_sortName">Nach Name sortieren</string>
     <string name="dialog_supported">Nur Textfiles unterstützt.</string>
     <string name="dialog_title_hint">Titel:</string>
-    <string name="dialog_tracking">Mögliche Tracking-URL. Tracking-Teil entfernen?</string>
     <string name="dialog_URL_hint">URL:</string>
     <!-- Main & Context Menus -->
     <string name="main_menu_new_tab">Neuer Tab (Hintergrund)</string>
@@ -124,12 +134,10 @@
     <string name="setting_title_save_data">\'Datensparen\' anfordern</string>
     <string name="setting_title_searchEngine">Eigene Suchmaschine</string>
     <string name="setting_title_search_engine">Suchmaschine</string>
-    <string name="setting_title_trackingURL">Tracking-URL-Popup</string>
     <string name="setting_title_userAgent_desktop">Desktop-User-Agent</string>
     <string name="setting_title_userAgent_mobile">Mobile-User-Agent</string>
     <string name="webview_data">Andere Webview-Daten</string>
     <!-- Settings Profiles -->
-    <string name="setting_title_profiles_Security">Sicherheit</string>
     <string name="setting_title_profiles_dataUsage">Datennutzung</string>
     <string name="setting_title_profiles_privacy">Privatsphäre</string>
     <string name="setting_title_profiles_standard">Standard</string>

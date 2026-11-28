@@ -41,8 +41,6 @@
     <color name="md_theme_outlineVariant">#48463B</color>
 
     <!-- Inverse-Tokens für Snackbars & Tooltips -->
-    <color name="md_theme_inverseSurface">#E8E4D8</color>
-    <color name="md_theme_inverseOnSurface">#333128</color>
     <color name="md_theme_inversePrimary">#5B573C</color>
 
     <!-- Sanfte dunkle Container-Abstufungen (Material 3 Elevation-Stufen) -->

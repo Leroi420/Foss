@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="adblock_list_standard">Τυπικό (HaGeZi Light – Προτείνεται)</string>
+    <string name="adblock_list_strict">Αυστηρό (HaGeZi Pro – Μέγιστη προστασία)</string>
+    <string name="adblock_list_classic">Κλασικό (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">Προσαρμοσμένο URL…</string>
+
+    <string name="permission_camera">Κάμερα</string>
+    <string name="permission_mic">Μικρόφωνο</string>
+    <string name="permission_disabled">Απενεργοποιημένο στο τρέχον προφίλ.</string>
+    <string name="tracking">Αφαίρεση παραμέτρων παρακολούθησης</string>
+
+    <string name="setting_title_profiles_permissions">Δικαιώματα ιστοτόπου</string>
+    <string name="setting_title_profiles_storage">Cookies &amp; δεδομένα ιστοτόπων</string>
+    <string name="setting_title_profiles_content">Περιεχόμενο &amp; εμφάνιση</string>
+
     <string name="app_name">FOSS Browser</string>
     <string name="app_ok">ΟΚ</string>
     <string name="app_help">Βοήθεια</string>
@@ -7,7 +21,6 @@
     <string name="app_done">Ολοκληρώθηκε</string>
     <string name="app_error">Σφάλμα</string>
     <string name="app_permission">Για να χρησιμοποιήσετε αυτή τη λειτουργία πρέπει να δώσετε άδεια. Μετά από αυτό επανεκκινήστε την εφαρμογή.</string>
-    <string name="list_empty">Η λίστα είναι κενή</string>
     <string name="album_title_bookmarks">Σελιδοδείκτες</string>
     <string name="album_title_history">Ιστορικό</string>
     <string name="album_title_tab">Ανοιγμένες Καρτέλες</string>
@@ -62,7 +75,6 @@
     <string name="setting_title_profiles_standard">Κανονικό</string>
     <string name="setting_title_profiles_dataUsage">Χρήση δεδομένων</string>
     <string name="setting_title_profiles_privacy">Απόρρητο</string>
-    <string name="setting_title_profiles_Security">Ασφάλεια</string>
     <string name="setting_title_images">Εικόνες</string>
     <string name="setting_title_cookie">Cookies</string>
     <string name="setting_title_javascript_popUp">Αναδυόμενα</string>
@@ -130,9 +142,6 @@
     <string name="app_intro_b">Ο δικτυακός τόπος που είναι ανοιχτός αυτή τη στιγμή είναι το WIKI του FOSS Browser. Αυτός ο ιστότοπος είναι επίσης αποθηκευμένος ως ο πρώτος σας σελιδοδείκτης. Στο WIKI μπορείτε να βρείτε χρήσιμες συμβουλές και συνδέσμους.</string>
     <string name="setting_title_deny_cookie_banners">Αποκλεισμός banner cookie</string>
     <string name="dialog_sortDomain">Ταξινόμηση ανά τομέα</string>
-    <string name="dialog_tracking">Πιθανή διεύθυνση URL παρακολούθησης. Αφαιρέστε το τμήμα παρακολούθησης:</string>
-    <string name="setting_title_trackingURL">Αναδυόμενο παράθυρο παρακολούθησης-URL</string>
-    <string name="app_no">Όχι</string>
     <string name="app_never">Ποτέ</string>
     <string name="app_always">Πάντα</string>
     <string name="app_session">… στην τρέχουσα σύνοδο;</string>

@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="adblock_list_standard">استاندارد (HaGeZi Light – پیشنهادی)</string>
+    <string name="adblock_list_strict">سخت‌گیرانه (HaGeZi Pro – حداکثر محافظت)</string>
+    <string name="adblock_list_classic">کلاسیک (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">نشانی سفارشی…</string>
+
+    <string name="permission_camera">دوربین</string>
+    <string name="permission_mic">میکروفون</string>
+    <string name="permission_disabled">در نمایه فعلی غیرفعال است.</string>
+    <string name="tracking">حذف پارامترهای ردیابی</string>
+
+    <string name="setting_title_profiles_permissions">مجوزهای سایت</string>
+    <string name="setting_title_profiles_storage">کوکی‌ها و داده‌های سایت</string>
+    <string name="setting_title_profiles_content">محتوا و نمایش</string>
+
     <string name="app_name">مرورگر FOSS</string>
     <string name="app_ok">تایید</string>
     <string name="app_help">راهنما</string>
@@ -7,7 +21,6 @@
     <string name="app_done">انجام شد</string>
     <string name="app_error">خطا</string>
     <string name="app_permission">برای استفاده از این قابلیت باید اجازه دسترسی بدهید و سپس برنامه را مجدد باز کنید.</string>
-    <string name="list_empty">لیست خالی می باشد</string>
     <string name="album_title_bookmarks">نشانک ها</string>
     <string name="album_title_history">تاریخچه</string>
     <string name="album_title_tab">زبانه های باز</string>
@@ -62,7 +75,6 @@
     <string name="setting_title_profiles_standard">استاندارد</string>
     <string name="setting_title_profiles_dataUsage">مصرف داده</string>
     <string name="setting_title_profiles_privacy">خصوصی</string>
-    <string name="setting_title_profiles_Security">امنیت</string>
     <string name="setting_title_images">عکس ها</string>
     <string name="setting_title_cookie">کوکی ها</string>
     <string name="setting_title_javascript_popUp">بالا پر</string>
@@ -123,7 +135,6 @@
     <string name="app_always">همیشه</string>
     <string name="app_restart">در هنگام راه‌اندازی مجدد</string>
     <string name="app_session">… در جلسهٔ فعلی؟</string>
-    <string name="app_no">خیر</string>
     <string name="app_error_copy">لطفاً متن را به‌صورت دستی انتخاب و کپی کنید.</string>
     <string name="app_error_save">قبلاً ذخیره شده است.</string>
     <string name="app_permission_notification">اخطاریه‌ها</string>
@@ -131,9 +142,7 @@
     <string name="menu_shareOpenWith">با … باز کن</string>
     <string name="dialog_sortDomain">بر اساس دامنه مرتب کنید</string>
     <string name="dialog_backGround">لینک‌ها را در پس‌زمینه باز کنید …</string>
-    <string name="dialog_tracking">URL ردیابی احتمالی. بخش ردیابی را حذف کنید:</string>
     <string name="setting_title_deny_cookie_banners">مسدودکننده بنر کوکی</string>
-    <string name="setting_title_trackingURL">پنجرهٔ بازشوندهٔ URL ردیابی</string>
     <string name="setting_title_savedWebSites">وب‌سایت‌های ذخیره شده</string>
     <string name="setting_title_dynColors">رنگ‌های پویا</string>
     <string name="privacy_redirect_use">از ریدایرکت‌ها استفاده کنید</string>
