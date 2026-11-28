@@ -183,4 +183,15 @@
     <string name="setting_title_savedWebSites">Saved websites</string>
     <string name="settings_data_all">All data</string>
     <string name="title_appDatabase">Database</string>
+
+    <string name="adblock_list_standard">Standard (HaGeZi Light – Recommended)</string>
+    <string name="adblock_list_strict">Strict (HaGeZi Pro – Maximum Protection)</string>
+    <string name="adblock_list_classic">Classic (StevenBlack Unified)</string>
+    <string name="adblock_list_custom">Custom URL…</string>
+
+    <string name="permission_camera">Camera</string>
+    <string name="permission_mic">Microphone</string>
+    <string name="permission_diabled">Disabled in actual profile.</string>
+    <string name="tracking">Tracking parameters removed</string>
+
 </resources>

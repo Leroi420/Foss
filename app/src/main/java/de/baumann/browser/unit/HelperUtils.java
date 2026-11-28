@@ -14,11 +14,12 @@
     You should have received a copy of the GNU General Public License
     along with the browser webview app.
 
-    If not, see <http://www.gnu.org/licenses/>.
+    If not, see <http://gnu.org>.
  */
 
 package de.baumann.browser.unit;
 
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
@@ -29,9 +30,15 @@ import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.Rect;
+import android.graphics.RectF;
+import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.Icon;
 import android.net.Uri;
@@ -40,58 +47,123 @@ import android.text.SpannableString;
 import android.text.TextUtils;
 import android.text.method.LinkMovementMethod;
 import android.text.style.ForegroundColorSpan;
+import android.text.style.TypefaceSpan;
 import android.text.util.Linkify;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.WebView;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import androidx.annotation.AttrRes;
+import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.preference.PreferenceManager;
-import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.core.widget.NestedScrollView;
+import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
+
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import de.baumann.browser.R;
 import de.baumann.browser.activity.BrowserActivity;
 import de.baumann.browser.browser.BrowserController;
-import de.baumann.browser.browser.List_standard;
+import de.baumann.browser.browser.ProfileList;
 import de.baumann.browser.database.FaviconHelper;
+import de.baumann.browser.view.AdapterSearch;
 import de.baumann.browser.view.CatToast;
+import de.baumann.browser.view.DialogWebsiteInfo;
 import de.baumann.browser.view.MenuItem;
 import de.baumann.browser.view.NinjaWebView;
-import de.baumann.browser.view.DialogWebsiteInfo;
 
 public class HelperUtils {
+
     private static SharedPreferences sp;
 
-    // Hilfsmethode, um SharedPreferences sicher ohne Memory-Leaks zu holen
+    private static final Pattern DOMAIN_PATTERN = Pattern.compile("^(?:www\\.)?([a-zA-Z0-9.-]+\\.[a-zA-Z]{2,12})$");
+
+    private static final int[] FILTER_COLORS = {
+            R.color.red, R.color.pink, R.color.purple, R.color.blue,
+            R.color.teal, R.color.green, R.color.lime, R.color.yellow,
+            R.color.orange, R.color.brown, R.color.grey
+    };
+
+    private static final int[] FILTER_NAMES = {
+            R.string.color_red, R.string.color_pink, R.string.color_purple, R.string.color_blue,
+            R.string.color_teal, R.string.color_green, R.string.color_lime, R.string.color_yellow,
+            R.string.color_orange, R.string.color_brown, R.string.color_grey
+    };
+
     private static SharedPreferences getSp(Context context) {
         if (sp == null && context != null) {
             sp = PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext());
         }
         return sp;
+    }
+
+    public static Activity getActivity(Context context) {
+        while (context instanceof ContextWrapper) {
+            if (context instanceof Activity activity) return activity;
+            context = ((ContextWrapper) context).getBaseContext();
+        }
+        return null;
+    }
+
+    public static void initTheme(Activity context) {
+        if (context == null) return;
+        SharedPreferences prefs = getSp(context);
+        if (prefs.getBoolean("useDynamicColor", false)) {
+            switch (Objects.requireNonNull(prefs.getString("sp_theme", "1"))) {
+                case "2" -> context.setTheme(R.style.AppTheme_wallpaper_day);
+                case "3" -> context.setTheme(R.style.AppTheme_wallpaper_night);
+                default -> context.setTheme(R.style.AppTheme_wallpaper);
+            }
+        } else {
+            context.setTheme(R.style.AppTheme);
+        }
+    }
+
+    public static String domain(String url) {
+        if (url == null) return "";
+        String trimmed = url.trim().toLowerCase(Locale.ROOT);
+        if (trimmed.isEmpty()) return "";
+
+        Matcher matcher = DOMAIN_PATTERN.matcher(trimmed);
+        if (matcher.matches()) return matcher.group(1);
+
+        if (!trimmed.contains("://") && !trimmed.startsWith("//")) {
+            trimmed = "https://" + trimmed;
+        }
+        try {
+            String host = Uri.parse(trimmed).getHost();
+            return host != null ? host.replace("www.", "").trim() : "";
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     public static void createShortcut(Context context, String title, String url) {
@@ -104,10 +176,9 @@ public class HelperUtils {
                 icon = Icon.createWithBitmap(favicon);
             }
         } catch (Exception e) {
-            android.util.Log.e("FOSS Browser", "Shortcut-Icon Fehler: " + e.getMessage());
+            Log.e("FOSS Browser", "Shortcut-Icon Fehler: " + e.getMessage());
         }
 
-        // Zentraler Fallback, falls das Favicon nicht geladen werden konnte
         if (icon == null) {
             int appIconResId = context.getApplicationInfo().icon;
             icon = Icon.createWithResource(context, appIconResId != 0 ? appIconResId : android.R.drawable.sym_def_app_icon);
@@ -130,64 +201,52 @@ public class HelperUtils {
         }
     }
 
-    public static String domain(String url) {
-        if (url == null) return "";
+    public static void setHighlightedText(@NonNull TextView tv, @NonNull String textToHighlight, boolean showContextSnippet) {
+        tv.setSingleLine(true);
+        tv.setEllipsize(TextUtils.TruncateAt.END);
+        if (textToHighlight.isEmpty()) return;
 
-        String trimmedUrl = url.trim().toLowerCase();
-        if (trimmedUrl.isEmpty()) return "";
-        // Regex für ein reines Domain-Format (z. B. xy.de, www.xy.de, ://domain.com)
-        // Erlaubt optionale Subdomains, verlangt aber eine Endung (2-12 Zeichen) und KEINE Pfade (/)
-        Pattern domainPattern = Pattern.compile("^(?:www\\.)?([a-zA-Z0-9.-]+\\.[a-zA-Z]{2,12})$");
-        Matcher matcher = domainPattern.matcher(trimmedUrl);
-        // Wenn es dem Domain-Format entspricht, direkt die Domain (ohne www.) zurückgeben
-        if (matcher.matches()) {
-            return matcher.group(1); // group(1) enthält die Domain bereits OHNE "www."
+        String text = tv.getText().toString();
+        String lowerSearch = textToHighlight.toLowerCase(Locale.ROOT);
+        int index = text.toLowerCase(Locale.ROOT).indexOf(lowerSearch);
+        if (index == -1) return;
+
+        if (showContextSnippet) {
+            int start = Math.max(0, index - 15);
+            int end = Math.min(text.length(), index + lowerSearch.length() + 15);
+            text = (start > 0 ? "…" : "") + text.substring(start, end) + (end < text.length() ? "…" : "");
+            index = index - start + (start > 0 ? 1 : 0);
         }
-        // --- Ab hier läuft der normale Code für komplexe URLs (z.B. mit http:// oder /pfad) ---
-        if (!trimmedUrl.contains("://") && !trimmedUrl.startsWith("//")) {
-            trimmedUrl = "https://" + trimmedUrl;
-        }
-        try {
-            android.net.Uri uri = android.net.Uri.parse(trimmedUrl);
-            String host = uri.getHost();
-            return host != null ? host.replace("www.", "").trim() : "";
-        } catch (Exception e) {
-            return "";
-        }
+        SpannableString spannable = buildHighlightedSpannable(text, lowerSearch, index, AppColors.colorSecondary, tv.getTypeface());
+        tv.setText(spannable, TextView.BufferType.SPANNABLE);
     }
 
-    public static void initTheme(Activity context) {
-        if (context == null) return;
-        SharedPreferences preferences = getSp(context);
-        if (preferences.getBoolean("useDynamicColor", false)) {
-            switch (Objects.requireNonNull(preferences.getString("sp_theme", "1"))) {
-                case "2" -> context.setTheme(R.style.AppTheme_wallpaper_day);
-                case "3" -> context.setTheme(R.style.AppTheme_wallpaper_night);
-                default -> context.setTheme(R.style.AppTheme_wallpaper);
-            }
-        } else {
-            context.setTheme(R.style.AppTheme);
+    private static SpannableString buildHighlightedSpannable(@NonNull String text, @NonNull String lowerSearch, int firstIndex, int color, @Nullable Typeface currentTf) {
+        SpannableString spannable = new SpannableString(text);
+        String lowerText = text.toLowerCase(Locale.ROOT);
+        int len = lowerSearch.length();
+
+        Typeface boldTf = Typeface.create(currentTf, 700, false);
+
+        int index = firstIndex;
+        while (index != -1) {
+            spannable.setSpan(new ForegroundColorSpan(color), index, index + len, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            Object boldSpan = new TypefaceSpan(boldTf);
+            spannable.setSpan(boldSpan, index, index + len, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            index = lowerText.indexOf(lowerSearch, index + len);
         }
+        return spannable;
     }
 
     public static void addFilterItems(Activity activity, List<MenuItem> itemList) {
         if (activity == null || itemList == null) return;
-        SharedPreferences preferences = getSp(activity);
+        SharedPreferences prefs = getSp(activity);
 
-        // R.string.setting_theme_system wurde hier entfernt (jetzt 11 Elemente)
-        int[] colorResIds = {
-                R.string.color_red, R.string.color_pink, R.string.color_purple, R.string.color_blue,
-                R.string.color_teal, R.string.color_green, R.string.color_lime, R.string.color_yellow,
-                R.string.color_orange, R.string.color_brown, R.string.color_grey
-        };
-
-        // Die Schleife läuft jetzt nur noch bis 11 (i <= 11)
-        for (int i = 1; i <= 11; i++) {
-            String suffix = String.format(java.util.Locale.US, "%02d", i);
-            if (preferences.getBoolean("filter_" + suffix, true)) {
-                String defaultColorName = activity.getString(colorResIds[i - 1]);
-                String title = preferences.getString("icon_" + suffix, defaultColorName);
-                itemList.add(new MenuItem(title, 12 - i));
+        for (int i = 0; i < FILTER_COLORS.length; i++) {
+            String suffix = String.format(Locale.US, "%02d", i + 1);
+            if (prefs.getBoolean("filter_" + suffix, true)) {
+                String defaultName = activity.getString(FILTER_NAMES[i]);
+                itemList.add(new MenuItem(prefs.getString("icon_" + suffix, defaultName), 11 - i));
             }
         }
     }
@@ -195,22 +254,13 @@ public class HelperUtils {
     public static void setFilterIcons(Context context, MaterialCardView ib_icon, long newIcon) {
         if (context == null || ib_icon == null) return;
         int iconIndex = (int) (newIcon & 15);
+        ib_icon.setTag(iconIndex);
 
-        int[] colors = {
-                0, R.color.grey, R.color.brown, R.color.orange, R.color.yellow,
-                R.color.lime, R.color.green, R.color.teal, R.color.blue,
-                R.color.purple, R.color.pink, R.color.red
-        };
+        int rawColor = (iconIndex >= 1 && iconIndex <= FILTER_COLORS.length)
+                ? ContextCompat.getColor(context, FILTER_COLORS[FILTER_COLORS.length - iconIndex])
+                : AppColors.colorSurfaceContainerHighest;
 
-        if (iconIndex >= 1 && iconIndex < colors.length) {
-            int rawColor = ContextCompat.getColor(context, colors[iconIndex]);
-            int harmonizedColor = com.google.android.material.color.MaterialColors.harmonizeWithPrimary(context, rawColor);
-            ib_icon.setCardBackgroundColor(harmonizedColor);
-        } else if (iconIndex == 0) {
-            int defaultColor = com.google.android.material.color.MaterialColors.getColor(ib_icon, com.google.android.material.R.attr.colorSurfaceContainerHighest);
-            int harmonizedColor = com.google.android.material.color.MaterialColors.harmonizeWithPrimary(context, defaultColor);
-            ib_icon.setCardBackgroundColor(harmonizedColor);
-        }
+        ib_icon.setCardBackgroundColor(MaterialColors.harmonizeWithPrimary(context, rawColor));
     }
 
     public static void showSoftKeyboard(EditText editText) {
@@ -219,24 +269,17 @@ public class HelperUtils {
         editText.postDelayed(() -> {
             Context context = editText.getContext();
             if (context instanceof Activity activity) {
-                WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(activity.getWindow(), activity.getWindow().getDecorView());
-                controller.show(WindowInsetsCompat.Type.ime());
+                WindowCompat.getInsetsController(activity.getWindow(), activity.getWindow().getDecorView())
+                        .show(WindowInsetsCompat.Type.ime());
             } else {
                 InputMethodManager imm = context.getSystemService(InputMethodManager.class);
-                if (imm != null) {
-                    imm.showSoftInput(editText, 0);
-                }
+                if (imm != null) imm.showSoftInput(editText, 0);
             }
             editText.selectAll();
         }, 200);
     }
 
-    public static void setHighlightedText(@NonNull Context context, @NonNull TextView tv, @NonNull String textToHighlight) {
-        setHighlightedText(context, tv, textToHighlight, null);
-    }
-
     public static void setHighlightedText(@NonNull Context context, @NonNull TextView tv, @NonNull String textToHighlight, @Nullable String url) {
-        // 1. Immer zuerst setzen, damit auch recycelte Views ohne Treffer sauber abgeschnitten werden
         tv.setSingleLine(true);
         tv.setEllipsize(TextUtils.TruncateAt.END);
 
@@ -245,31 +288,48 @@ public class HelperUtils {
         String text = tv.getText().toString();
         String lowerText = text.toLowerCase(Locale.ROOT);
         String lowerSearch = textToHighlight.toLowerCase(Locale.ROOT);
+        int len = lowerSearch.length();
 
         int index = lowerText.indexOf(lowerSearch);
-        if (index == -1) return; // Jetzt darf hier gefahrlos abgebrochen werden
+        if (index == -1) return;
 
         boolean isWhite = false;
         if (url != null) {
             try {
-                isWhite = new List_standard(context).isWhite(url);
+                isWhite = new ProfileList(context).isWhite(url);
             } catch (Exception e) {
-                Log.e("HelperUtils", "Error loading lists", e);
+                android.util.Log.e("HelperUtils", "Error loading lists: " + e);
             }
         }
 
-        int attr = (url == null || isWhite) ? androidx.appcompat.R.attr.colorError : com.google.android.material.R.attr.colorOnSurface;
-        int color = resolveThemeColor(context, attr);
+        int color = (url == null || isWhite)
+                ? AppColors.colorSecondary
+                : resolveThemeColor(context, com.google.android.material.R.attr.colorOutline);
 
         SpannableString wordToSpan = new SpannableString(text);
-        int len = lowerSearch.length();
 
         while (index != -1) {
-            wordToSpan.setSpan(new ForegroundColorSpan(color), index, index + len, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-            index = lowerText.indexOf(lowerSearch, index + len);
+            int end = index + len;
+            wordToSpan.setSpan(new ForegroundColorSpan(color), index, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            wordToSpan.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), index, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            index = lowerText.indexOf(lowerSearch, end);
         }
 
-        tv.setText(wordToSpan, TextView.BufferType.SPANNABLE);
+        // Workaround für Androids StyleSpan-Ellipsize-Bug:
+        int availableWidth = tv.getWidth() - tv.getPaddingLeft() - tv.getPaddingRight();
+        if (availableWidth > 0) {
+            CharSequence ellipsized = TextUtils.ellipsize(wordToSpan, tv.getPaint(), availableWidth, TextUtils.TruncateAt.END);
+            tv.setText(ellipsized, TextView.BufferType.SPANNABLE);
+        } else {
+            // Falls die View beim allerersten Aufruf noch Breite 0 hat, kurz nach dem Layouting ausführen
+            tv.setText(wordToSpan, TextView.BufferType.SPANNABLE);
+            tv.post(() -> {
+                int w = tv.getWidth() - tv.getPaddingLeft() - tv.getPaddingRight();
+                if (w > 0) {
+                    tv.setText(TextUtils.ellipsize(wordToSpan, tv.getPaint(), w, TextUtils.TruncateAt.END), TextView.BufferType.SPANNABLE);
+                }
+            });
+        }
     }
 
     private static int resolveThemeColor(Context context, int attributeResId) {
@@ -282,124 +342,86 @@ public class HelperUtils {
             Context context, int dialogIconResId, String title, String text, String link,
             BooleanSupplier positiveActionListener, BooleanSupplier negativeActionListener) {
 
-        // 1. Text und Link für die Nachricht zusammenbauen
-        StringBuilder dialogMessage = new StringBuilder();
-        if (!TextUtils.isEmpty(text)) {
-            dialogMessage.append(text);
-        }
+        StringBuilder msg = new StringBuilder();
+        if (!TextUtils.isEmpty(text)) msg.append(text);
         if (!TextUtils.isEmpty(link)) {
-            if (!android.text.TextUtils.isEmpty(dialogMessage)) {
-                dialogMessage.append("\n\n");
-            }
-            dialogMessage.append(link);
+            if (!TextUtils.isEmpty(msg)) msg.append("\n\n");
+            msg.append(link);
         }
 
-        // 2. Dialog mit Titel und dem Standard-Icon aufbauen
         MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(context)
                 .setTitle(title)
-                .setMessage(dialogMessage.toString())
+                .setMessage(msg.toString())
                 .setCancelable(true);
 
-        // Setzt das normale Icon aus deinem drawable-Ordner, falls übergeben (ungleich 0)
-        if (dialogIconResId != 0) {
-            builder.setIcon(dialogIconResId);
-        }
-
-        // 3. Positiver Button (OK)
+        if (dialogIconResId != 0) builder.setIcon(dialogIconResId);
         if (positiveActionListener != null) {
-            builder.setPositiveButton(android.R.string.ok, (dialog, which) -> {
-                if (positiveActionListener.getAsBoolean()) {
-                    dialog.dismiss();
-                }
-            });
+            builder.setPositiveButton(android.R.string.ok, (d, w) -> { if (positiveActionListener.getAsBoolean()) d.dismiss(); });
         }
-
-        // 4. Negativer Button (Abbrechen)
         if (negativeActionListener != null) {
-            builder.setNegativeButton(android.R.string.cancel, (dialog, which) -> {
-                if (negativeActionListener.getAsBoolean()) {
-                    dialog.dismiss();
-                }
-            });
+            builder.setNegativeButton(android.R.string.cancel, (d, w) -> { if (negativeActionListener.getAsBoolean()) d.dismiss(); });
         }
 
-        // 5. Dialog anzeigen
-        androidx.appcompat.app.AlertDialog dialog = builder.show();
+        AlertDialog dialog = builder.show();
         Objects.requireNonNull(dialog.getWindow()).setGravity(Gravity.BOTTOM);
 
-        // 6. Links im Text automatisch klickbar machen
-        TextView messageTextView = dialog.findViewById(android.R.id.message);
-        if (messageTextView != null) {
-            Linkify.addLinks(messageTextView, Linkify.WEB_URLS | Linkify.EMAIL_ADDRESSES);
-            messageTextView.setMovementMethod(LinkMovementMethod.getInstance());
+        TextView messageTv = dialog.findViewById(android.R.id.message);
+        if (messageTv != null) {
+            Linkify.addLinks(messageTv, Linkify.WEB_URLS | Linkify.EMAIL_ADDRESSES);
+            messageTv.setMovementMethod(LinkMovementMethod.getInstance());
         }
     }
 
     public static void makeSnackbarRound(Snackbar snackbar) {
-        View snackbarView = snackbar.getView();
-        TextView textView = snackbarView.findViewById(com.google.android.material.R.id.snackbar_text);
-        if (textView != null) textView.setMaxLines(30);
+        View view = snackbar.getView();
+        TextView tv = view.findViewById(com.google.android.material.R.id.snackbar_text);
+        if (tv != null) tv.setMaxLines(30);
 
-        GradientDrawable background = new GradientDrawable();
-        background.setShape(GradientDrawable.RECTANGLE);
-        background.setCornerRadius(60f);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.RECTANGLE);
+        bg.setCornerRadius(60f);
+        bg.setColor(view.getBackground() instanceof ColorDrawable cd ? cd.getColor() : Color.parseColor("#323232"));
 
-        if (snackbarView.getBackground() instanceof ColorDrawable colorDrawable) {
-            background.setColor(colorDrawable.getColor());
-        } else {
-            background.setColor(Color.parseColor("#323232"));
-        }
-
-        snackbarView.setBackground(background);
+        view.setBackground(bg);
         snackbar.setTextMaxLines(100);
     }
 
     public static void setupCardView(Activity activity, View rootLayout, String title, String url, WebView webView, String u, Dialog dialog, boolean show) {
         if (activity == null || rootLayout == null) return;
 
-        final LinearLayout textGroup = rootLayout.findViewById(R.id.textGroup);
-        final TextView overflowURL = rootLayout.findViewById(R.id.overflowURL);
-        final TextView overflowMessage = rootLayout.findViewById(R.id.overflowMessage);
-        final TextView menuTitle = rootLayout.findViewById(R.id.overflowTitle);
-        final FloatingActionButton buttonProfile = rootLayout.findViewById(R.id.buttonProfile);
+        LinearLayout textGroup = rootLayout.findViewById(R.id.textGroup);
+        TextView overflowURL = rootLayout.findViewById(R.id.overflowURL);
+        TextView overflowMessage = rootLayout.findViewById(R.id.overflowMessage);
+        TextView menuTitle = rootLayout.findViewById(R.id.overflowTitle);
+        FloatingActionButton buttonProfile = rootLayout.findViewById(R.id.buttonProfile);
 
-        // 1. URL bereinigen & Domain einmalig extrahieren
         int httpIndex = (url != null) ? url.indexOf("http") : -1;
-        final String onlyURL = (httpIndex >= 0) ? url.substring(httpIndex) : url;
-        final String domain = (onlyURL != null && !onlyURL.isEmpty()) ? HelperUtils.domain(onlyURL) : "";
+        String onlyURL = (httpIndex >= 0) ? url.substring(httpIndex) : url;
+        String domain = (onlyURL != null && !onlyURL.isEmpty()) ? domain(onlyURL) : "";
 
-        // 2. Texte und Favicons setzen
-        if (menuTitle != null) {
-            menuTitle.setText(title != null ? title : "");
-        }
+        if (menuTitle != null) menuTitle.setText(title != null ? title : "");
 
         if (overflowMessage != null) {
-            if (u != null && !u.isEmpty()) {
-                overflowMessage.setText(u);
-                overflowMessage.setVisibility(View.VISIBLE);
-            } else {
-                overflowMessage.setVisibility(View.GONE);
-            }
+            boolean hasMsg = u != null && !u.isEmpty();
+            overflowMessage.setText(hasMsg ? u : "");
+            overflowMessage.setVisibility(hasMsg ? View.VISIBLE : View.GONE);
         }
 
         if (overflowURL != null) {
             overflowURL.setText(onlyURL != null ? onlyURL : "");
-            if (!domain.isEmpty()) {
-                HelperUtils.setHighlightedText(activity, overflowURL, domain, onlyURL);
-            }
+            if (!domain.isEmpty()) setHighlightedText(activity, overflowURL, domain, url);
         }
 
         FaviconHelper.setFavicon(activity, rootLayout, onlyURL, R.id.icon_start);
 
-        // 3. Klick-Aktionen auf den Textbereich und den Profil-Button
         if (textGroup != null && url != null) {
-            textGroup.setOnClickListener(view -> {
+            textGroup.setOnClickListener(v -> {
                 dismissDialog(dialog);
                 DialogWebsiteInfo.show(activity, webView, null, title, url);
             });
         }
 
-        final BrowserController controller = NinjaWebView.getBrowserController();
+        BrowserController controller = NinjaWebView.getBrowserController();
         if (buttonProfile != null && controller != null && onlyURL != null) {
             controller.setProfileIcon(buttonProfile, onlyURL);
 
@@ -413,14 +435,9 @@ public class HelperUtils {
             });
 
             buttonProfile.setOnLongClickListener(v -> {
-                PreferenceManager.getDefaultSharedPreferences(activity)
-                        .edit()
-                        .putString("profile", "profileStandard")
-                        .apply();
+                getSp(activity).edit().putString("profile", "profileStandard").apply();
                 controller.setProfileIcon(buttonProfile, onlyURL);
-                if (!new List_standard(activity).isWhite(onlyURL)) {
-                    controller.reloadWebview();
-                }
+                if (!new ProfileList(activity).isWhite(onlyURL)) controller.reloadWebview();
                 dismissDialog(dialog);
                 return true;
             });
@@ -431,11 +448,9 @@ public class HelperUtils {
         if (dialog != null && dialog.isShowing()) dialog.dismiss();
     }
 
-    public static void setupDialogDividers(@NonNull final View targetView, final View topDivider, final View bottomDivider) {
-        if (targetView instanceof RecyclerView rv) {
-            bindScrollableView(rv, topDivider, bottomDivider);
-        } else if (targetView instanceof NestedScrollView nsv) {
-            bindScrollableView(nsv, topDivider, bottomDivider);
+    public static void setupDialogDividers(@NonNull View targetView, View topDivider, View bottomDivider) {
+        if (targetView instanceof RecyclerView || targetView instanceof NestedScrollView) {
+            bindScrollableView(targetView, topDivider, bottomDivider);
         } else if (targetView instanceof ViewGroup container) {
             View scrollable = findScrollableView(container);
             if (scrollable != null) {
@@ -467,8 +482,6 @@ public class HelperUtils {
             nsv.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener) (v, x, y, oldX, oldY) ->
                     updateDividers(v, topDivider, bottomDivider));
         }
-
-        // Initiale Prüfung & automatische Aktualisierung bei Größen-/Inhaltsänderungen
         scrollable.addOnLayoutChangeListener((v, l, t, r, b, oL, oT, oR, oB) ->
                 updateDividers(scrollable, topDivider, bottomDivider));
     }
@@ -482,9 +495,7 @@ public class HelperUtils {
     private static View findScrollableView(ViewGroup viewGroup) {
         for (int i = 0; i < viewGroup.getChildCount(); i++) {
             View child = viewGroup.getChildAt(i);
-            if (child instanceof RecyclerView || child instanceof NestedScrollView) {
-                return child;
-            }
+            if (child instanceof RecyclerView || child instanceof NestedScrollView) return child;
             if (child instanceof ViewGroup vg) {
                 View found = findScrollableView(vg);
                 if (found != null) return found;
@@ -493,12 +504,10 @@ public class HelperUtils {
         return null;
     }
 
-    private static void toggleDivider(final View divider, boolean show) {
+    private static void toggleDivider(View divider, boolean show) {
         if (divider == null) return;
-
-        boolean isShown = Boolean.TRUE.equals(divider.getTag());
-        int targetVisibility = show ? View.VISIBLE : View.INVISIBLE;
-        if (isShown == show && divider.getVisibility() == targetVisibility) return;
+        int targetVis = show ? View.VISIBLE : View.INVISIBLE;
+        if (Boolean.TRUE.equals(divider.getTag()) == show && divider.getVisibility() == targetVis) return;
 
         divider.setTag(show);
         divider.animate().cancel();
@@ -510,68 +519,60 @@ public class HelperUtils {
             }
             divider.animate().alpha(1f).setDuration(140).withEndAction(null).start();
         } else if (divider.getVisibility() == View.VISIBLE) {
-            divider.animate()
-                    .alpha(0f)
-                    .setDuration(140)
-                    .withEndAction(() -> divider.setVisibility(View.INVISIBLE))
-                    .start();
+            divider.animate().alpha(0f).setDuration(140).withEndAction(() -> divider.setVisibility(View.INVISIBLE)).start();
         }
     }
 
-    public static Activity getActivity(Context context) {
-        while (context instanceof ContextWrapper) {
-            if (context instanceof Activity activity) return activity;
-            context = ((ContextWrapper) context).getBaseContext();
-        }
-        return null;
-    }
-
-    public static void setupRecylerView (Context context, View dialogView, RecyclerView.Adapter<?> adapter) {
-        final RecyclerView recyclerView = dialogView.findViewById(R.id.recyclerView);
+    public static void setupRecylerView(Context context, View dialogView, RecyclerView.Adapter<?> adapter) {
+        RecyclerView recyclerView = dialogView.findViewById(R.id.recyclerView);
         if (recyclerView == null) return;
 
-        final View scrollDividerTop = dialogView.findViewById(R.id.scrollDividerTop);
-        final View scrollDividerBottom = dialogView.findViewById(R.id.scrollDividerBottom);
-        if (scrollDividerTop != null && scrollDividerBottom != null) {
-            setupDialogDividers(recyclerView, scrollDividerTop, scrollDividerBottom);
-        }
+        View topDiv = dialogView.findViewById(R.id.scrollDividerTop);
+        View botDiv = dialogView.findViewById(R.id.scrollDividerBottom);
+        if (topDiv != null && botDiv != null) setupDialogDividers(recyclerView, topDiv, botDiv);
 
-        final int orientation = context.getResources().getConfiguration().orientation;
-        final int spanCount = (orientation == Configuration.ORIENTATION_LANDSCAPE) ? 2 : 1;
-        final int topSpacing = context.getResources().getDimensionPixelSize(R.dimen.spacing_medium);
+        int spanCount = (context.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE) ? 2 : 1;
+        int topSpacing = context.getResources().getDimensionPixelSize(R.dimen.spacing_medium);
+
         recyclerView.setLayoutManager(new GridLayoutManager(context, spanCount));
         recyclerView.addItemDecoration(new RecyclerView.ItemDecoration() {
             @Override
-            public void getItemOffsets(@NonNull Rect outRect, @NonNull View view,
-                                       @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
-                int position = parent.getChildAdapterPosition(view);
-                if (position != RecyclerView.NO_POSITION && position < spanCount) {
-                    outRect.top = topSpacing;
-                }
+            public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+                int pos = parent.getChildAdapterPosition(view);
+                if (pos != RecyclerView.NO_POSITION && pos < spanCount) outRect.top = topSpacing;
             }
         });
         recyclerView.setAdapter(adapter);
+        attachFastScroller(recyclerView);
     }
 
     public static void attachFastScroller(@NonNull RecyclerView rv) {
         rv.setVerticalScrollBarEnabled(false);
 
         final float density = rv.getResources().getDisplayMetrics().density;
-        final int thumbWidth = (int) (6 * density);
-        final int thumbHeight = (int) (48 * density);
-        final int touchWidth = (int) (28 * density);
-        final int marginEnd = (int) (3 * density);
+        final int thumbW = (int) (6 * density);
+        final int thumbH = (int) (48 * density);
+        final int touchW = (int) (32 * density);
+        final int marginEnd = (int) (5 * density);
+        final int bubbleH = (int) (48 * density);
+        final int bubbleMarginEnd = (int) (12 * density);
 
-        final int colorIdle = 0xFF757575;
-        final int colorActive = com.google.android.material.color.MaterialColors.getColor(
-                rv, com.google.android.material.R.attr.colorSecondaryContainer, 0xFF6750A4);
+        final int colorIdle = AppColors.colorOutlineVariant;
+        final int colorActive = AppColors.colorSecondary;
+        final int colorText = AppColors.colorOnSecondary;
 
-        final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        textPaint.setColor(colorText);
+        textPaint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16f, rv.getResources().getDisplayMetrics()));
+        textPaint.setTextAlign(Paint.Align.CENTER);
+        textPaint.setTypeface(Typeface.DEFAULT_BOLD);
+
         final boolean[] isDragging = {false};
         final float[] alpha = {0f};
 
-        final android.animation.ValueAnimator fadeAnim = android.animation.ValueAnimator.ofFloat(0f, 1f);
-        fadeAnim.setDuration(180);
+        final ValueAnimator fadeAnim = ValueAnimator.ofFloat(0f, 1f);
+        fadeAnim.setDuration(150);
         fadeAnim.addUpdateListener(anim -> {
             alpha[0] = (float) anim.getAnimatedValue();
             rv.invalidate();
@@ -582,49 +583,79 @@ public class HelperUtils {
             fadeAnim.start();
         };
 
+        final Consumer<Float> scrollToY = y -> {
+            int maxOffset = rv.computeVerticalScrollRange() - rv.computeVerticalScrollExtent();
+            if (maxOffset > 0) {
+                float ratio = Math.max(0f, Math.min(1f, (y - thumbH / 2f) / (rv.getHeight() - thumbH)));
+                rv.scrollBy(0, (int) (ratio * maxOffset) - rv.computeVerticalScrollOffset());
+            }
+        };
+
         rv.addItemDecoration(new RecyclerView.ItemDecoration() {
             @Override
-            public void onDrawOver(@NonNull android.graphics.Canvas c, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+            public void onDrawOver(@NonNull Canvas c, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
                 if (alpha[0] <= 0f && !isDragging[0]) return;
                 int range = parent.computeVerticalScrollRange();
                 int extent = parent.computeVerticalScrollExtent();
                 if (range <= extent) return;
 
-                int offset = parent.computeVerticalScrollOffset();
-                float ratio = (float) offset / (range - extent);
-                float top = ratio * (parent.getHeight() - thumbHeight);
-                float left = parent.getWidth() - thumbWidth - marginEnd;
+                float ratio = (float) parent.computeVerticalScrollOffset() / (range - extent);
+                float top = ratio * (parent.getHeight() - thumbH);
+                float left = parent.getWidth() - thumbW - marginEnd;
 
                 paint.setColor(isDragging[0] ? colorActive : colorIdle);
-                paint.setAlpha(isDragging[0] ? 240 : (int) (160 * alpha[0]));
-                c.drawRoundRect(left, top, left + thumbWidth, top + thumbHeight, thumbWidth / 2f, thumbWidth / 2f, paint);
+                paint.setAlpha(isDragging[0] ? 255 : (int) (128 * alpha[0]));
+                c.drawRoundRect(left, top, left + thumbW, top + thumbH, thumbW / 2f, thumbW / 2f, paint);
+
+                if (isDragging[0] && parent.getChildCount() > 0) {
+                    int childIdx = Math.min(parent.getChildCount() - 1, Math.max(0, (int) (ratio * parent.getChildCount())));
+                    String label = extractPreviewLabel(parent.getChildAt(childIdx));
+                    if (!label.isEmpty()) {
+                        float bubbleW = Math.max(bubbleH, textPaint.measureText(label) + 24 * density);
+                        float bubbleR = left - bubbleMarginEnd;
+                        float bubbleL = bubbleR - bubbleW;
+                        float bubbleT = Math.max(marginEnd, Math.min(parent.getHeight() - bubbleH - marginEnd, top + (thumbH - bubbleH) / 2f));
+                        float r = bubbleH / 2f;
+
+                        paint.setColor(colorActive);
+                        paint.setAlpha(255);
+                        Path path = new Path();
+                        path.addRoundRect(new RectF(bubbleL, bubbleT, bubbleR, bubbleT + bubbleH), new float[]{r, r, r, r, 0f, 0f, r, r}, Path.Direction.CW);
+                        c.drawPath(path, paint);
+
+                        Paint.FontMetrics fm = textPaint.getFontMetrics();
+                        c.drawText(label, bubbleL + bubbleW / 2f, bubbleT + r - (fm.ascent + fm.descent) / 2f, textPaint);
+                    }
+                }
             }
         });
 
         rv.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                if (dy != 0) {
+                if (dy != 0 && !isDragging[0]) {
                     rv.removeCallbacks(hideRunnable);
                     if (alpha[0] < 1f && !fadeAnim.isRunning()) {
                         fadeAnim.setFloatValues(alpha[0], 1f);
                         fadeAnim.start();
                     }
-                    rv.postDelayed(hideRunnable, 1200);
+                    rv.postDelayed(hideRunnable, 1500);
                 }
             }
         });
 
         rv.addOnItemTouchListener(new RecyclerView.SimpleOnItemTouchListener() {
             @Override
-            public boolean onInterceptTouchEvent(@NonNull RecyclerView r, @NonNull android.view.MotionEvent e) {
-                if (e.getAction() == android.view.MotionEvent.ACTION_DOWN
-                        && e.getX() >= r.getWidth() - touchWidth
+            public boolean onInterceptTouchEvent(@NonNull RecyclerView r, @NonNull MotionEvent e) {
+                if (e.getAction() == MotionEvent.ACTION_DOWN
+                        && alpha[0] > 0.1f
+                        && e.getX() >= r.getWidth() - touchW
                         && r.computeVerticalScrollRange() > r.computeVerticalScrollExtent()) {
                     isDragging[0] = true;
                     fadeAnim.cancel();
                     alpha[0] = 1f;
                     r.removeCallbacks(hideRunnable);
+                    scrollToY.accept(e.getY());
                     r.invalidate();
                     return true;
                 }
@@ -632,24 +663,179 @@ public class HelperUtils {
             }
 
             @Override
-            public void onTouchEvent(@NonNull RecyclerView r, @NonNull android.view.MotionEvent e) {
+            public void onTouchEvent(@NonNull RecyclerView r, @NonNull MotionEvent e) {
                 if (!isDragging[0]) return;
-                if (e.getAction() == android.view.MotionEvent.ACTION_MOVE) {
-                    int range = r.computeVerticalScrollRange();
-                    int extent = r.computeVerticalScrollExtent();
-                    int maxOffset = range - extent;
-                    if (maxOffset > 0) {
-                        float ratio = Math.max(0f, Math.min(1f, (e.getY() - thumbHeight / 2f) / (r.getHeight() - thumbHeight)));
-                        int targetOffset = (int) (ratio * maxOffset);
-                        int currentOffset = r.computeVerticalScrollOffset();
-                        r.scrollBy(0, targetOffset - currentOffset);
-                    }
-                } else if (e.getAction() == android.view.MotionEvent.ACTION_UP || e.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
+                if (e.getAction() == MotionEvent.ACTION_MOVE) {
+                    scrollToY.accept(e.getY());
+                } else if (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL) {
                     isDragging[0] = false;
-                    r.postDelayed(hideRunnable, 1200);
+                    r.postDelayed(hideRunnable, 1500);
                     r.invalidate();
                 }
             }
         });
+    }
+
+    private static String extractPreviewLabel(View itemView) {
+        if (itemView == null) return "";
+        if (itemView.getParent() instanceof RecyclerView rv && rv.getAdapter() instanceof AdapterSearch) return "";
+
+        Context context = itemView.getContext();
+        SharedPreferences prefs = getSp(context);
+        TextView dateView = itemView.findViewById(R.id.dateView);
+        String dateText = (dateView != null && dateView.getText() != null) ? dateView.getText().toString().trim() : "";
+
+        // 1. Verlauf (History)
+        if (dateText.length() >= 10 && dateText.matches("^\\d{4}\\.\\d{2}\\.\\d{2}.*")) {
+            if (prefs != null && prefs.getBoolean("sort_historyDomain", false)) {
+                int urlStart = dateText.indexOf("http");
+                String cleanDomain = domain(urlStart >= 0 ? dateText.substring(urlStart) : dateText);
+                if (!cleanDomain.isEmpty()) return cleanDomain.substring(0, 1).toUpperCase(Locale.ROOT);
+            }
+            return dateText.substring(0, 10);
+        }
+
+        // 2. Lesezeichen: Domain
+        boolean sortBookmarkByDomain = prefs != null && prefs.getBoolean("sort_bookmarkDomain", false);
+        if (sortBookmarkByDomain && !dateText.isEmpty()) {
+            String cleanDomain = domain(dateText);
+            if (!cleanDomain.isEmpty()) return cleanDomain.substring(0, 1).toUpperCase(Locale.ROOT);
+        }
+
+        // 3. Lesezeichen: Icon/Farbe ("time")
+        String sortBookmark = (prefs != null) ? prefs.getString("sort_bookmark", "title") : "title";
+        if ("time".equals(sortBookmark) && !sortBookmarkByDomain) {
+            ImageView iconEnd = itemView.findViewById(R.id.icon_end);
+            if (iconEnd != null && iconEnd.getVisibility() == View.VISIBLE && iconEnd.getDrawable() != null) {
+                int dotColor = sampleCenterColor(iconEnd.getDrawable());
+                for (int i = 0; i < FILTER_COLORS.length; i++) {
+                    int raw = ContextCompat.getColor(context, FILTER_COLORS[i]);
+                    if (dotColor == raw || dotColor == MaterialColors.harmonizeWithPrimary(context, raw)) {
+                        String suffix = String.format(Locale.US, "%02d", i + 1);
+                        return prefs.getString("icon_" + suffix, context.getString(FILTER_NAMES[i]));
+                    }
+                }
+            }
+            return "—";
+        }
+
+        // 4. Lesezeichen: Name
+        TextView titleView = itemView.findViewById(R.id.titleView);
+        if (titleView != null && titleView.getText() != null) {
+            String title = titleView.getText().toString().trim();
+            if (!title.isEmpty()) return title.substring(0, 1).toUpperCase(Locale.ROOT);
+        }
+        return "";
+    }
+
+    private static int sampleCenterColor(Drawable d) {
+        int w = Math.max(16, d.getIntrinsicWidth());
+        int h = Math.max(16, d.getIntrinsicHeight());
+        Rect oldBounds = d.copyBounds();
+        Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        d.setBounds(0, 0, w, h);
+        d.draw(new Canvas(bmp));
+        d.setBounds(oldBounds);
+        int color = bmp.getPixel(w / 2, h / 2);
+        bmp.recycle();
+        return color;
+    }
+
+    public static class AppColors {
+
+        // Deine eigenen Kurznamen
+        @ColorInt public static int colorIdle;
+        @ColorInt public static int colorActive;
+        @ColorInt public static int colorText;
+
+        // Primary
+        @ColorInt public static int colorPrimary;
+        @ColorInt public static int colorOnPrimary;
+        @ColorInt public static int colorPrimaryContainer;
+        @ColorInt public static int colorOnPrimaryContainer;
+
+        // Secondary
+        @ColorInt public static int colorSecondary;
+        @ColorInt public static int colorOnSecondary;
+        @ColorInt public static int colorSecondaryContainer;
+        @ColorInt public static int colorOnSecondaryContainer;
+
+        // Tertiary
+        @ColorInt public static int colorTertiary;
+        @ColorInt public static int colorOnTertiary;
+        @ColorInt public static int colorTertiaryContainer;
+        @ColorInt public static int colorOnTertiaryContainer;
+
+        // Surface & Hintergründe
+        @ColorInt public static int colorSurface;
+        @ColorInt public static int colorOnSurface;
+        @ColorInt public static int colorSurfaceVariant;
+        @ColorInt public static int colorOnSurfaceVariant;
+        @ColorInt public static int colorSurfaceContainerLowest;
+        @ColorInt public static int colorSurfaceContainerLow;
+        @ColorInt public static int colorSurfaceContainer;
+        @ColorInt public static int colorSurfaceContainerHigh;
+        @ColorInt public static int colorSurfaceContainerHighest;
+
+        // Rahmen & Trennlinien
+        @ColorInt public static int colorOutline;
+        @ColorInt public static int colorOutlineVariant;
+
+        // Error & Status
+        @ColorInt public static int colorError;
+        @ColorInt public static int colorOnError;
+        @ColorInt public static int colorErrorContainer;
+        @ColorInt public static int colorOnErrorContainer;
+
+        public static void init(Context context) {
+            // Deine eigenen Kurznamen
+            colorIdle = resolve(context, com.google.android.material.R.attr.colorOutlineVariant, 0xFFCAC4D0);
+            colorActive = resolve(context, com.google.android.material.R.attr.colorSecondary, 0xFF625B71);
+            colorText = resolve(context, com.google.android.material.R.attr.colorOnSecondary, 0xFFFFFFFF);
+
+            // Primary
+            colorPrimary = resolve(context, com.google.android.material.R.attr.colorPrimaryFixed, 0xFF6750A4);
+            colorOnPrimary = resolve(context, com.google.android.material.R.attr.colorOnPrimary, 0xFFFFFFFF);
+            colorPrimaryContainer = resolve(context, com.google.android.material.R.attr.colorPrimaryContainer, 0xFFEADDFF);
+            colorOnPrimaryContainer = resolve(context, com.google.android.material.R.attr.colorOnPrimaryContainer, 0xFF21005D);
+
+            // Secondary
+            colorSecondary = resolve(context, com.google.android.material.R.attr.colorSecondary, 0xFF625B71);
+            colorOnSecondary = resolve(context, com.google.android.material.R.attr.colorOnSecondary, 0xFFFFFFFF);
+            colorSecondaryContainer = resolve(context, com.google.android.material.R.attr.colorSecondaryContainer, 0xFFE8DEF8);
+            colorOnSecondaryContainer = resolve(context, com.google.android.material.R.attr.colorOnSecondaryContainer, 0xFF1D192B);
+
+            // Tertiary
+            colorTertiary = resolve(context, com.google.android.material.R.attr.colorTertiary, 0xFF7D5260);
+            colorOnTertiary = resolve(context, com.google.android.material.R.attr.colorOnTertiary, 0xFFFFFFFF);
+            colorTertiaryContainer = resolve(context, com.google.android.material.R.attr.colorTertiaryContainer, 0xFFFFD8E4);
+            colorOnTertiaryContainer = resolve(context, com.google.android.material.R.attr.colorOnTertiaryContainer, 0xFF31111D);
+
+            // Surface & Hintergründe
+            colorSurface = resolve(context, com.google.android.material.R.attr.colorSurface, 0xFFFEF7FF);
+            colorOnSurface = resolve(context, com.google.android.material.R.attr.colorOnSurface, 0xFF1D1B20);
+            colorSurfaceVariant = resolve(context, com.google.android.material.R.attr.colorSurfaceVariant, 0xFFE7E0EC);
+            colorOnSurfaceVariant = resolve(context, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF49454F);
+            colorSurfaceContainerLowest = resolve(context, com.google.android.material.R.attr.colorSurfaceContainerLowest, 0xFFFFFFFF);
+            colorSurfaceContainerLow = resolve(context, com.google.android.material.R.attr.colorSurfaceContainerLow, 0xFFF7F2FA);
+            colorSurfaceContainer = resolve(context, com.google.android.material.R.attr.colorSurfaceContainer, 0xFFF3EDF7);
+            colorSurfaceContainerHigh = resolve(context, com.google.android.material.R.attr.colorSurfaceContainerHigh, 0xFFECE6F0);
+            colorSurfaceContainerHighest = resolve(context, com.google.android.material.R.attr.colorSurfaceContainerHighest, 0xFFE6E0E9);
+
+            // Rahmen & Trennlinien
+            colorOutline = resolve(context, com.google.android.material.R.attr.colorOutline, 0xFF79747E);
+            colorOutlineVariant = resolve(context, com.google.android.material.R.attr.colorOutlineVariant, 0xFFCAC4D0);
+
+            // Error & Status (nutzt android.R.attr.colorError als universellen Standard)
+            colorError = resolve(context, android.R.attr.colorError, 0xFFB3261E);
+            colorOnError = resolve(context, com.google.android.material.R.attr.colorOnError, 0xFFFFFFFF);
+            colorErrorContainer = resolve(context, com.google.android.material.R.attr.colorErrorContainer, 0xFFF9DEDC);
+            colorOnErrorContainer = resolve(context, com.google.android.material.R.attr.colorOnErrorContainer, 0xFF410E0B);
+        }
+
+        @ColorInt
+        private static int resolve(Context context, @AttrRes int attr, @ColorInt int fallback) {
+            return MaterialColors.getColor(context, attr, fallback);
+        }
     }
 }

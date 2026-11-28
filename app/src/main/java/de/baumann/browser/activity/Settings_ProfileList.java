@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Objects;
 
 import de.baumann.browser.R;
-import de.baumann.browser.browser.List_standard;
+import de.baumann.browser.browser.ProfileList;
 import de.baumann.browser.database.RecordAction;
 import de.baumann.browser.database.RecordUnit;
 import de.baumann.browser.unit.BrowserUnit;
@@ -34,7 +34,7 @@ import de.baumann.browser.view.CatToast;
 public class Settings_ProfileList extends AppCompatActivity {
 
     private List<String> list;
-    private List_standard listStandard;
+    private ProfileList listStandard;
     private AdapterProfileList adapter;
 
     // Konstante für die Preference-Suffixe vermeidet doppelten Code
@@ -66,7 +66,7 @@ public class Settings_ProfileList extends AppCompatActivity {
         assert scrollDividerBottom != null;
         HelperUtils.setupDialogDividers(recyclerView, scrollDividerTop, scrollDividerBottom);
 
-        listStandard = new List_standard(this);
+        listStandard = new ProfileList(this);
         RecordAction action = new RecordAction(this);
         action.open(false);
         list = action.listDomains(RecordUnit.TABLE_STANDARD);

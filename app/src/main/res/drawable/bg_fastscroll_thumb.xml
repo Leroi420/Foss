@@ -1,15 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list
-    xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:right="3dp">
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:right="3dp"
+        android:bottom="3dp">
         <shape android:shape="rectangle">
-            <!-- Breite = 8dp (etwas dicker), Höhe = 48dp (Mindestlänge!) -->
             <size
-                android:width="6dp"
-                android:height="46dp" />
-            <solid android:color="#A0757575" />
-            <!-- Radius = halbe Breite (4dp) für perfekte runde Enden -->
-            <corners android:radius="4dp" />
+                android:width="5dp"
+                android:height="5dp" />
+            <solid android:color="?attr/colorOutlineVariant" />
+            <corners android:radius="99dp" />
         </shape>
     </item>
 </layer-list>

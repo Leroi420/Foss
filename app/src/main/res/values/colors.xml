@@ -6,7 +6,6 @@
     <color name="md_theme_primaryContainer">#DFDAC0</color>
     <color name="md_theme_onPrimaryContainer">#191705</color>
 
-
     <!-- Gedämpftes Oliv für Auswahl-Pille, Tab-Badge & sekundäre Elemente -->
     <color name="md_theme_secondary">#576B35</color>
     <color name="md_theme_onSecondary">#FFFFFF</color>
@@ -20,7 +19,7 @@
     <color name="md_theme_onTertiaryContainer">#002111</color>
 
     <!-- Textauswahl & Link-Tap-Highlight -->
-    <color name="md_theme_primaryHighlight">#4D5E782E</color>
+    <color name="md_theme_primaryHighlight">#4D5B573C</color>
 
     <!-- Fehlerfarben (warmes Kastanienbraun / tiefes Rost, harmonisch zu Oliv & Beige) -->
     <color name="md_theme_error">#8C3E24</color>
@@ -40,6 +39,10 @@
     <!-- Linien & Rahmen -->
     <color name="md_theme_outline">#737063</color>
     <color name="md_theme_outlineVariant">#C9C5B7</color>
+
+    <!-- Inverse-Tokens für Snackbars & Tooltips -->
+    <color name="md_theme_inverseSurface">#333128</color>
+    <color name="md_theme_inverseOnSurface">#F7F3E8</color>
     <color name="md_theme_inversePrimary">#B3AD74</color>
 
     <!-- Sanfte Creme-Beige-Container-Abstufungen -->
@@ -51,13 +54,13 @@
     <color name="md_theme_surfaceContainerHigh">#E5E1D6</color>
     <color name="md_theme_surfaceContainerHighest">#DFDBD0</color>
 
-    <!-- 11 Pastell-Filterfarben: Sanft & harmonisch auf das Beige abgestimmt -->
-    <color name="grey">#9E9A8E</color>
+    <!-- 11 Filterfarben: Kontrastoptimiert (≥ 3.0:1 auf #F7F3E8) & harmonisch abgestimmt -->
+    <color name="grey">#827E73</color>
     <color name="brown">#A87D56</color>
-    <color name="orange">#D9823B</color>
-    <color name="yellow">#D4AC2B</color>
-    <color name="lime">#99AD36</color>
-    <color name="green">#5A9E58</color>
+    <color name="orange">#C26E28</color>
+    <color name="yellow">#A88414</color>
+    <color name="lime">#7B8C22</color>
+    <color name="green">#4E8F4C</color>
     <color name="teal">#449688</color>
     <color name="blue">#528AB5</color>
     <color name="purple">#8C6BB0</color>

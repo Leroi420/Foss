@@ -9,12 +9,12 @@ import de.baumann.browser.database.RecordAction;
 import de.baumann.browser.unit.HelperUtils;
 import de.baumann.browser.database.RecordUnit;
 
-public class List_standard {
+public class ProfileList {
 
     private static final List<String> listStandard = new ArrayList<>();
     private final Context context;
 
-    public List_standard(Context context) {
+    public ProfileList(Context context) {
         this.context = context;
         loadDomains(context);
     }

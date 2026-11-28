@@ -3,15 +3,15 @@ package de.baumann.browser.view;
 import static android.content.ContentValues.TAG;
 
 import android.annotation.SuppressLint;
-import android.app.Dialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
+import android.net.Uri;
+import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.util.Log;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
@@ -21,7 +21,6 @@ import android.webkit.WebBackForwardList;
 import android.webkit.WebHistoryItem;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
-import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -32,9 +31,7 @@ import androidx.webkit.WebSettingsCompat;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 
-import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -42,11 +39,13 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import de.baumann.browser.R;
 import de.baumann.browser.browser.AlbumController;
 import de.baumann.browser.browser.BrowserController;
-import de.baumann.browser.browser.List_standard;
+import de.baumann.browser.browser.ProfileList;
 import de.baumann.browser.browser.NinjaDownloadListener;
 import de.baumann.browser.browser.NinjaWebChromeClient;
 import de.baumann.browser.browser.NinjaWebViewClient;
@@ -56,6 +55,7 @@ import de.baumann.browser.database.Record;
 import de.baumann.browser.database.RecordAction;
 import de.baumann.browser.unit.BrowserUnit;
 import de.baumann.browser.unit.HelperUtils;
+import de.baumann.browser.unit.TrackingUtils;
 
 public class NinjaWebView extends WebView implements AlbumController {
 
@@ -67,7 +67,7 @@ public class NinjaWebView extends WebView implements AlbumController {
     private NinjaWebViewClient webViewClient;
     private NinjaWebChromeClient webChromeClient;
     private NinjaDownloadListener downloadListener;
-    private List_standard listStandard;
+    private ProfileList profileList;
     private AdapterTabs adapterTabRecycling;
     private AlbumController predecessor;
 
@@ -75,14 +75,17 @@ public class NinjaWebView extends WebView implements AlbumController {
     private String currentAlbumTitle = "";
     private String currentAlbumUrl = "";
     private boolean foreground;
-    private boolean stopped;
     private boolean isDocumentStartScriptAdded;
 
     public boolean fingerPrintProtection;
     public boolean history;
     public boolean adBlock;
+    public boolean javaScript;
     public boolean saveData;
     public boolean camera;
+    public boolean micro;
+    public boolean location;
+    private boolean isProtectionSetup;
 
     private boolean isFastScrollDragging;
     private int cachedMaxOffset;
@@ -104,11 +107,13 @@ public class NinjaWebView extends WebView implements AlbumController {
         this.fingerPrintProtection = sp.getBoolean(currentProfile + "_fingerPrintProtection", true);
         this.history = sp.getBoolean(currentProfile + "_history", true);
         this.adBlock = sp.getBoolean(currentProfile + "_adBlock", false);
+        this.javaScript = sp.getBoolean(currentProfile + "_javascript", true);
         this.saveData = sp.getBoolean(currentProfile + "_saveData", false);
         this.camera = sp.getBoolean(currentProfile + "_camera", false);
+        this.micro = sp.getBoolean(currentProfile + "_microphone", false);
+        this.location = sp.getBoolean(currentProfile + "_location", false);
 
-        this.stopped = false;
-        this.listStandard = new List_standard(this.context);
+        this.profileList = new ProfileList(this.context);
         this.webViewClient = new NinjaWebViewClient(this);
         this.webChromeClient = new NinjaWebChromeClient(this);
         this.downloadListener = new NinjaDownloadListener(this);
@@ -124,7 +129,14 @@ public class NinjaWebView extends WebView implements AlbumController {
 
     @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
     public synchronized void initPreferences(String url) {
+
         this.setRendererPriorityPolicy(RENDERER_PRIORITY_IMPORTANT, true);
+
+        if (!isProtectionSetup) {
+            TrackingUtils.FingerprintProtector.setupWebViewProtection(this);
+            TrackingUtils.DrmWorkaround.setup(this);
+            isProtectionSetup = true;
+        }
 
         WebSettings webSettings = getSettings();
         webSettings.setDefaultTextEncodingName("utf-8");
@@ -142,7 +154,7 @@ public class NinjaWebView extends WebView implements AlbumController {
         profile = sp.getString("profile", "profileStandard");
         String profileOriginal = profile;
 
-        if (listStandard.isWhite(url)) {
+        if (profileList.isWhite(url)) {
             profile = HelperUtils.domain(url);
         }
 
@@ -159,17 +171,19 @@ public class NinjaWebView extends WebView implements AlbumController {
         webSettings.setJavaScriptEnabled(sp.getBoolean(profile + "_javascript", true));
         webSettings.setJavaScriptCanOpenWindowsAutomatically(sp.getBoolean(profile + "_javascriptPopUp", false));
 
-        fingerPrintProtection = sp.getBoolean(profile + "_fingerPrintProtection", false);
+        fingerPrintProtection = sp.getBoolean(profile + "_fingerPrintProtection", true);
         history = sp.getBoolean(profile + "_saveHistory", true);
         adBlock = sp.getBoolean(profile + "_adBlock", true);
+        javaScript = sp.getBoolean(profile + "_javascript", true);
         saveData = sp.getBoolean(profile + "_saveData", true);
-        camera = sp.getBoolean(profile + "_camera", true);
+        camera = sp.getBoolean(profile + "_camera", false);
+        micro = sp.getBoolean(profile + "_microphone", false);
+        location = sp.getBoolean(profile + "_location", false);
 
         try {
             CookieManager manager = CookieManager.getInstance();
             manager.setAcceptCookie(sp.getBoolean(profile + "_cookies", true));
             manager.setAcceptThirdPartyCookies(this, sp.getBoolean(profile + "_cookiesThirdParty", false));
-            manager.getCookie(url);
         } catch (Exception e) {
             Log.i(TAG, "Error loading cookies: " + e);
         }
@@ -177,6 +191,7 @@ public class NinjaWebView extends WebView implements AlbumController {
         this.addJavascriptInterface(new WebAppInterface(context), "AndroidInterface");
         profile = profileOriginal;
     }
+
 
     private void initScrollbars() {
         setVerticalScrollBarEnabled(true);
@@ -186,7 +201,7 @@ public class NinjaWebView extends WebView implements AlbumController {
         setScrollBarFadeDuration(300);
 
         float density = getResources().getDisplayMetrics().density;
-        setScrollBarSize((int) (11 * density));
+        setScrollBarSize((int) (8 * density)); // 5dp Balken + 3dp Abstand = 8dp
 
         Drawable vThumb = ContextCompat.getDrawable(getContext(), R.drawable.bg_fastscroll_thumb);
         Drawable hThumb = ContextCompat.getDrawable(getContext(), R.drawable.bg_fastscroll_thumb);
@@ -196,12 +211,17 @@ public class NinjaWebView extends WebView implements AlbumController {
 
     private void configureUserAgentAndViewport(WebSettings webSettings) {
         String defaultAgent = WebSettings.getDefaultUserAgent(context);
-        String mobileUserAgent = defaultAgent;
-        String desktopUserAgent = defaultAgent
-                .replaceAll("Android.*? ;", "")
-                .replaceAll("Android.*?;", "")
-                .replace("Mobile Safari", "Safari")
-                .replace("Version/[0-9.]+", "");
+
+        // Echte Major-Version aus dem System-WebView auslesen (z.B. "142"), Fallback auf "140"
+        String chromeMajor = "140";
+        Matcher matcher = Pattern.compile("Chrome/(\\d+)").matcher(defaultAgent);
+        if (matcher.find()) {
+            chromeMajor = matcher.group(1);
+        }
+
+        // Vereinheitlichter Standard-UA mit aktueller Major-Version (ohne Gerätemodell & ohne "; wv")
+        String mobileUserAgent = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/" + chromeMajor + ".0.0.0 Mobile Safari/537.36";
+        String desktopUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/" + chromeMajor + ".0.0.0 Safari/537.36";
 
         String ownUserAgentMobile = sp.getString("sp_userAgent", "").trim();
         String ownUserAgentDesktop = sp.getString("sp_userAgent_desktop", "").trim();
@@ -281,7 +301,19 @@ public class NinjaWebView extends WebView implements AlbumController {
         requestHeaders.put("DNT", "1");
         requestHeaders.put("Sec-GPC", "1");
         requestHeaders.put("X-Requested-With", "com.duckduckgo.mobile.android");
-        requestHeaders.put("Referer", this.getUrl());
+
+        // Referer auf Basis-Domain beschneiden (verrät keine Pfade oder Suchbegriffe an fremde Seiten)
+        String currentUrl = this.getUrl();
+        if (currentUrl != null && (currentUrl.startsWith("http://") || currentUrl.startsWith("https://"))) {
+            try {
+                Uri uri = Uri.parse(currentUrl);
+                if (uri.getScheme() != null && uri.getHost() != null) {
+                    requestHeaders.put("Referer", uri.getScheme() + "://" + uri.getHost() + "/");
+                }
+            } catch (Exception ignored) {
+            }
+        }
+
         profile = sp.getString("profile", "profileStandard");
         if (sp.getBoolean(profile + "_saveData", true)) {
             requestHeaders.put("Save-Data", "on");
@@ -291,36 +323,65 @@ public class NinjaWebView extends WebView implements AlbumController {
 
     @Override
     public synchronized void stopLoading() {
-        stopped = true;
         super.stopLoading();
     }
 
     @Override
     public synchronized void reload() {
-        stopped = false;
-        this.initPreferences(this.getUrl());
+        String currentUrl = this.getUrl();
+
+        if (currentUrl != null) {
+            profileList = new ProfileList(context);
+            profile = sp.getString("profile", "profileStandard");
+            if (profileList.isWhite(currentUrl)) {
+                profile = HelperUtils.domain(currentUrl);
+            }
+        }
+
+        this.initPreferences(currentUrl);
         super.reload();
     }
 
-    @SuppressLint("ApplySharedPref")
     @Override
     public synchronized void goBack() {
-        WebBackForwardList mWebBackForwardList = this.copyBackForwardList();
-        int currentIndex = mWebBackForwardList.getCurrentIndex();
-        if (currentIndex > 0) {
-            WebHistoryItem historyItem = mWebBackForwardList.getItemAtIndex(currentIndex - 1);
+        prepareHistoryNavigation(-1);
+        super.goBack();
+    }
+
+    @Override
+    public synchronized void goForward() {
+        prepareHistoryNavigation(1);
+        super.goForward();
+    }
+
+    private void prepareHistoryNavigation(int step) {
+        WebBackForwardList backForwardList = this.copyBackForwardList();
+        int targetIndex = backForwardList.getCurrentIndex() + step;
+
+        if (targetIndex >= 0 && targetIndex < backForwardList.getSize()) {
+            WebHistoryItem historyItem = backForwardList.getItemAtIndex(targetIndex);
             if (historyItem != null) {
-                String historyUrl = historyItem.getUrl();
-                initPreferences(historyUrl);
+                String targetUrl = historyItem.getUrl();
                 String currentUrl = this.getUrl();
+
+                // 1. Bei Domainwechsel zuerst auf Standard-Profil zurücksetzen
                 if (currentUrl != null
-                        && !Objects.equals(HelperUtils.domain(currentUrl), HelperUtils.domain(historyUrl))
+                        && !Objects.equals(HelperUtils.domain(currentUrl), HelperUtils.domain(targetUrl))
                         && sp.getBoolean("sp_standard_always", true)) {
-                    sp.edit().putString("profile", "profileStandard").commit();
+                    sp.edit().putString("profile", "profileStandard").apply();
                 }
+
+                // 2. Falls die Ziel-URL ein eigenes Whitelist-Profil hat, dieses aktivieren
+                profileList = new ProfileList(context);
+                profile = sp.getString("profile", "profileStandard");
+                if (profileList.isWhite(targetUrl)) {
+                    profile = HelperUtils.domain(targetUrl);
+                }
+
+                // 3. WebView-Einstellungen für das ermittelte Profil anwenden
+                initPreferences(targetUrl);
             }
         }
-        super.goBack();
     }
 
     @Override
@@ -328,11 +389,6 @@ public class NinjaWebView extends WebView implements AlbumController {
         InputMethodManager imm = (InputMethodManager) this.context.getSystemService(Context.INPUT_METHOD_SERVICE);
         if (imm != null) {
             imm.hideSoftInputFromWindow(this.getWindowToken(), 0);
-        }
-
-        if (url.contains(";jsessionid=")) {
-            String tracking = url.substring(url.lastIndexOf(";"));
-            url = url.replace(tracking, "");
         }
 
         String urlToLoad = BrowserUnit.redirectURL(this, sp, url);
@@ -343,111 +399,27 @@ public class NinjaWebView extends WebView implements AlbumController {
         }
 
         favicon = null;
-        stopped = false;
 
-        listStandard = new List_standard(context);
+        profileList = new ProfileList(context);
         profile = sp.getString("profile", "profileStandard");
-        if (listStandard.isWhite(url)) {
+        if (profileList.isWhite(urlToLoad)) {
             profile = HelperUtils.domain(urlToLoad);
         }
 
-        if (sp.getBoolean(profile + "_trackingULS", true) && urlToLoad.contains("?") && urlToLoad.contains("/")) {
-            String lastIndex = urlToLoad.substring(urlToLoad.lastIndexOf("/"));
-            String tracking = urlToLoad.substring(urlToLoad.lastIndexOf("?"));
-            String urlClean = urlToLoad.replace(tracking, "");
-            if (lastIndex.contains(tracking)) {
-                showTrackingDialog(url, urlToLoad, urlClean, tracking);
-                return;
-            }
-        }
-
-        if (url.startsWith("http://") && sp.getBoolean("http_dialog", true)) {
-            showHttpWarningDialog(url);
+        // 1. Erst HTTP-Warnung prüfen (auf der finalen urlToLoad, falls redirectURL schon auf https gehoben hat)
+        if (urlToLoad.startsWith("http://") && sp.getBoolean("http_dialog", true)) {
+            initPreferences(BrowserUnit.queryWrapper(context, urlToLoad));
+            showHttpWarningDialog(urlToLoad);
             return;
         }
 
-        initPreferences(BrowserUnit.queryWrapper(context, urlToLoad));
-        super.loadUrl(BrowserUnit.queryWrapper(context, urlToLoad), getRequestHeaders());
-    }
+        // 2. Dann Tracking-Parameter bereinigen (inkl. Snackbar mit Undo)
+        urlToLoad = TrackingUtils.cleanIfEnabled(this, urlToLoad);
 
-    private void showTrackingDialog(String originalUrl, String urlToLoad, String urlClean, String tracking) {
-        stopLoading();
-        String message = context.getString(R.string.dialog_tracking) + " \"" + tracking + "\"?";
-        if (message.length() > 150) {
-            message = message.substring(0, 150) + " [...]?\"";
-        }
-
-        View dialogView = View.inflate(context, R.layout.dialog_menu, null);
-        MaterialAlertDialogBuilder builderTrack = new MaterialAlertDialogBuilder(context);
-        builderTrack.setPositiveButton(context.getString(R.string.app_cancel), (dialog, which) -> {
-            dialog.cancel();
-            loadUrl("about:blank");
-        });
-        builderTrack.setView(dialogView);
-
-        TextView overflowMessage = dialogView.findViewById(R.id.overflowMessage);
-        overflowMessage.setText(message);
-        overflowMessage.setVisibility(View.VISIBLE);
-
-        AlertDialog dialogTrack = builderTrack.create();
-        HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogView, HelperUtils.domain(originalUrl), originalUrl, this, message, dialogTrack, true);
-        Objects.requireNonNull(dialogTrack.getWindow()).setGravity(Gravity.BOTTOM);
-        dialogTrack.setCancelable(false);
-        dialogTrack.show();
-
-        List<MenuItem> gridList = new LinkedList<>();
-        gridList.add(new MenuItem(context.getString(R.string.app_ok), R.drawable.icon_check));
-        gridList.add(new MenuItem(context.getString(R.string.app_no), R.drawable.icon_close));
-        gridList.add(new MenuItem(context.getString(R.string.menu_edit), R.drawable.icon_edit));
-
-        final String finalMessage = message;
-        AdapterMenu gridAdapter = new AdapterMenu(context, gridList, (item, position) -> {
-            dialogTrack.cancel();
-            switch (position) {
-                case 0:
-                    initPreferences(BrowserUnit.queryWrapper(context, urlClean));
-                    super.loadUrl(BrowserUnit.queryWrapper(context, urlClean), getRequestHeaders());
-                    break;
-                case 1:
-                    initPreferences(BrowserUnit.queryWrapper(context, urlToLoad));
-                    super.loadUrl(BrowserUnit.queryWrapper(context, urlToLoad), getRequestHeaders());
-                    break;
-                case 2:
-                    showTrackingEditDialog(urlToLoad, finalMessage);
-                    break;
-            }
-        });
-
-        HelperUtils.setupRecylerView(context, dialogView, gridAdapter);
-    }
-
-    private void showTrackingEditDialog(String urlToLoad, String message) {
-        View dialogEdit = View.inflate(context, R.layout.dialog_edit, null);
-        TextInputLayout editBottomLayout = dialogEdit.findViewById(R.id.editBottomLayout);
-        TextInputLayout editTopLayout = dialogEdit.findViewById(R.id.editTopLayout);
-        editBottomLayout.setHint(context.getString(R.string.dialog_URL_hint));
-        editTopLayout.setVisibility(GONE);
-
-        EditText input = dialogEdit.findViewById(R.id.editBottom);
-        input.setText(urlToLoad);
-        HelperUtils.showSoftKeyboard(input);
-
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(context);
-        builder.setPositiveButton(context.getString(R.string.app_ok), (dialog, which) -> {
-            dialog.dismiss();
-            String newValue = Objects.requireNonNull(input.getText()).toString();
-            initPreferences(BrowserUnit.queryWrapper(context, newValue));
-            super.loadUrl(BrowserUnit.queryWrapper(context, newValue), getRequestHeaders());
-        });
-        builder.setNegativeButton(context.getString(R.string.app_cancel), (dialog, which) -> dialog.cancel());
-        builder.setView(dialogEdit);
-
-        Dialog dialog = builder.create();
-        HelperUtils.setupCardView(HelperUtils.getActivity(context), dialogEdit, HelperUtils.domain(urlToLoad), urlToLoad, this, message, dialog, true);
-        Objects.requireNonNull(dialog.getWindow()).setGravity(Gravity.BOTTOM);
-        dialog.setCancelable(false);
-        dialog.show();
-        HelperUtils.showSoftKeyboard(input);
+        // 3. Seite einmalig sauber initialisieren und laden
+        String wrappedUrl = BrowserUnit.queryWrapper(context, urlToLoad);
+        initPreferences(wrappedUrl);
+        super.loadUrl(wrappedUrl, getRequestHeaders());
     }
 
     private void showHttpWarningDialog(String url) {
@@ -503,17 +475,8 @@ public class NinjaWebView extends WebView implements AlbumController {
 
     @SuppressLint("SetJavaScriptEnabled")
     public void applyCustomSelectionStyle() {
-        TypedValue bgValue = new TypedValue();
-        getContext().getTheme().resolveAttribute(
-                com.google.android.material.R.attr.colorSecondaryContainer,
-                bgValue,
-                true
-        );
 
-        int bgColor = (bgValue.resourceId != 0)
-                ? ContextCompat.getColor(getContext(), bgValue.resourceId)
-                : bgValue.data;
-
+        int bgColor = HelperUtils.AppColors.colorSecondary;
         int r = Color.red(bgColor);
         int g = Color.green(bgColor);
         int b = Color.blue(bgColor);
@@ -555,26 +518,64 @@ public class NinjaWebView extends WebView implements AlbumController {
             evaluateJavascript(js, value -> settings.setJavaScriptEnabled(false));
         }
     }
+    private float dragStartY;
+    private int dragStartScrollY;
+    private long lastScrollTime;
+
+    @Override
+    protected void onScrollChanged(int l, int t, int oldl, int oldt) {
+        super.onScrollChanged(l, t, oldl, oldt);
+        lastScrollTime = SystemClock.uptimeMillis();
+    }
 
     @SuppressLint("ClickableViewAccessibility")
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        float touchWidth = 28 * getResources().getDisplayMetrics().density;
+        float density = getResources().getDisplayMetrics().density;
+        float touchWidth = 28 * density;
 
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                if (event.getX() >= getWidth() - touchWidth) {
-                    int maxOffset = computeVerticalScrollRange() - computeVerticalScrollExtent();
+                // 1. Prüfen: Ist der Scrollbalken aktuell überhaupt sichtbar? (z.B. 1,5 Sek. nach Scrollen)
+                boolean isScrollbarVisible = (SystemClock.uptimeMillis() - lastScrollTime) < 1500;
+
+                if (isScrollbarVisible && event.getX() >= getWidth() - touchWidth) {
+                    int range = computeVerticalScrollRange();
+                    int extent = computeVerticalScrollExtent();
+                    int maxOffset = range - extent;
+
                     if (maxOffset > 0) {
+                        int offset = computeVerticalScrollOffset();
+                        float thumbHeight = Math.max(48 * density, ((float) extent / range) * getHeight());
+                        float scrollableTrack = Math.max(1f, getHeight() - thumbHeight);
+                        float thumbTop = ((float) offset / maxOffset) * scrollableTrack;
+                        float thumbBottom = thumbTop + thumbHeight;
+                        float hitPadding = 16 * density;
+
                         cachedMaxOffset = maxOffset;
                         isFastScrollDragging = true;
+
                         if (getParent() != null) {
                             getParent().requestDisallowInterceptTouchEvent(true);
                         }
                         if (getVerticalScrollbarThumbDrawable() != null) {
-                            int activeColor = MaterialColors.getColor(
-                                    this, com.google.android.material.R.attr.colorSecondaryContainer, 0xFF6750A4);
-                            getVerticalScrollbarThumbDrawable().setTint(activeColor);
+                            getVerticalScrollbarThumbDrawable().setTint(HelperUtils.AppColors.colorSecondary);
+                        }
+
+                        // Fall A: Finger trifft den Balken -> Sanftes relatives Ziehen ohne Sprung
+                        if (event.getY() >= thumbTop - hitPadding && event.getY() <= thumbBottom + hitPadding) {
+                            dragStartY = event.getY();
+                            dragStartScrollY = offset;
+                        }
+                        // Fall B: Finger tippt auf die Schiene (z.B. unten) -> Sofort dorthin springen!
+                        else {
+                            float targetThumbTop = Math.max(0f, Math.min(scrollableTrack, event.getY() - (thumbHeight / 2f)));
+                            int targetY = (int) ((targetThumbTop / scrollableTrack) * maxOffset);
+                            scrollTo(getScrollX(), targetY);
+
+                            // Danach nahtloses Weiterziehen ermöglichen
+                            dragStartY = event.getY();
+                            dragStartScrollY = targetY;
                         }
                         return true;
                     }
@@ -583,8 +584,14 @@ public class NinjaWebView extends WebView implements AlbumController {
 
             case MotionEvent.ACTION_MOVE:
                 if (isFastScrollDragging && cachedMaxOffset > 0) {
-                    float ratio = Math.max(0f, Math.min(1f, event.getY() / getHeight()));
-                    int targetY = (int) (ratio * cachedMaxOffset);
+                    lastScrollTime = SystemClock.uptimeMillis(); // Balken während des Ziehens wachhalten
+                    float deltaY = event.getY() - dragStartY;
+                    float thumbHeight = Math.max(48 * density, ((float) computeVerticalScrollExtent() / computeVerticalScrollRange()) * getHeight());
+                    float scrollableTrack = Math.max(1f, getHeight() - thumbHeight);
+
+                    int targetY = dragStartScrollY + (int) ((deltaY / scrollableTrack) * cachedMaxOffset);
+                    targetY = Math.max(0, Math.min(cachedMaxOffset, targetY));
+
                     if (targetY != getScrollY()) {
                         scrollTo(getScrollX(), targetY);
                     }
@@ -596,6 +603,7 @@ public class NinjaWebView extends WebView implements AlbumController {
             case MotionEvent.ACTION_CANCEL:
                 if (isFastScrollDragging) {
                     isFastScrollDragging = false;
+                    lastScrollTime = SystemClock.uptimeMillis(); // Fade-out-Timer neu starten
                     if (getVerticalScrollbarThumbDrawable() != null) {
                         getVerticalScrollbarThumbDrawable().setTintList(null);
                     }
@@ -605,6 +613,7 @@ public class NinjaWebView extends WebView implements AlbumController {
         }
         return super.onTouchEvent(event);
     }
+
 
     @Override
     public synchronized void activate() {
@@ -652,10 +661,8 @@ public class NinjaWebView extends WebView implements AlbumController {
     }
 
     public synchronized void updateTitle(int progress) {
-        if (foreground && !stopped) {
+        if (foreground) {
             browserController.updateProgress(progress);
-        } else if (foreground) {
-            browserController.updateProgress(BrowserUnit.LOADING_STOPPED);
         }
     }
 
@@ -720,12 +727,24 @@ public class NinjaWebView extends WebView implements AlbumController {
         return adBlock;
     }
 
-    public boolean isSaveData() {
-        return saveData;
+    private boolean skipTrackingOnce;
+
+    public void loadUrlWithoutTrackingFilter(@NonNull String url) {
+        this.skipTrackingOnce = true;
+        loadUrl(url);
     }
 
-    public boolean isCamera() {
-        return camera;
+    public boolean consumeSkipTrackingOnce() {
+        if (skipTrackingOnce) {
+            skipTrackingOnce = false;
+            return true;
+        }
+        return false;
+    }
+
+
+    public boolean isSaveData() {
+        return saveData;
     }
 
     public static String getProfile() {

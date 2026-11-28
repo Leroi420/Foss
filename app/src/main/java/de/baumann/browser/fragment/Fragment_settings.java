@@ -6,7 +6,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.text.InputType;
 import android.util.Log;
+import android.widget.EditText;
+import android.widget.FrameLayout;
 
 import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
@@ -14,7 +17,10 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceGroup;
 import androidx.preference.PreferenceManager;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
 import java.util.Objects;
+
 import de.baumann.browser.R;
 import de.baumann.browser.activity.*;
 import de.baumann.browser.browser.AdBlock;
@@ -32,14 +38,18 @@ public class Fragment_settings extends BasePreferenceFragment implements SharedP
         sp = PreferenceManager.getDefaultSharedPreferences(context);
 
         initSummary(getPreferenceScreen());
-
-        // Initialisiert das Icon direkt beim Laden des Fragments
         updateStartTabIcon("start_tab", sp);
 
-        // NEU: Initialisiert die AdBlock-Summary direkt beim Start inklusive des aktuellen Listenwerts
         sp_ad_block = findPreference("ab_hosts");
-        if (sp_ad_block != null) {
+        if (sp_ad_block instanceof ListPreference listPref) {
             updateAdBlockSummary();
+            listPref.setOnPreferenceChangeListener((preference, newValue) -> {
+                if ("custom".equals(newValue.toString())) {
+                    showCustomHostsDialog();
+                    return false;
+                }
+                return true;
+            });
         }
 
         setClick("settings_profile", Settings_Profile.class);
@@ -86,7 +96,6 @@ public class Fragment_settings extends BasePreferenceFragment implements SharedP
         if (p instanceof ListPreference listPref) {
             if (p.getSummaryProvider() == null) p.setSummary(listPref.getEntry());
 
-            // Wenn die geänderte Preference die AdBlock-Liste selbst ist, aktualisieren wir sie
             if ("ab_hosts".equals(p.getKey())) {
                 updateAdBlockSummary();
             }
@@ -101,7 +110,6 @@ public class Fragment_settings extends BasePreferenceFragment implements SharedP
         }
     }
 
-    // Gekürzte und modernisierte Version mit Java Pattern Matching für den Switch
     private void updateStartTabIcon(String key, SharedPreferences sharedPreferences) {
         if (!"start_tab".equals(key)) return;
 
@@ -116,13 +124,47 @@ public class Fragment_settings extends BasePreferenceFragment implements SharedP
         }
     }
 
-    // Ausgelagerte Hilfsmethode, um Code-Duplikate zu vermeiden
     private void updateAdBlockSummary() {
+        if (!isAdded()) return;
+        String date = AdBlock.getHostsDate(requireContext());
+        String prefix = date.isEmpty() ? "" : date + ":\n";
+
         if (sp_ad_block instanceof ListPreference listPref) {
-            sp_ad_block.setSummary(AdBlock.getHostsDate(requireContext()) + ":\n" + listPref.getEntry());
+            CharSequence entry = listPref.getEntry();
+            String label = (entry != null) ? entry.toString() : sp.getString("ab_hosts", "");
+            sp_ad_block.setSummary(prefix + label);
         } else if (sp_ad_block != null) {
-            sp_ad_block.setSummary(AdBlock.getHostsDate(requireContext()));
+            sp_ad_block.setSummary(date);
         }
+    }
+
+    private void showCustomHostsDialog() {
+        Context context = requireContext();
+        String currentUrl = sp.getString("ab_hosts", "");
+
+        EditText input = new EditText(context);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        input.setSingleLine(true);
+        if (currentUrl.startsWith("http")) {
+            input.setText(currentUrl);
+        }
+
+        int margin = (int) (24 * getResources().getDisplayMetrics().density);
+        FrameLayout container = new FrameLayout(context);
+        container.setPadding(margin, margin / 2, margin, 0);
+        container.addView(input);
+
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(sp_ad_block.getTitle())
+                .setView(container)
+                .setPositiveButton(R.string.app_ok, (dialog, which) -> {
+                    String customUrl = input.getText().toString().trim();
+                    if (customUrl.startsWith("http://") || customUrl.startsWith("https://")) {
+                        sp.edit().putString("ab_hosts", customUrl).apply();
+                    }
+                })
+                .setNegativeButton(R.string.app_cancel, null)
+                .show();
     }
 
     @Override
@@ -146,7 +188,7 @@ public class Fragment_settings extends BasePreferenceFragment implements SharedP
         if ("ab_hosts".equals(key)) {
             Context context = getActivity();
             if (context != null) {
-                new AdBlock(context).triggerHostsDownload(context);
+                new AdBlock(context).triggerHostsDownload(context, this::updateAdBlockSummary);
             }
         }
     }

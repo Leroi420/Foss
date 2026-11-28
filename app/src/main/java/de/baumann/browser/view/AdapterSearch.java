@@ -11,10 +11,10 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.color.MaterialColors;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -30,9 +30,11 @@ import de.baumann.browser.unit.HelperUtils;
 
 public class AdapterSearch extends RecyclerView.Adapter<AdapterSearch.SearchViewHolder> implements Filterable {
 
+    private static final String PAYLOAD_HIGHLIGHT = "PAYLOAD_HIGHLIGHT";
+
     public interface OnSearchItemClickListener {
-        void onItemClick(CompleteItem item, int position);
-        void onItemLongClick(View anchorView, CompleteItem item, int position);
+        void onItemClick(CompleteItem item);
+        void onItemLongClick(View anchorView, CompleteItem item);
     }
 
     private final Context context;
@@ -50,8 +52,7 @@ public class AdapterSearch extends RecyclerView.Adapter<AdapterSearch.SearchView
         this.layoutResId = layoutResId;
         this.listener = listener;
         this.faviconLoader = new FaviconLoader(context);
-        this.cardBackgroundColor = MaterialColors.getColor(
-                context, com.google.android.material.R.attr.colorSurfaceContainerHighest, 0);
+        this.cardBackgroundColor = HelperUtils.AppColors.colorSurfaceContainerHighest;
 
         if (recordList != null) {
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy.MM.dd", Locale.getDefault());
@@ -64,6 +65,8 @@ public class AdapterSearch extends RecyclerView.Adapter<AdapterSearch.SearchView
                 }
             }
             originalList.addAll(uniqueItems);
+            // Aufsteigend nach Zeit sortieren: Älteste oben, neueste ganz unten (nahe am Suchfeld)
+            originalList.sort(Comparator.comparingLong(item -> item.time));
         }
     }
 
@@ -75,32 +78,29 @@ public class AdapterSearch extends RecyclerView.Adapter<AdapterSearch.SearchView
     }
 
     @Override
+    public void onBindViewHolder(@NonNull SearchViewHolder holder, int position, @NonNull List<Object> payloads) {
+        if (!payloads.isEmpty() && payloads.contains(PAYLOAD_HIGHLIGHT)) {
+            bindTextsAndHighlight(holder, resultList.get(position));
+        } else {
+            onBindViewHolder(holder, position);
+        }
+    }
+
+    @Override
     public void onBindViewHolder(@NonNull SearchViewHolder holder, int position) {
         CompleteItem item = resultList.get(position);
-        holder.titleView.setText(item.title);
-        holder.urlView.setText(item.hasTime() ? item.formattedTime + ": " + item.url : item.url);
-
+        bindTextsAndHighlight(holder, item);
         faviconLoader.load(item.url, holder.favicon);
+    }
+
+    private void bindTextsAndHighlight(@NonNull SearchViewHolder holder, @NonNull CompleteItem item) {
+        holder.titleView.setText(item.title);
+        holder.urlView.setText(item.displayUrl);
 
         if (!currentSearchQuery.isEmpty()) {
-            HelperUtils.setHighlightedText(context, holder.titleView, currentSearchQuery);
-            HelperUtils.setHighlightedText(context, holder.urlView, currentSearchQuery);
+            HelperUtils.setHighlightedText(holder.titleView, currentSearchQuery, true);
+            HelperUtils.setHighlightedText(holder.urlView, currentSearchQuery, true);
         }
-
-        holder.albumCardView.setOnClickListener(v -> {
-            int pos = holder.getBindingAdapterPosition();
-            if (pos != RecyclerView.NO_POSITION && listener != null) {
-                listener.onItemClick(resultList.get(pos), pos);
-            }
-        });
-
-        holder.albumCardView.setOnLongClickListener(v -> {
-            int pos = holder.getBindingAdapterPosition();
-            if (pos != RecyclerView.NO_POSITION && listener != null) {
-                listener.onItemLongClick(holder.albumCardView, resultList.get(pos), pos);
-            }
-            return true;
-        });
     }
 
     @Override
@@ -113,7 +113,7 @@ public class AdapterSearch extends RecyclerView.Adapter<AdapterSearch.SearchView
         return filter;
     }
 
-    public static class SearchViewHolder extends RecyclerView.ViewHolder {
+    public class SearchViewHolder extends RecyclerView.ViewHolder {
         final MaterialCardView albumCardView;
         final ImageView favicon;
         final TextView titleView;
@@ -126,76 +126,140 @@ public class AdapterSearch extends RecyclerView.Adapter<AdapterSearch.SearchView
             titleView = view.findViewById(R.id.titleView);
             urlView = view.findViewById(R.id.dateView);
             albumCardView.setCardBackgroundColor(cardBackgroundColor);
+
+            albumCardView.setOnClickListener(v -> {
+                int pos = getBindingAdapterPosition();
+                if (pos != RecyclerView.NO_POSITION && listener != null) {
+                    listener.onItemClick(resultList.get(pos));
+                }
+            });
+
+            albumCardView.setOnLongClickListener(v -> {
+                int pos = getBindingAdapterPosition();
+                if (pos != RecyclerView.NO_POSITION && listener != null) {
+                    listener.onItemLongClick(albumCardView, resultList.get(pos));
+                }
+                return true;
+            });
         }
     }
 
-    private record SearchMatch(CompleteItem item, int index) {}
+    private record FilterOutput(List<CompleteItem> items, DiffUtil.DiffResult diffResult) {}
 
     private class CompleteFilter extends Filter {
         @Override
         protected FilterResults performFiltering(CharSequence prefix) {
             FilterResults results = new FilterResults();
+            List<CompleteItem> workList;
+
             if (TextUtils.isEmpty(prefix)) {
-                results.values = List.of();
-                results.count = 0;
-                return results;
-            }
+                workList = List.of();
+            } else {
+                String query = prefix.toString().toLowerCase(Locale.ROOT);
 
-            String query = prefix.toString().toLowerCase(Locale.ROOT);
-            List<SearchMatch> matches = new ArrayList<>();
+                List<CompleteItem> tier1StartsWith = new ArrayList<>(); // Beste Treffer (kommen ganz nach unten)
+                List<CompleteItem> tier2WordStart  = new ArrayList<>(); // Mittlere Treffer (Mitte)
+                List<CompleteItem> tier3Contains   = new ArrayList<>(); // Allgemeine Treffer (kommen nach oben)
 
-            for (CompleteItem item : originalList) {
-                int bestIndex = Integer.MAX_VALUE;
-                int tIdx = item.lowerTitle.indexOf(query);
-                int uIdx = item.lowerUrl.indexOf(query);
-                int dIdx = item.formattedTime.indexOf(query);
+                List<CompleteItem> sourceSnapshot = new ArrayList<>(originalList);
 
-                if (tIdx != -1) bestIndex = tIdx;
-                if (uIdx != -1) bestIndex = Math.min(bestIndex, uIdx);
-                if (dIdx != -1) bestIndex = Math.min(bestIndex, dIdx);
-
-                if (bestIndex != Integer.MAX_VALUE) {
-                    matches.add(new SearchMatch(item, bestIndex));
+                for (CompleteItem item : sourceSnapshot) {
+                    if (item.lowerTitle.startsWith(query) || item.cleanHost.startsWith(query)) {
+                        tier1StartsWith.add(item);
+                    } else if (item.lowerTitle.contains(" " + query) || item.lowerUrl.contains("." + query) || item.lowerUrl.contains("/" + query)) {
+                        tier2WordStart.add(item);
+                    } else if (item.lowerTitle.contains(query) || item.lowerUrl.contains(query) || item.formattedTime.contains(query)) {
+                        tier3Contains.add(item);
+                    }
                 }
+
+                // Reihenfolge: Schwächste oben -> Beste ganz unten am Daumen
+                workList = new ArrayList<>(tier3Contains.size() + tier2WordStart.size() + tier1StartsWith.size());
+                workList.addAll(tier3Contains);
+                workList.addAll(tier2WordStart);
+                workList.addAll(tier1StartsWith);
             }
 
-            matches.sort(Comparator.comparingInt(SearchMatch::index).reversed());
+            final List<CompleteItem> oldSnapshot = new ArrayList<>(resultList);
+            final List<CompleteItem> newSnapshot = workList;
 
-            List<CompleteItem> workList = new ArrayList<>(matches.size());
-            for (SearchMatch match : matches) {
-                workList.add(match.item);
-            }
+            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new DiffUtil.Callback() {
+                @Override
+                public int getOldListSize() {
+                    return oldSnapshot.size();
+                }
 
-            results.values = workList;
-            results.count = workList.size();
+                @Override
+                public int getNewListSize() {
+                    return newSnapshot.size();
+                }
+
+                @Override
+                public boolean areItemsTheSame(int oldPos, int newPos) {
+                    return oldSnapshot.get(oldPos).equals(newSnapshot.get(newPos));
+                }
+
+                @Override
+                public boolean areContentsTheSame(int oldPos, int newPos) {
+                    return false;
+                }
+
+                @Override
+                public Object getChangePayload(int oldPos, int newPos) {
+                    return PAYLOAD_HIGHLIGHT;
+                }
+            });
+
+            results.values = new FilterOutput(newSnapshot, diffResult);
+            results.count = newSnapshot.size();
             return results;
         }
 
-        @SuppressWarnings("unchecked")
         @Override
         protected void publishResults(CharSequence constraint, FilterResults results) {
             currentSearchQuery = (constraint != null) ? constraint.toString() : "";
-            resultList.clear();
-            if (results != null && results.values instanceof List<?> list) {
-                resultList.addAll((List<CompleteItem>) list);
+
+            if (results != null && results.values instanceof FilterOutput output) {
+                resultList.clear();
+                resultList.addAll(output.items);
+                output.diffResult.dispatchUpdatesTo(AdapterSearch.this);
+            } else {
+                int oldSize = resultList.size();
+                resultList.clear();
+                notifyItemRangeRemoved(0, oldSize);
             }
-            notifyDataSetChanged();
         }
     }
 
     public static class CompleteItem {
-        private final String title, url, formattedTime, lowerTitle, lowerUrl;
+        private final String title, url, displayUrl, formattedTime, lowerTitle, lowerUrl, cleanHost;
+        private final long time;
 
         public String getTitle() { return title; }
         public String getUrl() { return url; }
-        public boolean hasTime() { return !formattedTime.isEmpty(); }
 
         private CompleteItem(String title, String url, long time, SimpleDateFormat sdf) {
             this.title = title;
             this.url = url;
+            this.time = time;
             this.lowerTitle = title.toLowerCase(Locale.ROOT);
             this.lowerUrl = url.toLowerCase(Locale.ROOT);
+            this.cleanHost = extractCleanHost(this.lowerUrl);
             this.formattedTime = (time > 1) ? sdf.format(time) : "";
+            this.displayUrl = !this.formattedTime.isEmpty() ? this.formattedTime + ": " + url : url;
+        }
+
+        private static String extractCleanHost(String lowerUrl) {
+            String host = lowerUrl;
+            if (host.startsWith("https://")) {
+                host = host.substring(8);
+            } else if (host.startsWith("http://")) {
+                host = host.substring(7);
+            }
+            if (host.startsWith("www.")) {
+                host = host.substring(4);
+            }
+            return host;
         }
 
         @Override
@@ -208,14 +272,12 @@ public class AdapterSearch extends RecyclerView.Adapter<AdapterSearch.SearchView
             return title.hashCode() ^ url.hashCode();
         }
     }
+
     public void removeItemByUrl(String url) {
         if (TextUtils.isEmpty(url)) return;
 
-        // 1. Alle Einträge mit dieser URL aus der Gesamtliste entfernen
         originalList.removeIf(item -> url.equals(item.getUrl()));
 
-        // 2. Aus der angezeigten Liste entfernen und die Animation auslösen
-        // (Rückwärts iterieren, damit sich Indizes beim Löschen nicht verschieben)
         for (int i = resultList.size() - 1; i >= 0; i--) {
             if (url.equals(resultList.get(i).getUrl())) {
                 resultList.remove(i);

@@ -101,11 +101,11 @@
 
         <ListPreference
             android:icon="@drawable/icon_adblock"
-            android:defaultValue="https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts"
-            android:entries="@array/setting_entries_adBlock"
-            android:entryValues="@array/setting_values_adBlock"
             android:key="ab_hosts"
-            android:title="@string/setting_title_adblock" />
+            android:title="@string/setting_title_adblock"
+            android:entries="@array/adblock_list_entries"
+            android:entryValues="@array/adblock_list_values"
+            android:defaultValue="https://raw.githubusercontent.com/hagezi/dns-blocklists/main/domains/light.txt" />
 
         <ListPreference
             android:icon="@drawable/icon_search"

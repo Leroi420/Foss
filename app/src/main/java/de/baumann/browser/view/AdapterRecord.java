@@ -75,12 +75,17 @@ public class AdapterRecord extends RecyclerView.Adapter<AdapterRecord.RecordView
         holder.title.setText(record.getTitle());
 
         if (time > 1) {
-            String timeString = sdf.format(time);
-            String m = timeString + ": " + url;
-            holder.time.setText(m);
+            String timeString = sdf.format(new java.util.Date(time));
+            String fullText = timeString + ": " + url;
+            holder.time.setText(fullText);
+            // WICHTIG: Wir übergeben hier 'null' als URL. Dadurch greift in deiner Methode
+            // automatisch die Bedingung (url == null), und der Zeitstempel wird
+            // in der auffälligen Farbe 'colorError' (z.B. Rot/Orange) hervorgehoben!
+            // HelperUtils.setHighlightedText(context, holder.time, timeString, null);
             HelperUtils.setHighlightedText(context, holder.time, timeString, timeString);
         } else {
             holder.time.setText(url);
+            // Für Bookmarks bleibt alles wie gehabt (nutzt die Whitelist-Prüfung mit der echten URL)
             HelperUtils.setHighlightedText(context, holder.time, HelperUtils.domain(url), url);
         }
 
@@ -147,4 +152,5 @@ public class AdapterRecord extends RecyclerView.Adapter<AdapterRecord.RecordView
             cardView = itemView.findViewById(R.id.item_CardViewItem);
         }
     }
+
 }

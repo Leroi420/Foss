@@ -2,7 +2,6 @@ package de.baumann.browser.view;
 
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -100,7 +99,6 @@ public class AdapterTabs extends RecyclerView.Adapter<AdapterTabs.TabViewHolder>
             if (currentPos != RecyclerView.NO_POSITION) {
                 browserController.showOverflow(
                         null,
-                        holder.albumCardView,
                         1,
                         holder.albumTitle.getText().toString(),
                         holder.albumUrl.getText().toString(),
@@ -171,14 +169,11 @@ public class AdapterTabs extends RecyclerView.Adapter<AdapterTabs.TabViewHolder>
     }
 
     private void bindActiveState(TabViewHolder holder, AlbumController album) {
-        boolean isActive = (album == activeAlbum);
-        TypedValue typedValue = new TypedValue();
-        int attr = isActive
-                ? com.google.android.material.R.attr.colorSecondaryContainer
-                : com.google.android.material.R.attr.colorSurfaceContainerHighest;
+        int color = (album == activeAlbum)
+                ? HelperUtils.AppColors.colorSecondaryContainer
+                : HelperUtils.AppColors.colorSurfaceContainerHighest;
 
-        context.getTheme().resolveAttribute(attr, typedValue, true);
-        holder.albumCardView.setCardBackgroundColor(typedValue.data);
+        holder.albumCardView.setCardBackgroundColor(color);
     }
 
     @Override

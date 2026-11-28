@@ -23,6 +23,8 @@
             android:layout_gravity="center"
             android:importantForAccessibility="no"
             android:src="@drawable/icon_show"
+            android:backgroundTint="?attr/colorSurfaceContainerHigh"
+            app:tint="?attr/colorOnSurface"
             app:maxImageSize="@dimen/icon_size"
             app:fabCustomSize="@dimen/button_size"
             tools:ignore="ContentDescription"/>
@@ -45,7 +47,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="?attr/colorSurfaceContainer"
+            android:background="?attr/colorSecondaryContainer"
             android:orientation="horizontal"
             android:gravity="center_vertical">
 
@@ -67,7 +69,7 @@
                         android:layout_height="match_parent"
                         android:importantForAccessibility="no"
                         android:scaleType="fitCenter"
-                        android:background="?attr/colorSurfaceContainer"
+                        android:background="?attr/colorSecondaryContainer"
                         tools:ignore="ContentDescription" />
 
                 </com.google.android.material.card.MaterialCardView>
@@ -77,6 +79,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:background="?attr/colorSurfaceContainer"
+                    app:indicatorColor="?attr/colorSecondary"
+                    app:trackColor="?attr/colorSecondaryContainer"
                     app:indicatorSize="20dp"
                     app:trackThickness="@dimen/spacing_xsmall"/>
 
@@ -112,7 +116,7 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
+                    android:textColor="?attr/colorOutline" />
 
             </LinearLayout>
 
@@ -139,6 +143,8 @@
             android:layout_gravity="center"
             android:importantForAccessibility="no"
             android:src="@drawable/icon_bookmark"
+            android:backgroundTint="?attr/colorSurfaceContainerHigh"
+            app:tint="?attr/colorOnSurface"
             app:maxImageSize="@dimen/icon_size"
             app:fabCustomSize="@dimen/button_size"
             tools:ignore="ContentDescription" />
@@ -151,6 +157,8 @@
             android:layout_gravity="center"
             android:importantForAccessibility="no"
             android:src="@drawable/icon_profile_standard"
+            android:backgroundTint="?attr/colorSurfaceContainerHigh"
+            app:tint="?attr/colorOnSurface"
             app:maxImageSize="@dimen/icon_size"
             app:fabCustomSize="@dimen/button_size"
             tools:ignore="ContentDescription" />

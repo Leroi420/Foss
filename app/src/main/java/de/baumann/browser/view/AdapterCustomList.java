@@ -8,7 +8,6 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.util.Log;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -86,10 +85,7 @@ public class AdapterCustomList extends RecyclerView.Adapter<AdapterCustomList.Un
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
         CustomItemsUtils.CustomItem current = redirects.get(position);
 
-        TypedValue typedValue = new TypedValue();
-        context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorSurfaceContainerHighest, typedValue, true);
-        holder.albumCardView.setCardBackgroundColor(typedValue.data);
-
+        holder.albumCardView.setCardBackgroundColor(HelperUtils.AppColors.colorSurfaceContainerHighest);
         holder.source.setText(current.source());
         holder.target.setText(current.target());
 
@@ -120,14 +116,7 @@ public class AdapterCustomList extends RecyclerView.Adapter<AdapterCustomList.Un
             if (holder.remove != null) holder.remove.setVisibility(VISIBLE);
 
             HelperUtils.setHighlightedText(context, holder.target, HelperUtils.domain(current.target()), current.target());
-
-            // WICHTIG: Listener auf albumCardView setzen, nicht auf itemView!
-            holder.albumCardView.setClickable(true);
-            holder.albumCardView.setOnClickListener(v -> handleSearchClick(current));
-            if (holder.textGroup != null) {
-                holder.textGroup.setOnClickListener(null);
-                holder.textGroup.setClickable(false);
-            }
+            holder.itemView.setOnClickListener(v -> handleSearchClick(current));
         }
 
 

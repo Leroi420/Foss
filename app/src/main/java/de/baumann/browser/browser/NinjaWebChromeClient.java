@@ -19,7 +19,6 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.EditText;
 import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
@@ -45,57 +44,76 @@ public class NinjaWebChromeClient extends WebChromeClient {
     private final BrowserActivity activity;
 
     public NinjaWebChromeClient(@NonNull NinjaWebView ninjaWebView) {
-        super();
         this.ninjaWebView = ninjaWebView;
-        Context context = ninjaWebView.getContext();
-        this.activity = (context instanceof BrowserActivity) ? (BrowserActivity) context : null;
+        this.activity = (ninjaWebView.getContext() instanceof BrowserActivity act) ? act : null;
     }
 
+    // =========================================================================
+    // 1. JAVASCRIPT DIALOGE & KONSOLE
+    // =========================================================================
+
     @Override
-    public boolean onJsAlert(WebView view, String url, String message, final JsResult result) {
-        new MaterialAlertDialogBuilder(ninjaWebView.getContext())
-                .setMessage(message)
-                .setCancelable(false)
-                .setPositiveButton(android.R.string.ok, (dialog, which) -> result.confirm())
-                .show();
+    public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
+        showJsDialog(message, result, false);
         return true;
     }
 
     @Override
-    public boolean onJsConfirm(WebView view, String url, String message, final JsResult result) {
-        new MaterialAlertDialogBuilder(ninjaWebView.getContext())
-                .setMessage(message)
-                .setCancelable(false)
-                .setPositiveButton(android.R.string.ok, (dialog, which) -> result.confirm())
-                .setNegativeButton(android.R.string.cancel, (dialog, which) -> result.cancel())
-                .show();
+    public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
+        showJsDialog(message, result, true);
         return true;
     }
 
     @Override
-    public boolean onJsPrompt(WebView view, String url, String message, String defaultValue, final JsPromptResult result) {
+    public boolean onJsBeforeUnload(WebView view, String url, String message, JsResult result) {
+        showJsDialog(message, result, true);
+        return true;
+    }
+
+    @Override
+    public boolean onJsPrompt(WebView view, String url, String message, String defaultValue, JsPromptResult result) {
         Context context = ninjaWebView.getContext();
-        final EditText input = new EditText(context);
+
+        com.google.android.material.textfield.TextInputLayout textInputLayout =
+                new com.google.android.material.textfield.TextInputLayout(context, null,
+                        com.google.android.material.R.attr.textInputOutlinedStyle);
+        com.google.android.material.textfield.TextInputEditText input =
+                new com.google.android.material.textfield.TextInputEditText(textInputLayout.getContext());
         input.setText(defaultValue);
+        input.setSingleLine(true);
+        textInputLayout.addView(input);
 
         FrameLayout container = new FrameLayout(context);
+        int margin = (int) (24 * context.getResources().getDisplayMetrics().density);
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT
-        );
-        int margin = (int) (20 * context.getResources().getDisplayMetrics().density);
-        params.setMargins(margin, 0, margin, 0);
-        input.setLayoutParams(params);
-        container.addView(input);
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT);
+        params.setMargins(margin, margin / 2, margin, 0);
+        textInputLayout.setLayoutParams(params);
+        container.addView(textInputLayout);
 
         new MaterialAlertDialogBuilder(context)
                 .setTitle(message)
                 .setView(container)
                 .setCancelable(false)
-                .setPositiveButton(android.R.string.ok, (dialog, which) -> result.confirm(input.getText().toString()))
-                .setNegativeButton(android.R.string.cancel, (dialog, which) -> result.cancel())
+                .setOnCancelListener(d -> result.cancel())
+                .setPositiveButton(android.R.string.ok, (d, w) ->
+                        result.confirm(input.getText() != null ? input.getText().toString() : ""))
+                .setNegativeButton(android.R.string.cancel, (d, w) -> result.cancel())
                 .show();
         return true;
+    }
+
+    private void showJsDialog(String message, JsResult result, boolean hasCancel) {
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(ninjaWebView.getContext())
+                .setMessage(message)
+                .setCancelable(false)
+                .setOnCancelListener(d -> result.cancel())
+                .setPositiveButton(android.R.string.ok, (d, w) -> result.confirm());
+
+        if (hasCancel) {
+            builder.setNegativeButton(android.R.string.cancel, (d, w) -> result.cancel());
+        }
+        builder.show();
     }
 
     @Override
@@ -107,6 +125,11 @@ public class NinjaWebChromeClient extends WebChromeClient {
         }
         return false;
     }
+
+    // =========================================================================
+    // 2. FORTSCHRITT, TITEL, FAVICON & POPUPS
+    // =========================================================================
+
     @Override
     public void onProgressChanged(WebView view, int progress) {
         super.onProgressChanged(view, progress);
@@ -118,26 +141,39 @@ public class NinjaWebChromeClient extends WebChromeClient {
         String rawTitle = ninjaWebView.getTitle();
         String newTitle = (rawTitle == null || rawTitle.isEmpty()) ? HelperUtils.domain(url) : rawTitle;
 
-        // Nur aktualisieren, wenn sich Titel oder URL gegenüber dem letzten Stand wirklich geändert haben
         if (!newTitle.equals(ninjaWebView.getAlbumTitle()) || !url.equals(ninjaWebView.getAlbumUrl())) {
             ninjaWebView.updateTitle(newTitle, url);
         }
     }
 
+    @Override
+    public void onReceivedIcon(WebView view, Bitmap icon) {
+        ninjaWebView.setFavicon(icon);
+        super.onReceivedIcon(view, icon);
+    }
 
     @Override
     public boolean onCreateWindow(WebView view, boolean dialog, boolean userGesture, Message resultMsg) {
         Context context = view.getContext();
-        NinjaWebView newWebView = new NinjaWebView(context);
-        view.addView(newWebView);
+        NinjaWebView popupView = new NinjaWebView(context);
+        view.addView(popupView);
+
+        Runnable cleanup = () -> {
+            if (popupView.getParent() != null) {
+                view.removeView(popupView);
+                popupView.destroy();
+            }
+        };
+        popupView.postDelayed(cleanup, 3000);
 
         WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
-        transport.setWebView(newWebView);
+        transport.setWebView(popupView);
         resultMsg.sendToTarget();
 
-        newWebView.setWebViewClient(new WebViewClient() {
+        popupView.setWebViewClient(new WebViewClient() {
             @Override
-            public boolean shouldOverrideUrlLoading(WebView popupView, WebResourceRequest request) {
+            public boolean shouldOverrideUrlLoading(WebView pv, WebResourceRequest request) {
+                popupView.removeCallbacks(cleanup);
                 try {
                     BrowserUnit.intentURL(context, request.getUrl());
                 } catch (Exception e) {
@@ -145,57 +181,61 @@ public class NinjaWebChromeClient extends WebChromeClient {
                     Intent intent = new Intent(Intent.ACTION_VIEW, request.getUrl());
                     context.startActivity(Intent.createChooser(intent, request.getUrl().toString()));
                 } finally {
-                    // Temporäre WebView wieder entfernen und zerstören (verhindert Memory-Leaks)
-                    view.removeView(popupView);
-                    popupView.destroy();
+                    cleanup.run();
                 }
                 return true;
             }
 
             @Override
-            public boolean onRenderProcessGone(WebView popupView, RenderProcessGoneDetail detail) {
-                view.removeView(popupView);
-                popupView.destroy();
+            public boolean onRenderProcessGone(WebView pv, RenderProcessGoneDetail detail) {
+                popupView.removeCallbacks(cleanup);
+                cleanup.run();
                 return true;
             }
         });
         return true;
     }
 
+    // =========================================================================
+    // 3. VOLLBILD (CUSTOM VIEW) & DATEI-AUSWAHL
+    // =========================================================================
+
     @Override
     public void onShowCustomView(View view, CustomViewCallback callback) {
-        if (NinjaWebView.getBrowserController() != null) {
-            NinjaWebView.getBrowserController().onShowCustomView(view, callback);
-        }
+        BrowserController controller = NinjaWebView.getBrowserController();
+        if (controller != null) controller.onShowCustomView(view, callback);
         super.onShowCustomView(view, callback);
     }
 
     @Override
     public void onHideCustomView() {
-        if (NinjaWebView.getBrowserController() != null) {
-            NinjaWebView.getBrowserController().onHideCustomView();
-        }
+        BrowserController controller = NinjaWebView.getBrowserController();
+        if (controller != null) controller.onHideCustomView();
         super.onHideCustomView();
     }
 
     @Override
     public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
-        if (NinjaWebView.getBrowserController() != null) {
-            NinjaWebView.getBrowserController().showFileChooser(filePathCallback);
+        BrowserController controller = NinjaWebView.getBrowserController();
+        if (controller != null) {
+            controller.showFileChooser(filePathCallback);
             return true;
         }
         return false;
     }
 
+    // =========================================================================
+    // 4. BERECHTIGUNGEN (DRM, KAMERA, MIKROFON, STANDORT)
+    // =========================================================================
+
     @Override
-    public void onPermissionRequest(final PermissionRequest request) {
+    public void onPermissionRequest(PermissionRequest request) {
         List<String> resources = Arrays.asList(request.getResources());
 
         // 1. DRM-Prüfung
         if (resources.contains(PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID)) {
             SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(ninjaWebView.getContext());
             String profile = sp.getString("profile", "profileStandard");
-
             if (sp.getBoolean(profile + "_drm", true)) {
                 request.grant(new String[]{PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID});
             } else {
@@ -209,35 +249,39 @@ public class NinjaWebChromeClient extends WebChromeClient {
             return;
         }
 
-        // 2. Kamera und Mikrofon
-        final boolean needsCamera = resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE);
-        final boolean needsMicrophone = resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE);
+        // 2. Kamera & Mikrofon
+        boolean needsCam = resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE);
+        boolean needsMic = resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE);
 
-        if (needsCamera && needsMicrophone) {
-            activity.requestCameraPermission(isCameraGranted -> activity.requestMicrophonePermission(isMicGranted -> {
-                ArrayList<String> granted = new ArrayList<>();
-                if (isCameraGranted) granted.add(PermissionRequest.RESOURCE_VIDEO_CAPTURE);
-                if (isMicGranted) granted.add(PermissionRequest.RESOURCE_AUDIO_CAPTURE);
+        if (!needsCam && !needsMic) {
+            request.deny();
+            return;
+        }
 
-                if (!granted.isEmpty()) {
-                    request.grant(granted.toArray(new String[0]));
-                } else {
-                    request.deny();
-                }
-            }));
-        } else if (needsCamera) {
-            activity.requestCameraPermission(isGranted -> {
-                if (isGranted) request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
-                else request.deny();
+        List<String> granted = new ArrayList<>(2);
+        Runnable finishRequest = () -> {
+            if (!granted.isEmpty()) request.grant(granted.toArray(new String[0]));
+            else request.deny();
+        };
+
+        if (needsCam && needsMic) {
+            activity.requestCameraPermission(camOk -> {
+                if (camOk) granted.add(PermissionRequest.RESOURCE_VIDEO_CAPTURE);
+                activity.requestMicrophonePermission(micOk -> {
+                    if (micOk) granted.add(PermissionRequest.RESOURCE_AUDIO_CAPTURE);
+                    finishRequest.run();
+                });
             });
-        } else if (needsMicrophone) {
-            activity.requestMicrophonePermission(isGranted -> {
-                if (isGranted) request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
-                else request.deny();
+        } else if (needsCam) {
+            activity.requestCameraPermission(camOk -> {
+                if (camOk) granted.add(PermissionRequest.RESOURCE_VIDEO_CAPTURE);
+                finishRequest.run();
             });
         } else {
-            // Unbekannte Anfragen immer sauber ablehnen, damit die Seite nicht hängt
-            request.deny();
+            activity.requestMicrophonePermission(micOk -> {
+                if (micOk) granted.add(PermissionRequest.RESOURCE_AUDIO_CAPTURE);
+                finishRequest.run();
+            });
         }
     }
 
@@ -248,11 +292,5 @@ public class NinjaWebChromeClient extends WebChromeClient {
         } else {
             callback.invoke(origin, false, false);
         }
-    }
-
-    @Override
-    public void onReceivedIcon(WebView view, Bitmap icon) {
-        ninjaWebView.setFavicon(icon);
-        super.onReceivedIcon(view, icon);
     }
 }

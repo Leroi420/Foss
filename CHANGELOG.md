@@ -1,6 +1,6 @@
 ### v 25 Dorothy Day (WIP)
 
-*Dorothy Day (1897–1980) gründete die Catholic Worker-Bewegung und lebte einen radikalen Anarchopazifismus, indem sie Kapitalismus, Staat und Kriegsdienst konsequent ablehnte.*
+*Dorothy Day (1897–1980) founded the Catholic Worker Movement and lived out a radical anarcho-pacifism, consistently rejecting capitalism, the state, and military service.*
 
 - fix: migrate tabs, bookmarks, history, and search to RecyclerView for better performance
 - fix: real-time updates for omnibox, favicons, and tab badges without flickering
@@ -10,6 +10,7 @@
 - fix: download improvements
 - fix: Adblock and cookie banner blocker improvements
 - fix: restore database
+- fix: scrollbars in overview
 - fix: Does not play DRM-protected media content #1301
 - fix: crash when pressing bottom bar when "Show on start" is set to "Opened Tabs" #1299
 - fix: Return Separate Option To Delete Browsing History #1297

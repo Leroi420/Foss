@@ -2,7 +2,6 @@ package de.baumann.browser.fragment;
 
 import static android.content.ContentValues.TAG;
 
-import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.style.ForegroundColorSpan;
@@ -13,10 +12,9 @@ import androidx.annotation.Nullable;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceGroup;
 
-import com.google.android.material.color.MaterialColors;
-
 import de.baumann.browser.R;
 import de.baumann.browser.preferences.BasePreferenceFragment;
+import de.baumann.browser.unit.HelperUtils;
 
 public class Fragment_settings_Clear extends BasePreferenceFragment implements SharedPreferences.OnSharedPreferenceChangeListener {
 
@@ -47,25 +45,16 @@ public class Fragment_settings_Clear extends BasePreferenceFragment implements S
         if ("auto_delete_exit".equals(p.getKey())) {
             CharSequence title = p.getTitle();
             if (title != null) {
-                Context context = p.getContext();
-                int color = MaterialColors.getColor(
-                        context,
-                        com.google.android.material.R.attr.errorTextColor,
-                        0xFFFF0000 // Fallback-Rot
-                );
-
                 // Trick: StringBuilder verwenden und ein unsichtbares Zeichen anhängen
                 android.text.SpannableStringBuilder builder = new android.text.SpannableStringBuilder(title.toString());
                 builder.setSpan(
-                        new ForegroundColorSpan(color),
+                        new ForegroundColorSpan(HelperUtils.AppColors.colorError),
                         0,
                         builder.length(),
                         android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                 );
-
                 // Das unsichtbare Zeichen verhindert das "Flachklopfen" zu reinem Text im Framework
                 builder.append("\u200E");
-
                 p.setTitle(builder);
             }
         }

@@ -4,7 +4,6 @@ import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
 import android.content.Context;
-import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -52,13 +51,7 @@ public class AdapterMenuSettings extends RecyclerView.Adapter<AdapterMenuSetting
 
         // 2. Visuellen Status setzen
         holder.checkBox.setChecked(item.isSelected());
-        updateCardColor(context, holder.rowCardView, item.isSelected());
-
-        // 3. Listener für die Checkbox
-        holder.checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            item.setSelected(isChecked);
-            updateCardColor(context, holder.rowCardView, isChecked);
-        });
+        holder.checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> item.setSelected(isChecked));
 
         // 4. Listener auf die gesamte Karte (item_CardViewItem) legen
         holder.rowCardView.setClickable(true);
@@ -70,15 +63,6 @@ public class AdapterMenuSettings extends RecyclerView.Adapter<AdapterMenuSetting
                 notifyItemChanged(currentPos);
             }
         });
-    }
-
-    private void updateCardColor(Context context, CardView cardView, boolean isSelected) {
-        TypedValue typedValue = new TypedValue();
-        int colorAttr = isSelected
-                ? com.google.android.material.R.attr.colorSecondaryContainer
-                : com.google.android.material.R.attr.colorSurfaceContainerHighest;
-        context.getTheme().resolveAttribute(colorAttr, typedValue, true);
-        cardView.setCardBackgroundColor(typedValue.data);
     }
 
     @Override

@@ -37,11 +37,7 @@ import de.baumann.browser.database.RecordUnit;
 
 public class BrowserUnit {
 
-    public static final int LOADING_STOPPED = 101;  //Must be > PROGRESS_MAX !
-    public static final String MIME_TYPE_TEXT_PLAIN = "text/plain";
-    public static final String URL_ENCODING = "UTF-8";
-
-    public static boolean isURL(String urlString) {
+     public static boolean isURL(String urlString) {
         if (urlString == null || urlString.trim().isEmpty()) {
             return false;
         }

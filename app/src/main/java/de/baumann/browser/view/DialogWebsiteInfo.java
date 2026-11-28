@@ -64,7 +64,7 @@ public class DialogWebsiteInfo {
                 @Override
                 public void onClick(@NonNull View widget) {
                     if (dialogInstance != null) dialogInstance.dismiss();
-                    NinjaWebView.getBrowserController().showOverflow(null, null, 1, HelperUtils.domain(url), url, null, null, 0);
+                    NinjaWebView.getBrowserController().showOverflow(null, 1, HelperUtils.domain(url), url, null, null, 0);
                 }
             }, 0, url.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             textLink.setText(spannable);
