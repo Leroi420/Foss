@@ -13,6 +13,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.util.Consumer;
 import androidx.preference.PreferenceManager;
+import androidx.webkit.ScriptHandler;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 
@@ -22,6 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.WeakHashMap;
 
 import de.baumann.browser.R;
 import de.baumann.browser.browser.ProfileList;
@@ -44,41 +46,38 @@ public class TrackingUtils {
             "rdt", "share_id", "_hsenc", "_hsmi", "mkt_tok"
     );
 
-    private static boolean isEnabled(@NonNull Context context, @NonNull String url) {
+    private static boolean isTrackingFilterDisabled(@NonNull Context context, @NonNull String url) {
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
         ProfileList listStandard = new ProfileList(context);
         String profile = sp.getString("profile", "profileStandard");
         if (listStandard.isWhite(url)) {
             profile = HelperUtils.domain(url);
         }
-        return !sp.getBoolean(profile + "_trackingULS", true);
+        return !sp.getBoolean(profile + "_tracking", true);
     }
 
     // Für loadUrl / shouldOverrideUrlLoading -> Snackbar mit Undo
     @NonNull
     public static String cleanIfEnabled(@NonNull NinjaWebView webView, @NonNull String urlToLoad) {
-        if (webView.consumeSkipTrackingOnce()) {
+        if (webView.consumeSkipTrackingOnce() || isTrackingFilterDisabled(webView.getContext(), urlToLoad)) {
             return urlToLoad;
         }
 
-        Context context = webView.getContext();
-        if (isEnabled(context, urlToLoad)) return urlToLoad;
-
         List<String> removed = new ArrayList<>();
         String cleanUrl = clean(urlToLoad, removed, 0);
-        if (removed.isEmpty() || cleanUrl.equals(urlToLoad)) return urlToLoad;
+        if (removed.isEmpty() || cleanUrl.equals(urlToLoad)) {
+            return urlToLoad;
+        }
 
         showUndoSnackbar(webView, () -> webView.loadUrlWithoutTrackingFilter(urlToLoad));
         return cleanUrl;
     }
 
-    // Für shareLink -> Snackbar mit Undo
-    // Zeigt erst die Snackbar mit Undo; öffnet das Teilen-Menü erst danach (oder sofort bei Klick auf Undo)
+    // Für shareLink -> Snackbar mit Undo; öffnet das Teilen-Menü erst danach
     public static void shareWithTrackingCheck(@NonNull View anchorView,
                                               @NonNull String url,
                                               @NonNull Consumer<String> shareAction) {
-        Context context = anchorView.getContext();
-        if (isEnabled(context, url)) {
+        if (isTrackingFilterDisabled(anchorView.getContext(), url)) {
             shareAction.accept(url);
             return;
         }
@@ -216,195 +215,187 @@ public class TrackingUtils {
 
     public static class FingerprintProtector {
 
+        private static final WeakHashMap<WebView, ScriptHandler> ACTIVE_HANDLERS = new WeakHashMap<>();
+
         private static final String FP_PROTECTION_JS = """
-        (function() {
-            if (window.__fossFpProtected) return;
-            window.__fossFpProtected = true;
+            (function() {
+                if (window.__fossFpProtected) return;
+                window.__fossFpProtected = true;
 
-            // Hilfsfunktion: Tarnt überschriebene Funktionen als [native code]
-            const maskNative = (fn, name) => {
-                try {
-                    const nativeStr = `function ${name || fn.name || ''}() { [native code] }`;
-                    Object.defineProperty(fn, 'toString', {
-                        value: () => nativeStr,
-                        writable: false,
-                        configurable: true
-                    });
-                } catch (e) {}
-                return fn;
-            };
-
-            // 1. WebRTC blockieren
-            const blockedRtc = maskNative(function() {
-                throw new DOMException("WebRTC is disabled for privacy.", "NotSupportedError");
-            }, 'RTCPeerConnection');
-   
-            ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConnection'].forEach(rtc => {
-                if (window[rtc]) {
-                    try { Object.defineProperty(window, rtc, { value: blockedRtc, writable: false }); } catch (e) {}
-                }
-            });
-
-            // 2. Canvas-Schutz (2D)
-            const shift = {
-                r: (Math.floor(Math.random() * 5) + 1) * (Math.random() < 0.5 ? -1 : 1),
-                g: (Math.floor(Math.random() * 5) + 1) * (Math.random() < 0.5 ? -1 : 1),
-                b: (Math.floor(Math.random() * 5) + 1) * (Math.random() < 0.5 ? -1 : 1)
-            };
-            const origToDataURL = HTMLCanvasElement.prototype.toDataURL;
-            const origToBlob = HTMLCanvasElement.prototype.toBlob;
-            const origGetImageData = CanvasRenderingContext2D.prototype.getImageData;
-
-            const getNoisifiedCanvas = function(sourceCanvas) {
-                const { width, height } = sourceCanvas;
-                if (!width || !height || width >= 1000 || height >= 1000) return sourceCanvas;
-                try {
-                    const copy = document.createElement('canvas');
-                    copy.width = width;
-                    copy.height = height;
-                    const ctx = copy.getContext('2d');
-                    if (!ctx) return sourceCanvas;
-                    ctx.drawImage(sourceCanvas, 0, 0);
-                    const imgData = origGetImageData.call(ctx, 0, 0, width, height);
-                    const data = imgData.data;
-                    for (let i = 0; i < data.length; i += 4) {
-                        if (data[i + 3] > 0) {
-                            data[i] = Math.min(255, Math.max(0, data[i] + shift.r));
-                            data[i + 1] = Math.min(255, Math.max(0, data[i + 1] + shift.g));
-                            data[i + 2] = Math.min(255, Math.max(0, data[i + 2] + shift.b));
-                        }
-                    }
-                    ctx.putImageData(imgData, 0, 0);
-                    return copy;
-                } catch (e) {
-                    return sourceCanvas;
-                }
-            };
-
-            Object.defineProperty(HTMLCanvasElement.prototype, 'toDataURL', {
-                value: maskNative(function() { return origToDataURL.apply(getNoisifiedCanvas(this), arguments); }, 'toDataURL')
-            });
-            Object.defineProperty(HTMLCanvasElement.prototype, 'toBlob', {
-                value: maskNative(function() { return origToBlob.apply(getNoisifiedCanvas(this), arguments); }, 'toBlob')
-            });
-            Object.defineProperty(CanvasRenderingContext2D.prototype, 'getImageData', {
-                value: maskNative(function() {
-                    const imgData = origGetImageData.apply(this, arguments);
-                    const data = imgData.data;
-                    for (let i = 0; i < data.length; i += 4) {
-                        if (data[i + 3] > 0) {
-                            data[i] = Math.min(255, Math.max(0, data[i] + shift.r));
-                            data[i + 1] = Math.min(255, Math.max(0, data[i + 1] + shift.g));
-                            data[i + 2] = Math.min(255, Math.max(0, data[i + 2] + shift.b));
-                        }
-                    }
-                    return imgData;
-                }, 'getImageData')
-            });
-
-            // 3. WebGL GPU spoofen & readPixels verrauschen
-            const spoofWebGL = target => {
-                if (!target) return;
-                const origParam = target.prototype.getParameter;
-                target.prototype.getParameter = maskNative(function(p) {
-                    if (p === 37445) return "Google Inc. (ARM)";
-                    if (p === 37446) return "ANGLE (ARM, Mali-G78, OpenGL ES 3.2)";
-                    return origParam.apply(this, arguments);
-                }, 'getParameter');
-
-                const origReadPixels = target.prototype.readPixels;
-                target.prototype.readPixels = maskNative(function() {
-                    origReadPixels.apply(this, arguments);
-                    const pixels = arguments[6]; // Uint8Array Buffer
-                    if (pixels && pixels instanceof Uint8Array && pixels.length > 0) {
-                        for (let i = 0; i < pixels.length; i += 16) {
-                            pixels[i] = Math.min(255, Math.max(0, pixels[i] + shift.r));
-                        }
-                    }
-                }, 'readPixels');
-            };
-            spoofWebGL(window.WebGLRenderingContext);
-            spoofWebGL(window.WebGL2RenderingContext);
-
-            // 4. AudioBuffer-Fix
-            if (window.AudioBuffer) {
-                const origGetChannelData = AudioBuffer.prototype.getChannelData;
-                AudioBuffer.prototype.getChannelData = maskNative(function() {
-                    const res = origGetChannelData.apply(this, arguments);
-                    if (res && res.length > 0 && !res.__fpNoised) {
-                        res.__fpNoised = true;
-                        for (let i = 0; i < res.length; i += 100) {
-                            res[i] += (Math.random() - 0.5) * 0.0000001;
-                        }
-                    }
-                    return res;
-                }, 'getChannelData');
-            }
-
-            // 5. Screen (Layout-sicher: nur leicht gerundet statt hart überschrieben)
-            const roundTo10 = val => Math.round(val / 10) * 10;
-            const origWidth = window.screen.width;
-            const origHeight = window.screen.height;
-            [['width', roundTo10(origWidth)], ['availWidth', roundTo10(origWidth)],\s
-             ['height', roundTo10(origHeight)], ['availHeight', roundTo10(origHeight)],\s
-             ['colorDepth', 24]].forEach(([k, v]) => {
-                try { Object.defineProperty(window.screen, k, { get: () => v }); } catch (e) {}
-            });
-
-            // 6. Hardware, realistische Battery-API & Privacy-Header
-            try { Object.defineProperty(navigator, 'deviceMemory', { get: () => 4 }); } catch (e) {}
-            try { Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 4 }); } catch (e) {}
-           \s
-            // Realistischer Akku-Fake statt Fehler-Meldung
-            if (navigator.getBattery) {
-                const fakeBattery = {
-                    charging: true,
-                    chargingTime: 0,
-                    dischargingTime: Infinity,
-                    level: 1.0,
-                    addEventListener: () => {},
-                    removeEventListener: () => {}
+                // Hilfsfunktion: Tarnt überschriebene Funktionen als [native code]
+                const maskNative = (fn, name) => {
+                    try {
+                        const nativeStr = `function ${name || fn.name || ''}() { [native code] }`;
+                        Object.defineProperty(fn, 'toString', {
+                            value: () => nativeStr,
+                            writable: false,
+                            configurable: true
+                        });
+                    } catch (e) {}
+                    return fn;
                 };
-                try {\s
-                    Object.defineProperty(navigator, 'getBattery', {\s
-                        value: maskNative(() => Promise.resolve(fakeBattery), 'getBattery')\s
-                    });\s
-                } catch (e) {}
-            }
 
-            try { Object.defineProperty(navigator, 'sendBeacon', { value: maskNative(() => true, 'sendBeacon') }); } catch (e) {}
-            try { Object.defineProperty(navigator, 'globalPrivacyControl', { get: () => true }); } catch (e) {}
-            try { Object.defineProperty(navigator, 'doNotTrack', { get: () => "1" }); } catch (e) {}
-            try { Object.defineProperty(window, 'doNotTrack', { get: () => "1" }); } catch (e) {}
-      \s
-            // 7. Workaround für Treiber-Abstürze bei DRM/MediaKeys (RTL / n-tv)
-                    const host = window.location.hostname || '';
-                    if (host.includes('ntv.de') || host.includes('n-tv.de') || host.includes('rtl.de')) {
-                        try { delete window.MediaKeys; delete window.WebKitMediaKeys; } catch (e) {}
-                        if (navigator.requestMediaKeySystemAccess) {
-                            try {
-                                Object.defineProperty(navigator, 'requestMediaKeySystemAccess', {
-                                    value: maskNative(() => Promise.reject(new DOMException('DRM disabled', 'NotSupportedError')), 'requestMediaKeySystemAccess')
-                                });
-                            } catch (e) {}
+                // 1. WebRTC blockieren
+                const blockedRtc = maskNative(function() {
+                    throw new DOMException("WebRTC is disabled for privacy.", "NotSupportedError");
+                }, 'RTCPeerConnection');
+
+                ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConnection'].forEach(rtc => {
+                    if (window[rtc]) {
+                        try { Object.defineProperty(window, rtc, { value: blockedRtc, writable: false }); } catch (e) {}
+                    }
+                });
+
+                // 2. Canvas-Schutz (2D)
+                const shift = {
+                    r: (Math.floor(Math.random() * 5) + 1) * (Math.random() < 0.5 ? -1 : 1),
+                    g: (Math.floor(Math.random() * 5) + 1) * (Math.random() < 0.5 ? -1 : 1),
+                    b: (Math.floor(Math.random() * 5) + 1) * (Math.random() < 0.5 ? -1 : 1)
+                };
+                const origToDataURL = HTMLCanvasElement.prototype.toDataURL;
+                const origToBlob = HTMLCanvasElement.prototype.toBlob;
+                const origGetImageData = CanvasRenderingContext2D.prototype.getImageData;
+
+                const applyNoise = (data) => {
+                    for (let i = 0; i < data.length; i += 4) {
+                        if (data[i + 3] > 0) {
+                            data[i] = Math.min(255, Math.max(0, data[i] + shift.r));
+                            data[i + 1] = Math.min(255, Math.max(0, data[i + 1] + shift.g));
+                            data[i + 2] = Math.min(255, Math.max(0, data[i + 2] + shift.b));
                         }
                     }
-       \s
-       \s
-        })();
-   \s""";
+                };
 
-        // Einmalig beim Erstellen des WebViews aufrufen!
-        public static void setupWebViewProtection(WebView view) {
-            if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-                // Läuft garantiert VOR jedem Webseiten-Skript auf allen Domains ("*")
-                WebViewCompat.addDocumentStartJavaScript(view, FP_PROTECTION_JS, Set.of("*"));
+                const getNoisifiedCanvas = function(sourceCanvas) {
+                    const { width, height } = sourceCanvas;
+                    if (!width || !height || width >= 1000 || height >= 1000) return sourceCanvas;
+                    try {
+                        const copy = document.createElement('canvas');
+                        copy.width = width;
+                        copy.height = height;
+                        const ctx = copy.getContext('2d');
+                        if (!ctx) return sourceCanvas;
+                        ctx.drawImage(sourceCanvas, 0, 0);
+                        const imgData = origGetImageData.call(ctx, 0, 0, width, height);
+                        applyNoise(imgData.data);
+                        ctx.putImageData(imgData, 0, 0);
+                        return copy;
+                    } catch (e) {
+                        return sourceCanvas;
+                    }
+                };
+
+                Object.defineProperty(HTMLCanvasElement.prototype, 'toDataURL', {
+                    value: maskNative(function() { return origToDataURL.apply(getNoisifiedCanvas(this), arguments); }, 'toDataURL')
+                });
+                Object.defineProperty(HTMLCanvasElement.prototype, 'toBlob', {
+                    value: maskNative(function() { return origToBlob.apply(getNoisifiedCanvas(this), arguments); }, 'toBlob')
+                });
+                Object.defineProperty(CanvasRenderingContext2D.prototype, 'getImageData', {
+                    value: maskNative(function() {
+                        const imgData = origGetImageData.apply(this, arguments);
+                        applyNoise(imgData.data);
+                        return imgData;
+                    }, 'getImageData')
+                });
+
+                                // 3. WebGL GPU spoofen & readPixels verrauschen
+                const spoofWebGL = target => {
+                    if (!target) return;
+                    const origParam = target.prototype.getParameter;
+                    target.prototype.getParameter = maskNative(function(p) {
+                        if (p === 37445) return "Google Inc. (ARM)";
+                        if (p === 37446) return "ANGLE (ARM, Mali-G78, OpenGL ES 3.2)";
+                        return origParam.apply(this, arguments);
+                    }, 'getParameter');
+
+                    const origReadPixels = target.prototype.readPixels;
+                    target.prototype.readPixels = maskNative(function() {
+                        origReadPixels.apply(this, arguments);
+                        const pixels = arguments[6]; // Uint8Array Buffer
+                        if (pixels && pixels instanceof Uint8Array && pixels.length > 0) {
+                            for (let i = 0; i < pixels.length; i += 16) {
+                                pixels[i] = Math.min(255, Math.max(0, pixels[i] + shift.r));
+                            }
+                        }
+                    }, 'readPixels');
+                };
+                spoofWebGL(window.WebGLRenderingContext);
+                spoofWebGL(window.WebGL2RenderingContext);
+
+                // 4. AudioBuffer-Fix
+                if (window.AudioBuffer) {
+                    const origGetChannelData = AudioBuffer.prototype.getChannelData;
+                    AudioBuffer.prototype.getChannelData = maskNative(function() {
+                        const res = origGetChannelData.apply(this, arguments);
+                        if (res && res.length > 0 && !res.__fpNoised) {
+                            res.__fpNoised = true;
+                            for (let i = 0; i < res.length; i += 100) {
+                                res[i] += (Math.random() - 0.5) * 0.0000001;
+                            }
+                        }
+                        return res;
+                    }, 'getChannelData');
+                }
+
+                // 5. Screen (Layout-sicher: nur leicht gerundet statt hart überschrieben)
+                const roundTo10 = val => Math.round(val / 10) * 10;
+                const origWidth = window.screen.width;
+                const origHeight = window.screen.height;
+                [['width', roundTo10(origWidth)], ['availWidth', roundTo10(origWidth)],
+                 ['height', roundTo10(origHeight)], ['availHeight', roundTo10(origHeight)],
+                 ['colorDepth', 24]].forEach(([k, v]) => {
+                    try { Object.defineProperty(window.screen, k, { get: () => v }); } catch (e) {}
+                });
+
+                // 6. Hardware, realistische Battery-API & Privacy-Header
+                try { Object.defineProperty(navigator, 'deviceMemory', { get: () => 4 }); } catch (e) {}
+                try { Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 4 }); } catch (e) {}
+
+                if (navigator.getBattery) {
+                    const fakeBattery = {
+                        charging: true,
+                        chargingTime: 0,
+                        dischargingTime: Infinity,
+                        level: 1.0,
+                        addEventListener: () => {},
+                        removeEventListener: () => {}
+                    };
+                    try {
+                        Object.defineProperty(navigator, 'getBattery', {
+                            value: maskNative(() => Promise.resolve(fakeBattery), 'getBattery')
+                        });
+                    } catch (e) {}
+                }
+
+                try { Object.defineProperty(navigator, 'sendBeacon', { value: maskNative(() => true, 'sendBeacon') }); } catch (e) {}
+                try { Object.defineProperty(navigator, 'globalPrivacyControl', { get: () => true }); } catch (e) {}
+                try { Object.defineProperty(navigator, 'doNotTrack', { get: () => "1" }); } catch (e) {}
+                try { Object.defineProperty(window, 'doNotTrack', { get: () => "1" }); } catch (e) {}
+            })();
+        """;
+
+        // Bei jedem Laden der Einstellungen/Profile aufrufen
+        public static void updateWebViewProtection(@NonNull WebView view, boolean enabled) {
+            if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+                return;
+            }
+
+            ScriptHandler existingHandler = ACTIVE_HANDLERS.get(view);
+            if (enabled) {
+                if (existingHandler == null) {
+                    ScriptHandler handler = WebViewCompat.addDocumentStartJavaScript(view, FP_PROTECTION_JS, Set.of("*"));
+                    ACTIVE_HANDLERS.put(view, handler);
+                }
+            } else if (existingHandler != null) {
+                existingHandler.remove();
+                ACTIVE_HANDLERS.remove(view);
             }
         }
 
-        // Fallback für deinen WebViewClient (in onPageStarted & onPageFinished aufrufen)
-        public static void injectFallback(WebView view) {
-            if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+        // Fallback für ältere WebView-Versionen (in onPageStarted aufrufen)
+        public static void injectFallback(@NonNull WebView view, boolean enabled) {
+            if (enabled && !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
                 view.evaluateJavascript(FP_PROTECTION_JS, null);
             }
         }
@@ -413,21 +404,21 @@ public class TrackingUtils {
     public static class DrmWorkaround {
 
         private static final String DRM_BLOCK_JS = """
-        (function() {
-            if (window.__drmWorkaroundApplied) return;
-            window.__drmWorkaroundApplied = true;
-            try { delete window.MediaKeys; delete window.WebKitMediaKeys; } catch (e) {}
-            if (navigator.requestMediaKeySystemAccess) {
-                try {
-                    Object.defineProperty(navigator, 'requestMediaKeySystemAccess', {
-                        value: function() {
-                            return Promise.reject(new DOMException('DRM disabled', 'NotSupportedError'));
-                        }
-                    });
-                } catch (e) {}
-            }
-        })();
-    """;
+            (function() {
+                if (window.__drmWorkaroundApplied) return;
+                window.__drmWorkaroundApplied = true;
+                try { delete window.MediaKeys; delete window.WebKitMediaKeys; } catch (e) {}
+                if (navigator.requestMediaKeySystemAccess) {
+                    try {
+                        Object.defineProperty(navigator, 'requestMediaKeySystemAccess', {
+                            value: function() {
+                                return Promise.reject(new DOMException('DRM disabled', 'NotSupportedError'));
+                            }
+                        });
+                    } catch (e) {}
+                }
+            })();
+        """;
 
         private static final Set<String> TARGET_ORIGINS = Set.of(
                 "https://*.ntv.de",
@@ -435,18 +426,17 @@ public class TrackingUtils {
                 "https://*.rtl.de"
         );
 
-        public static void setup(WebView view) {
+        public static void setup(@NonNull WebView view) {
             if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
                 WebViewCompat.addDocumentStartJavaScript(view, DRM_BLOCK_JS, TARGET_ORIGINS);
             }
         }
 
-        public static void injectFallback(WebView view, String url) {
+        public static void injectFallback(@NonNull WebView view, @Nullable String url) {
             if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
                     && url != null && (url.contains("ntv.de") || url.contains("n-tv.de") || url.contains("rtl.de"))) {
                 view.evaluateJavascript(DRM_BLOCK_JS, null);
             }
         }
     }
-
 }

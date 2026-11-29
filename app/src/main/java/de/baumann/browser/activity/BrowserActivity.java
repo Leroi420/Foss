@@ -1868,7 +1868,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         // 7. Alle Profil-Checkboxen (Zuweisung & Initialisierung via Hilfsmethode)
         final CheckBox checkbox_image = dialogView.findViewById(R.id.checkbox_image);
         final CheckBox checkbox_adBlock = dialogView.findViewById(R.id.checkbox_adBlock);
-        final CheckBox checkbox_trackingURL = dialogView.findViewById(R.id.checkbox_trackingURL);
+        final CheckBox checkbox_tracking = dialogView.findViewById(R.id.checkbox_trackingURL);
         final CheckBox checkbox_fingerPrint = dialogView.findViewById(R.id.checkbox_fingerPrint);
         final CheckBox checkbox_cookies = dialogView.findViewById(R.id.checkbox_cookies);
         final CheckBox checkbox_cookiesThirdParty = dialogView.findViewById(R.id.checkbox_cookiesThirdParty);
@@ -1898,7 +1898,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         setupProfileCheckbox(checkbox_cookiesBanner, "_deny_cookie_banners", true, profile, url, buttonProfile);
         setupProfileCheckbox(checkbox_fingerPrint, "_fingerPrintProtection", true, profile, url, buttonProfile);
         setupProfileCheckbox(checkbox_adBlock, "_adBlock", true, profile, url, buttonProfile);
-        setupProfileCheckbox(checkbox_trackingURL, "_trackingULS", true, profile, url, buttonProfile);
+        setupProfileCheckbox(checkbox_tracking, "_tracking", true, profile, url, buttonProfile);
         setupProfileCheckbox(checkbox_saveData, "_saveData", true, profile, url, buttonProfile);
         setupProfileCheckbox(checkbox_history, "_saveHistory", true, profile, url, buttonProfile);
         setupProfileCheckbox(dialogView.findViewById(R.id.checkbox_drm), "_drm", true, profile, url, buttonProfile);
@@ -1922,7 +1922,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                     .putBoolean(domain + "_saveData", checkbox_saveData.isChecked())
                     .putBoolean(domain + "_images", checkbox_image.isChecked())
                     .putBoolean(domain + "_adBlock", checkbox_adBlock.isChecked())
-                    .putBoolean(domain + "_trackingULS", checkbox_trackingURL.isChecked())
+                    .putBoolean(domain + "_tracking", checkbox_tracking.isChecked())
                     .putBoolean(domain + "_location", checkbox_location.isChecked())
                     .putBoolean(domain + "_fingerPrintProtection", checkbox_fingerPrint.isChecked())
                     .putBoolean(domain + "_cookies", checkbox_cookies.isChecked())
@@ -1953,7 +1953,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
 
             sp.edit()
                     .remove(domain + "_saveData").remove(domain + "_images").remove(domain + "_adBlock")
-                    .remove(domain + "_trackingULS").remove(domain + "_location").remove(domain + "_fingerPrintProtection")
+                    .remove(domain + "_tracking").remove(domain + "_location").remove(domain + "_fingerPrintProtection")
                     .remove(domain + "_cookies").remove(domain + "_cookiesThirdParty").remove(domain + "_deny_cookie_banners")
                     .remove(domain + "_javascript").remove(domain + "_javascriptPopUp").remove(domain + "_saveHistory")
                     .remove(domain + "_camera").remove(domain + "_microphone").remove(domain + "_dom")

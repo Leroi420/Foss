@@ -131,9 +131,10 @@ public class NinjaWebView extends WebView implements AlbumController {
     public synchronized void initPreferences(String url) {
 
         this.setRendererPriorityPolicy(RENDERER_PRIORITY_IMPORTANT, true);
-
+        // Aktualisiert den Fingerprinting-Schutz bei jedem Laden der Einstellungen/Profile
+        TrackingUtils.FingerprintProtector.updateWebViewProtection(this, isFingerPrintProtection());
+        // Der DRM-Workaround wird einmalig eingerichtet und bleibt immer aktiv
         if (!isProtectionSetup) {
-            TrackingUtils.FingerprintProtector.setupWebViewProtection(this);
             TrackingUtils.DrmWorkaround.setup(this);
             isProtectionSetup = true;
         }
@@ -256,7 +257,7 @@ public class NinjaWebView extends WebView implements AlbumController {
                 .putBoolean("profileStandard_saveData", true)
                 .putBoolean("profileStandard_images", true)
                 .putBoolean("profileStandard_adBlock", true)
-                .putBoolean("profileStandard_trackingULS", false)
+                .putBoolean("profileStandard_tracking", false)
                 .putBoolean("profileStandard_location", false)
                 .putBoolean("profileStandard_fingerPrintProtection", false)
                 .putBoolean("profileStandard_cookies", true)
@@ -279,7 +280,7 @@ public class NinjaWebView extends WebView implements AlbumController {
                 .putBoolean("profileChanged_saveData", sp.getBoolean("profileStandard_saveData", true))
                 .putBoolean("profileChanged_images", sp.getBoolean("profileStandard_images", true))
                 .putBoolean("profileChanged_adBlock", sp.getBoolean("profileStandard_adBlock", true))
-                .putBoolean("profileChanged_trackingULS", sp.getBoolean("profileStandard_trackingULS", true))
+                .putBoolean("profileChanged_tracking", sp.getBoolean("profileStandard_tracking", true))
                 .putBoolean("profileChanged_location", sp.getBoolean("profileStandard_location", false))
                 .putBoolean("profileChanged_fingerPrintProtection", sp.getBoolean("profileStandard_fingerPrintProtection", true))
                 .putBoolean("profileChanged_cookies", sp.getBoolean("_cookies", false))

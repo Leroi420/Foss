@@ -1,13 +1,11 @@
 package de.baumann.browser.preferences;
 
-import de.baumann.browser.R;
-import de.baumann.browser.unit.HelperUtils;
-
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
 import android.util.AttributeSet;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.ImageView;
 
@@ -19,6 +17,9 @@ import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceViewHolder;
 
 import com.google.android.material.checkbox.MaterialCheckBox;
+
+import de.baumann.browser.R;
+import de.baumann.browser.unit.HelperUtils;
 
 public class EditTextSwitchPreference extends EditTextPreference {
     private String switchKey;
@@ -79,8 +80,8 @@ public class EditTextSwitchPreference extends EditTextPreference {
         if (iconView == null) return;
 
         if (hasXmlIcon) {
-            int defaultTint = HelperUtils.AppColors.colorOnSurfaceVariant;
-            ImageViewCompat.setImageTintList(iconView, defaultTint != 0 ? ColorStateList.valueOf(defaultTint) : null);
+            ColorStateList tint = resolveDefaultIconTint(ctx);
+            ImageViewCompat.setImageTintList(iconView, tint);
             setIconVisibility(iconView, iconFrame, true);
             return;
         }
@@ -95,6 +96,20 @@ public class EditTextSwitchPreference extends EditTextPreference {
             ImageViewCompat.setImageTintList(iconView, null);
             setIconVisibility(iconView, iconFrame, false);
         }
+    }
+
+    private ColorStateList resolveDefaultIconTint(Context ctx) {
+        TypedValue typedValue = new TypedValue();
+        boolean resolved = ctx.getTheme().resolveAttribute(androidx.appcompat.R.attr.colorControlNormal, typedValue, true)
+                || ctx.getTheme().resolveAttribute(android.R.attr.colorControlNormal, typedValue, true);
+
+        if (resolved) {
+            if (typedValue.resourceId != 0) {
+                return ContextCompat.getColorStateList(ctx, typedValue.resourceId);
+            }
+            return ColorStateList.valueOf(typedValue.data);
+        }
+        return null;
     }
 
     private void setIconVisibility(ImageView iconView, View iconFrame, boolean visible) {

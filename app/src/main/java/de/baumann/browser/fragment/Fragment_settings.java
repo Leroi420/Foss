@@ -8,8 +8,8 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.InputType;
 import android.util.Log;
-import android.widget.EditText;
-import android.widget.FrameLayout;
+import android.view.LayoutInflater;
+import android.view.View;
 
 import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
@@ -18,6 +18,7 @@ import androidx.preference.PreferenceGroup;
 import androidx.preference.PreferenceManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputEditText;
 
 import java.util.Objects;
 
@@ -142,25 +143,33 @@ public class Fragment_settings extends BasePreferenceFragment implements SharedP
         Context context = requireContext();
         String currentUrl = sp.getString("ab_hosts", "");
 
-        EditText input = new EditText(context);
+        // 1. XML-Layout laden
+        View dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_edit_text, null);
+        TextInputEditText input = dialogView.findViewById(R.id.textInput);
+
+        // 2. Eingabefeld konfigurieren
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         input.setSingleLine(true);
         if (currentUrl.startsWith("http")) {
             input.setText(currentUrl);
+            input.setSelection(currentUrl.length()); // Setzt den Cursor ans Ende der URL
         }
 
-        int margin = (int) (24 * getResources().getDisplayMetrics().density);
-        FrameLayout container = new FrameLayout(context);
-        container.setPadding(margin, margin / 2, margin, 0);
-        container.addView(input);
-
+        // 3. Dialog mit dem geladenen View anzeigen
         new MaterialAlertDialogBuilder(context)
                 .setTitle(sp_ad_block.getTitle())
-                .setView(container)
+                .setView(dialogView)
                 .setPositiveButton(R.string.app_ok, (dialog, which) -> {
-                    String customUrl = input.getText().toString().trim();
-                    if (customUrl.startsWith("http://") || customUrl.startsWith("https://")) {
-                        sp.edit().putString("ab_hosts", customUrl).apply();
+                    if (input.getText() != null) {
+                        String customUrl = input.getText().toString().trim();
+                        if (customUrl.startsWith("http://") || customUrl.startsWith("https://")) {
+                            if (sp_ad_block instanceof ListPreference listPref) {
+                                listPref.setValue(customUrl);
+                            } else {
+                                sp.edit().putString("ab_hosts", customUrl).apply();
+                            }
+                            updateAdBlockSummary();
+                        }
                     }
                 })
                 .setNegativeButton(R.string.app_cancel, null)

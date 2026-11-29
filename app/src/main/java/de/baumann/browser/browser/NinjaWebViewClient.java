@@ -130,11 +130,11 @@ public class NinjaWebViewClient extends WebViewClient {
     public void onPageStarted(WebView view, String url, Bitmap favicon) {
 
         hideNativeErrorOverlay(view);
-
-        if (ninjaWebView.isFingerPrintProtection()) {
-            TrackingUtils.FingerprintProtector.injectFallback(view);
-        }
+        // Fallback für ältere Android-Geräte (prüft den Boolean direkt mit)
+        TrackingUtils.FingerprintProtector.injectFallback(view, ninjaWebView.isFingerPrintProtection());
+        // DRM-Fallback läuft immer für RTL / n-tv
         TrackingUtils.DrmWorkaround.injectFallback(view, url);
+
         super.onPageStarted(view, url, favicon);
 
         ninjaWebView.resetFavicon();

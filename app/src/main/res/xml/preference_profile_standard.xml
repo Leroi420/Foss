@@ -42,7 +42,7 @@
         <CheckBoxPreference
             android:defaultValue="false"
             android:icon="@drawable/icon_tracking"
-            android:key="profileStandard_trackingULS"
+            android:key="profileStandard_tracking"
             android:summary="@string/tracking" />
 
         <CheckBoxPreference
