@@ -18,7 +18,7 @@ __[README](https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/READ
 
 ### Privacy & Security
 
-FOSS Browser lets you configure a global **Standard Profile** and save custom rule sets for individual domains—allowing you to toggle JavaScript, cookies, AdBlock, fingerprint protection, and hardware permissions on a per-site basis.
+FOSS Browser lets you configure a global **Standard Profile** and save custom rule sets for individual domains - allowing you to toggle JavaScript, cookies, AdBlock, fingerprint protection, and hardware permissions on a per-site basis.
 
 **Key Privacy Features:**
 * **Built-in AdBlock:** Automatically updates in the background using curated hosts lists (such as [Steven Black](https://github.com/StevenBlack/hosts) and HaGeZi) or your own custom blocklist URLs.
@@ -56,7 +56,7 @@ Control the browser without reaching for menus by assigning nearly 20 different 
 
 ### Local Backups
 
-Export and restore all your bookmarks, browsing history, saved domain profiles, and app preferences locally—making it easy to migrate your setup to a new device or fresh installation.
+Export and restore all your bookmarks, browsing history, saved domain profiles, and app preferences locally - making it easy to migrate your setup to a new device or fresh installation.
 
 ---
 
