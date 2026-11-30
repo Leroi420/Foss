@@ -10,55 +10,56 @@
 
 __[README](https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/README.md)__ | __[WIKI](https://codeberg.org/Gaukler_Faun/FOSS_Browser/wiki)__ | __[FAQs](https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/FAQs.md)__ | __[Releases](https://codeberg.org/Gaukler_Faun/FOSS_Browser/releases)__ | __[Changelog](https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/CHANGELOG.md)__ | __[ISSUES](https://codeberg.org/Gaukler_Faun/FOSS_Browser/issues)__ | __[Privacy](https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/PRIVACY.md)__ | __[License](https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/LICENSE.md)__ | __[Code of conduct](https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/CODE_OF_CONDUCT.md)__ | __[Help translating](https://translate.codeberg.org/projects/foss-browser/)__
 
-----
-
-FOSS Browser is an Android application to browse through the internet. It uses the Android webview to render websites and has no advanced render engine like  normal  browsers.
-
-----
-
-### Privacy
-
-FOSS Browser can save settings fot each domain to protect your privacy. For each domain you can enable or disable: AdBlock, JavaScript, cookies, fingerprint protection and much more. For non saved domains you can edit a standard profile to your needs.
-
-_More privacy features:_
-
-- Built-in AdBlock, which updates automatically. You can decide which content to block. AdBlock hosts are taken from [Steven Black - AdBlock hosts](https://github.com/StevenBlack/hosts).
-- Third-party cookies can be disabled.
-- block cookie banners
-- Enable or disable Android-autofill.
-- Delete browser data (on app exit).
-- Choose between different search engines (or set a custom one).
-- FOSS Browser itself doesn't collect any data: [Privacy policy](https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/PRIVACY.md)
 
 
-----
-### UI/Handling
-
-FOSS Browser uses the latest Material You design libraries. Following system day/night mode and a wallpaper based theme are just two features of this new library. The UI is optimized for one-hand-use. All UI-elements are at the bottom of the screen.
+> **FOSS Browser** is a lightweight, privacy-focused Android browser built on the Android WebView component. It prioritizes data protection, granular per-site control, and effortless one-handed usability—without the bloat of heavy custom rendering engines.
 
 
-_More features:_
 
-- Keep screen on.
-- Open links in background.
-- Restore tabs on restart.
+### Privacy & Security
 
-----
-### Bookmarks filter
+FOSS Browser lets you configure a global **Standard Profile** and save custom rule sets for individual domains—allowing you to toggle JavaScript, cookies, AdBlock, fingerprint protection, and hardware permissions on a per-site basis.
 
-Organize your bookmarks with filters. You can set custom names for each filter. Long press the bookmark icon in the toolbar to get fast access to your favorite bookmarks.
+**Key Privacy Features:**
+* **Built-in AdBlock:** Automatically updates in the background using curated hosts lists (such as [Steven Black](https://github.com/StevenBlack/hosts) and HaGeZi) or your own custom blocklist URLs.
+* **Cookie & Banner Control:** Block third-party cookies, automatically reject cookie consent banners, and hide intrusive "Install our app" prompts.
+* **Anti-Tracking:** Strip tracking parameters (e.g., `?utm_...`, `?fbclid=...`) from URLs and enable browser fingerprint protection.
+* **Data Control:** Automatically wipe browsing data (history, cookies, cache, DOM storage) on app exit, and optionally disable Android Autofill.
+* **Search Freedom:** Choose from privacy-friendly search engines or define custom search URLs and automatic URL redirects.
+* **Zero Telemetry:** FOSS Browser does not collect or share any user data. Read the full [Privacy Policy](/Gaukler_Faun/FOSS_Browser/src/branch/master/PRIVACY.md).
 
-----
-### Gestures
+---
 
-You can assign nearly twenty different gestures to the toolbar and the toolbar buttons. Each in four directions. You can also trigger events by long pressing the toolbar buttons. So you have up to ten different gestures to control FOSS Browser. Supported is for example: load last website, switch tab, reload, open bookmarks, ... and many more.
+### UI & One-Handed Handling
 
-----
-### Backups
+Designed with **Material You**, FOSS Browser seamlessly adapts to your system's Day/Night theme and Android 12+ dynamic wallpaper colors. All controls are placed at the bottom of the screen for comfortable one-handed navigation.
 
-Backup all your important data and settings (bookmarks, history, websites-settings and so on) on your SD-card. You can also back up FOSS Browser settings. Backups can even be restored on a fresh install or another device (if you copy the backup files to the new device).
+**Additional Highlights:**
+* **Smart Toolbar:** Auto-hides while scrolling and can be manually hidden with a long-press.
+* **Keep Screen On:** Prevent the display from dimming while reading articles or listening to web streams.
+* **Background Tabs:** Open links from external apps silently in background tabs.
+* **Session Management:** Automatically restore open tabs after system restarts, and even enable a playful **Cat Mode** 😺.
 
-----
+---
+
+### Bookmark Filters
+
+Organize large bookmark collections using color-coded filters with custom names (e.g., *News*, *Work*, *Shopping*). **Long-press** the bookmark icon in the toolbar for instant access to your filtered favorites.
+
+---
+
+### Custom Gestures
+
+Control the browser without reaching for menus by assigning nearly 20 different actions to **4-way swipe gestures** and **long-press shortcuts** on the toolbar buttons (such as switching tabs, reloading, navigating back/forward, or opening bookmarks).
+
+---
+
+### Local Backups
+
+Export and restore all your bookmarks, browsing history, saved domain profiles, and app preferences locally—making it easy to migrate your setup to a new device or fresh installation.
+
+---
+
 
 [<img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="50"/>](https://f-droid.org/packages/de.baumann.browser/)
 [<img src="https://www.paypalobjects.com/de_DE/DE/i/btn/btn_donateCC_LG.gif" alt="Donate" height="50"/>](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=NP6TGYDYP9SHY)
