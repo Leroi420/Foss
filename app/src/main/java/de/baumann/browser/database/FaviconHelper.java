@@ -3,7 +3,6 @@ package de.baumann.browser.database;
 import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteException;
@@ -25,6 +24,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 import de.baumann.browser.R;
@@ -44,7 +44,12 @@ public class FaviconHelper extends SQLiteOpenHelper {
             IMAGE + " BLOB," +
             TIMESTAMP + " INTEGER DEFAULT 0);";
 
-    // OPTIMIERT: CachedThreadPool lädt alle Icons gleichzeitig parallel (keine Warteschlange beim Öffnen)
+    private static final int[] CAT_ICONS = {
+            R.drawable.icon_cat_happy,
+            R.drawable.icon_cat_grumpy,
+            R.drawable.icon_cat_surprised
+    };
+
     private static final ExecutorService executor = Executors.newCachedThreadPool();
     private static final Handler mainHandler = new Handler(Looper.getMainLooper());
 
@@ -64,12 +69,10 @@ public class FaviconHelper extends SQLiteOpenHelper {
         return BitmapFactory.decodeByteArray(byteimage, 0, byteimage.length);
     }
 
-    // Unveränderte Funktionalität: Lädt das Icon asynchron im Hintergrund
     public static void setFavicon(Context context, View view, String url, int id) {
         final ImageView faviconView = view.findViewById(id);
         if (faviconView == null) return;
 
-        // Setzt bei jedem Aufruf (sofern kein echtes Favicon aktiv ist) ein neues Zufalls-Icon
         faviconView.setTag(url);
         faviconView.setImageResource(getFallbackIcon(context));
 
@@ -81,16 +84,11 @@ public class FaviconHelper extends SQLiteOpenHelper {
                 Bitmap bitmap = null;
 
                 try (Cursor cursor = faviconHelper.getReadableDatabase().query(TABLE_FAVICON,
-                        new String[]{IMAGE, TIMESTAMP}, DOMAIN + " = ?", new String[]{domain},
+                        new String[]{IMAGE}, DOMAIN + " = ?", new String[]{domain},
                         null, null, null, null)) {
 
                     if (cursor.moveToFirst()) {
-                        long lastUpdated = cursor.getLong(cursor.getColumnIndexOrThrow(TIMESTAMP));
-                        if (System.currentTimeMillis() - lastUpdated > 86_400_000L) {
-                            faviconHelper.deleteFavicon(domain);
-                        } else {
-                            bitmap = getBitmap(cursor.getBlob(cursor.getColumnIndexOrThrow(IMAGE)));
-                        }
+                        bitmap = getBitmap(cursor.getBlob(cursor.getColumnIndexOrThrow(IMAGE)));
                     }
                 }
 
@@ -108,18 +106,11 @@ public class FaviconHelper extends SQLiteOpenHelper {
         });
     }
 
-    // Oben in der Klasse:
-    private static final int[] CAT_ICONS = {
-            R.drawable.icon_cat_happy,
-            R.drawable.icon_cat_grumpy,
-            R.drawable.icon_cat_surprised
-    };
-
     private static int getFallbackIcon(Context context) {
         boolean catMode = PreferenceManager.getDefaultSharedPreferences(context)
                 .getBoolean("cat_mode_enabled", false);
         if (!catMode) return R.drawable.icon_image_broken;
-        return CAT_ICONS[java.util.concurrent.ThreadLocalRandom.current().nextInt(CAT_ICONS.length)];
+        return CAT_ICONS[ThreadLocalRandom.current().nextInt(CAT_ICONS.length)];
     }
 
     @Override
@@ -136,37 +127,20 @@ public class FaviconHelper extends SQLiteOpenHelper {
     }
 
     public synchronized void addFavicon(Context context, String url, Bitmap bitmap) throws SQLiteException {
-        if (url == null) return;
+        if (url == null || bitmap == null || bitmap.isRecycled()) return;
 
         String domain = HelperUtils.domain(url).trim();
+        if (domain.isEmpty()) return;
+
         SQLiteDatabase database = this.getWritableDatabase();
         database.delete(TABLE_FAVICON, DOMAIN + " = ?", new String[]{domain});
-
-        if (bitmap == null || bitmap.isRecycled()) {
-            if (context != null) {
-                int[] catIcons = {
-                        R.drawable.icon_cat_happy,
-                        R.drawable.icon_cat_grumpy,
-                        R.drawable.icon_cat_surprised
-                };
-
-                SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
-                boolean catMode = sp.getBoolean("cat_mode_enabled", false);
-                int iconRes = catMode
-                        ? catIcons[java.util.concurrent.ThreadLocalRandom.current().nextInt(catIcons.length)]
-                        : R.drawable.icon_image_broken;
-                bitmap = BitmapFactory.decodeResource(context.getResources(), iconRes);
-
-            } else {
-                return;
-            }
-        }
 
         ContentValues values = new ContentValues();
         values.put(DOMAIN, domain);
         values.put(IMAGE, convertBytes(bitmap));
         values.put(TIMESTAMP, System.currentTimeMillis());
         database.insert(TABLE_FAVICON, null, values);
+
         cleanUpFaviconDB(context);
     }
 
@@ -214,29 +188,35 @@ public class FaviconHelper extends SQLiteOpenHelper {
         final Context appContext = context.getApplicationContext();
 
         executor.execute(() -> {
+            RecordAction action = new RecordAction(appContext);
             try {
                 List<String> faviconDomains = getAllFaviconDomains();
                 if (faviconDomains.isEmpty()) return;
 
-                RecordAction action = new RecordAction(appContext);
+                action.open(false);
                 Activity activityContext = (context instanceof Activity) ? (Activity) context : null;
                 List<Record> allEntries = action.listEntries(activityContext);
 
-                if (allEntries == null) return;
+                // Sicherheitsnetz: Niemals löschen, falls die Liste leer zurückkommt
+                if (allEntries == null || allEntries.isEmpty()) return;
 
                 Set<String> activeDomains = allEntries.stream()
-                        .filter(entry -> entry != null && !entry.getDomain().isEmpty())
+                        .filter(entry -> entry != null && entry.getDomain() != null && !entry.getDomain().isEmpty())
                         .map(Record::getDomain)
                         .collect(Collectors.toSet());
+
+                if (activeDomains.isEmpty()) return;
 
                 for (String faviconDomain : faviconDomains) {
                     if (!activeDomains.contains(faviconDomain)) {
                         deleteFavicon(faviconDomain);
-                        Log.d("Favicon delete", faviconDomain);
+                        Log.d("FaviconHelper", "Deleted unused favicon: " + faviconDomain);
                     }
                 }
             } catch (Exception e) {
                 Log.e("FaviconHelper", "Error in cleanup thread", e);
+            } finally {
+                action.close();
             }
         });
     }

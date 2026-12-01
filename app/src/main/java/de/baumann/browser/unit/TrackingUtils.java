@@ -143,12 +143,17 @@ public class TrackingUtils {
     // Generische Bereinigung (Redirects + Parameter)
     @NonNull
     private static String clean(@Nullable String url, @NonNull List<String> removed, int depth) {
-        if (url == null || depth > 3 || (!url.startsWith("http://") && !url.startsWith("https://"))) {
+        if (url == null || depth > 3) {
             return url == null ? "" : url;
         }
         try {
             Uri uri = Uri.parse(url);
             if (uri.isOpaque()) return url;
+
+            String scheme = uri.getScheme();
+            if (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme)) {
+                return url;
+            }
 
             String rawQuery = uri.getEncodedQuery();
             if (rawQuery == null || rawQuery.isEmpty()) return url;
@@ -234,8 +239,7 @@ public class TrackingUtils {
                     } catch (e) {}
                     return fn;
                 };
-
-                // 1. WebRTC blockieren
+                // 1. WebRTC & MediaDevices blockieren
                 const blockedRtc = maskNative(function() {
                     throw new DOMException("WebRTC is disabled for privacy.", "NotSupportedError");
                 }, 'RTCPeerConnection');
@@ -246,6 +250,14 @@ public class TrackingUtils {
                     }
                 });
 
+                if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+                    try {
+                        Object.defineProperty(navigator.mediaDevices, 'enumerateDevices', {
+                            value: maskNative(() => Promise.resolve([]), 'enumerateDevices'),
+                            writable: false
+                        });
+                    } catch (e) {}
+                }
                 // 2. Canvas-Schutz (2D)
                 const shift = {
                     r: (Math.floor(Math.random() * 5) + 1) * (Math.random() < 0.5 ? -1 : 1),

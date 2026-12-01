@@ -477,7 +477,7 @@ public class NinjaWebView extends WebView implements AlbumController {
     @SuppressLint("SetJavaScriptEnabled")
     public void applyCustomSelectionStyle() {
 
-        int bgColor = HelperUtils.AppColors.colorSecondary;
+        int bgColor = HelperUtils.AppColors.colorSecondaryContainer;
         int r = Color.red(bgColor);
         int g = Color.green(bgColor);
         int b = Color.blue(bgColor);

@@ -1,4 +1,4 @@
-### v 25 Dorothy Day (WIP)
+### v 25 Dorothy Day
 
 *Dorothy Day (1897–1980) founded the Catholic Worker Movement and lived out a radical anarcho-pacifism, consistently rejecting capitalism, the state, and military service.*
 

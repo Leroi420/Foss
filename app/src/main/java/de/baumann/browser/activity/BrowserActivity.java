@@ -1883,6 +1883,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         final CheckBox checkbox_nightView = dialogView.findViewById(R.id.checkbox_nightView);
         final CheckBox checkbox_saveData = dialogView.findViewById(R.id.checkbox_saveData);
         final CheckBox checkbox_location = dialogView.findViewById(R.id.checkbox_location);
+        final CheckBox checkbox_drm = dialogView.findViewById(R.id.checkbox_drm);
 
         setupProfileCheckbox(checkbox_image, "_images", false, profile, url, buttonProfile);
         setupProfileCheckbox(checkbox_java, "_javascript", false, profile, url, buttonProfile);
@@ -1901,7 +1902,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         setupProfileCheckbox(checkbox_tracking, "_tracking", true, profile, url, buttonProfile);
         setupProfileCheckbox(checkbox_saveData, "_saveData", true, profile, url, buttonProfile);
         setupProfileCheckbox(checkbox_history, "_saveHistory", true, profile, url, buttonProfile);
-        setupProfileCheckbox(dialogView.findViewById(R.id.checkbox_drm), "_drm", true, profile, url, buttonProfile);
+        setupProfileCheckbox(checkbox_drm, "_drm", true, profile, url, buttonProfile);
 
         // 8. Night Mode Layout Logik
         final RelativeLayout layout_nightView = dialogView.findViewById(R.id.layout_nightView);
@@ -1936,6 +1937,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                     .putBoolean(domain + "_dom", checkbox_dom.isChecked())
                     .putBoolean(domain + "_night", checkbox_nightView.isChecked())
                     .putBoolean(domain + "_desktop", checkbox_desktop.isChecked())
+                    .putBoolean(domain + "_drm", checkbox_drm.isChecked())
                     .apply();
 
             if (sp.getBoolean("sp_standard_always", true)) {
@@ -1957,7 +1959,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                     .remove(domain + "_cookies").remove(domain + "_cookiesThirdParty").remove(domain + "_deny_cookie_banners")
                     .remove(domain + "_javascript").remove(domain + "_javascriptPopUp").remove(domain + "_saveHistory")
                     .remove(domain + "_camera").remove(domain + "_microphone").remove(domain + "_dom")
-                    .remove(domain + "_night").remove(domain + "_desktop")
+                    .remove(domain + "_night").remove(domain + "_desktop").remove(domain + "_drm")
                     .apply();
 
             if (sp.getBoolean("sp_standard_always", true)) {

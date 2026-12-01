@@ -84,6 +84,25 @@ public class NinjaWebViewClient extends WebViewClient {
     }
 
     @Override
+    public void onPageStarted(WebView view, String url, Bitmap favicon) {
+
+        hideNativeErrorOverlay(view);
+        // Fallback für ältere Android-Geräte (prüft den Boolean direkt mit)
+        TrackingUtils.FingerprintProtector.injectFallback(view, ninjaWebView.isFingerPrintProtection());
+        // DRM-Fallback läuft immer für RTL / n-tv
+        TrackingUtils.DrmWorkaround.injectFallback(view, url);
+
+        super.onPageStarted(view, url, favicon);
+
+        ninjaWebView.resetFavicon();
+        String profile = NinjaWebView.getProfile();
+        if (sp.getBoolean(profile + "_deny_cookie_banners", false)) {
+            String script = BannerBlock.getBannerBlockScriptPageStarted();
+            view.evaluateJavascript(script, null);
+        }
+    }
+
+    @Override
     public void onPageFinished(WebView view, String url) {
         super.onPageFinished(view, url);
 
@@ -111,7 +130,7 @@ public class NinjaWebViewClient extends WebViewClient {
         String profile = NinjaWebView.getProfile();
         if (sp.getBoolean(profile + "_deny_cookie_banners", false)) {
             String script = BannerBlock.getBannerBlockScriptPageFinished();
-            if (script != null) view.evaluateJavascript(script, null);
+            view.evaluateJavascript(script, null);
         }
 
         BrowserController controller = NinjaWebView.getBrowserController();
@@ -123,25 +142,6 @@ public class NinjaWebViewClient extends WebViewClient {
         super.onPageCommitVisible(view, url);
         if (view instanceof NinjaWebView) {
             ((NinjaWebView) view).applyCustomSelectionStyle();
-        }
-    }
-
-    @Override
-    public void onPageStarted(WebView view, String url, Bitmap favicon) {
-
-        hideNativeErrorOverlay(view);
-        // Fallback für ältere Android-Geräte (prüft den Boolean direkt mit)
-        TrackingUtils.FingerprintProtector.injectFallback(view, ninjaWebView.isFingerPrintProtection());
-        // DRM-Fallback läuft immer für RTL / n-tv
-        TrackingUtils.DrmWorkaround.injectFallback(view, url);
-
-        super.onPageStarted(view, url, favicon);
-
-        ninjaWebView.resetFavicon();
-        String profile = NinjaWebView.getProfile();
-        if (sp.getBoolean(profile + "_deny_cookie_banners", false)) {
-            String script = BannerBlock.getBannerBlockScriptPageStarted();
-            if (script != null) view.evaluateJavascript(script, null);
         }
     }
 
