@@ -1,31 +1,43 @@
-<p align="center">
-<img src="https://codeberg.org/Gaukler_Faun/FOSS_Browser/raw/branch/master/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_01.png" width="600"/>
-</p>
+# 📱 Screenshots
+
+A visual tour of **FOSS Browser** – showcasing the Material You design, ergonomic one-handed bottom navigation, per-site privacy controls, and customizable bookmark filters.
+
+---
 
 <p align="center">
-<img src="https://codeberg.org/Gaukler_Faun/FOSS_Browser/raw/branch/master/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_02.png" width="600"/>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="FOSS Browser Screenshot 1" width="350"/>
 </p>
 
-<p align="center">
-<img src="https://codeberg.org/Gaukler_Faun/FOSS_Browser/raw/branch/master/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_03.png" width="600"/>
-</p>
+<br>
 
 <p align="center">
-<img src="https://codeberg.org/Gaukler_Faun/FOSS_Browser/raw/branch/master/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_04.png" width="600"/>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="FOSS Browser Screenshot 2" width="350"/>
 </p>
 
-<p align="center">
-<img src="https://codeberg.org/Gaukler_Faun/FOSS_Browser/raw/branch/master/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_05.png" width="600"/>
-</p>
+<br>
 
 <p align="center">
-<img src="https://codeberg.org/Gaukler_Faun/FOSS_Browser/raw/branch/master/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_06.png" width="600"/>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="FOSS Browser Screenshot 3" width="350"/>
 </p>
 
-<p align="center">
-<img src="https://codeberg.org/Gaukler_Faun/FOSS_Browser/raw/branch/master/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_07.png" width="600"/>
-</p>
+<br>
 
 <p align="center">
-<img src="https://codeberg.org/Gaukler_Faun/FOSS_Browser/raw/branch/master/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_08.png" width="600"/>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" alt="FOSS Browser Screenshot 4" width="350"/>
 </p>
+
+<br>
+
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" alt="FOSS Browser Screenshot 5" width="350"/>
+</p>
+
+<br>
+
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" alt="FOSS Browser Screenshot 6" width="350"/>
+</p>
+
+---
+
+[← Back to README](README.md)
