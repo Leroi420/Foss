@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/README.md"><strong>Readme</strong></a> &nbsp;•&nbsp;
-  <a href="../../wiki"><strong>Wiki</strong></a> &nbsp;•&nbsp;
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/wiki"><strong>Wiki</strong></a> &nbsp;•&nbsp;
   <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/releases"><strong>Releases</strong></a> &nbsp;•&nbsp;
   <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/CHANGELOG.md"><strong>Changelog</strong></a> &nbsp;•&nbsp;
   <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/issues"><strong>Issues</strong></a> &nbsp;•&nbsp;
