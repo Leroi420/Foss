@@ -14,11 +14,11 @@
 - fix: Does not play DRM-protected media content #1301
 - fix: crash when pressing bottom bar when "Show on start" is set to "Opened Tabs" #1299
 - fix: Return Separate Option To Delete Browsing History #1297
-- fix: Custom User agent for Mobile and Desktop Mode in Seperate #1294
+- fix: Custom User agent for Mobile and Desktop Mode in Separate #1294
 - fix: Menu Editing Doesn't Work #1287
 - fix: New Tab Button Opens Another Instance Of The Same Tab #1296
 - fix: Back Gesture Always Closes App #1285
 - new: search for date
-- new: URL-info dialog (click on titke in menus)
+- new: URL-info dialog (click on title in menus)
 - new: delete all saved websites at once in settings
 - new: cat mode 😺

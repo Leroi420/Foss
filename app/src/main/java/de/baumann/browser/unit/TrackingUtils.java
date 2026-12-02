@@ -36,12 +36,12 @@ public class TrackingUtils {
     };
 
     private static final String[] TRACKER_PREFIXES = {
-            "utm_", "mtm_", "pk_", "hsa_", "mc_", "vero_", "oly_", "wt_", "itm_", "ns_", "cmp_", "pf_rd_", "pd_rd_"
+            "utm_", "at_", "wtmc", "xtor", "mtm_", "pk_", "hsa_", "mc_", "vero_", "oly_", "wt_", "itm_", "ns_", "cmp_", "pf_rd_", "pd_rd_"
     };
 
     private static final Set<String> TRACKER_KEYS = Set.of(
-            "fbclid", "gclid", "gclsrc", "dclid", "wbraid", "gbraid", "msclkid",
-            "twclid", "ttclid", "li_fat_id", "igshid", "igsh", "si", "feature",
+            "campaign", "source", "medium", "wt_mc", "icid", "ocid", "fbclid", "gclid", "gclsrc", "dclid",
+            "wbraid", "gbraid", "msclkid", "twclid", "ttclid", "li_fat_id", "igshid", "igsh", "si", "feature",
             "yclid", "_openstat", "wickedid", "zanpid", "ref_src", "ref_url",
             "rdt", "share_id", "_hsenc", "_hsmi", "mkt_tok"
     );
@@ -56,7 +56,6 @@ public class TrackingUtils {
         return !sp.getBoolean(profile + "_tracking", true);
     }
 
-    // Für loadUrl / shouldOverrideUrlLoading -> Snackbar mit Undo
     @NonNull
     public static String cleanIfEnabled(@NonNull NinjaWebView webView, @NonNull String urlToLoad) {
         if (webView.consumeSkipTrackingOnce() || isTrackingFilterDisabled(webView.getContext(), urlToLoad)) {
@@ -73,7 +72,6 @@ public class TrackingUtils {
         return cleanUrl;
     }
 
-    // Für shareLink -> Snackbar mit Undo; öffnet das Teilen-Menü erst danach
     public static void shareWithTrackingCheck(@NonNull View anchorView,
                                               @NonNull String url,
                                               @NonNull Consumer<String> shareAction) {
@@ -140,7 +138,6 @@ public class TrackingUtils {
         return null;
     }
 
-    // Generische Bereinigung (Redirects + Parameter)
     @NonNull
     private static String clean(@Nullable String url, @NonNull List<String> removed, int depth) {
         if (url == null || depth > 3) {
@@ -156,7 +153,10 @@ public class TrackingUtils {
             }
 
             String rawQuery = uri.getEncodedQuery();
-            if (rawQuery == null || rawQuery.isEmpty()) return url;
+            String rawFragment = uri.getEncodedFragment();
+            if ((rawQuery == null || rawQuery.isEmpty()) && (rawFragment == null || rawFragment.isEmpty())) {
+                return url;
+            }
 
             String host = uri.getHost() != null ? uri.getHost().toLowerCase(Locale.ROOT) : "";
             String path = uri.getPath() != null ? uri.getPath().toLowerCase(Locale.ROOT) : "";
@@ -168,7 +168,7 @@ public class TrackingUtils {
                     || host.startsWith("l.") || host.startsWith("lm.") || host.startsWith("out.")
                     || host.startsWith("go.") || host.startsWith("click.") || host.startsWith("track.");
 
-            if (looksLikeRedirect) {
+            if (looksLikeRedirect && rawQuery != null) {
                 for (String key : REDIRECT_KEYS) {
                     String target = uri.getQueryParameter(key);
                     if (target != null && (target.startsWith("http://") || target.startsWith("https://"))) {
@@ -179,32 +179,57 @@ public class TrackingUtils {
             }
 
             int beforeCount = removed.size();
-            StringBuilder cleanQuery = new StringBuilder();
-            for (String param : rawQuery.split("&")) {
-                if (param.isEmpty()) continue;
-                int eqIdx = param.indexOf('=');
-                String decodedKey = Uri.decode(eqIdx >= 0 ? param.substring(0, eqIdx) : param);
 
-                if (isTracker(decodedKey)) {
-                    removed.add(decodedKey);
+            StringBuilder cleanQuery = new StringBuilder();
+            if (rawQuery != null && !rawQuery.isEmpty()) {
+                for (String param : rawQuery.split("&")) {
+                    if (param.isEmpty()) continue;
+                    int eqIdx = param.indexOf('=');
+                    String decodedKey = Uri.decode(eqIdx >= 0 ? param.substring(0, eqIdx) : param);
+
+                    if (isTracker(decodedKey)) {
+                        removed.add(decodedKey);
+                    } else {
+                        if (!TextUtils.isEmpty(cleanQuery)) cleanQuery.append('&');
+                        cleanQuery.append(param);
+                    }
+                }
+            }
+
+            String cleanFragment = "";
+            if (rawFragment != null && !rawFragment.isEmpty()) {
+                if (rawFragment.contains("=")) {
+                    StringBuilder fb = new StringBuilder();
+                    for (String param : rawFragment.split("&")) {
+                        if (param.isEmpty()) continue;
+                        int eqIdx = param.indexOf('=');
+                        String decodedKey = Uri.decode(eqIdx >= 0 ? param.substring(0, eqIdx) : param);
+
+                        if (isTracker(decodedKey)) {
+                            removed.add(decodedKey);
+                        } else {
+                            if (!TextUtils.isEmpty(fb)) fb.append('&');
+                            fb.append(param);
+                        }
+                    }
+                    if (!TextUtils.isEmpty(fb)) {
+                        cleanFragment = "#" + fb;
+                    }
                 } else {
-                    if (!TextUtils.isEmpty(cleanQuery)) cleanQuery.append('&');
-                    cleanQuery.append(param);
+                    cleanFragment = "#" + rawFragment;
                 }
             }
 
             if (removed.size() == beforeCount) return url;
 
             int queryStart = url.indexOf('?');
-            if (queryStart < 0) return url;
-
-            int fragmentStart = url.indexOf('#', queryStart);
-            String baseUrl = url.substring(0, queryStart);
-            String fragment = fragmentStart >= 0 ? url.substring(fragmentStart) : "";
+            int fragmentStart = url.indexOf('#');
+            int endOfBase = (queryStart >= 0) ? queryStart : (fragmentStart >= 0 ? fragmentStart : url.length());
+            String baseUrl = url.substring(0, endOfBase);
 
             return !TextUtils.isEmpty(cleanQuery)
-                    ? baseUrl + "?" + cleanQuery + fragment
-                    : baseUrl + fragment;
+                    ? baseUrl + "?" + cleanQuery + cleanFragment
+                    : baseUrl + cleanFragment;
         } catch (Exception e) {
             return url;
         }
@@ -227,7 +252,6 @@ public class TrackingUtils {
                 if (window.__fossFpProtected) return;
                 window.__fossFpProtected = true;
 
-                // Hilfsfunktion: Tarnt überschriebene Funktionen als [native code]
                 const maskNative = (fn, name) => {
                     try {
                         const nativeStr = `function ${name || fn.name || ''}() { [native code] }`;
@@ -239,7 +263,7 @@ public class TrackingUtils {
                     } catch (e) {}
                     return fn;
                 };
-                // 1. WebRTC & MediaDevices blockieren
+
                 const blockedRtc = maskNative(function() {
                     throw new DOMException("WebRTC is disabled for privacy.", "NotSupportedError");
                 }, 'RTCPeerConnection');
@@ -258,7 +282,7 @@ public class TrackingUtils {
                         });
                     } catch (e) {}
                 }
-                // 2. Canvas-Schutz (2D)
+
                 const shift = {
                     r: (Math.floor(Math.random() * 5) + 1) * (Math.random() < 0.5 ? -1 : 1),
                     g: (Math.floor(Math.random() * 5) + 1) * (Math.random() < 0.5 ? -1 : 1),
@@ -311,7 +335,6 @@ public class TrackingUtils {
                     }, 'getImageData')
                 });
 
-                                // 3. WebGL GPU spoofen & readPixels verrauschen
                 const spoofWebGL = target => {
                     if (!target) return;
                     const origParam = target.prototype.getParameter;
@@ -324,7 +347,7 @@ public class TrackingUtils {
                     const origReadPixels = target.prototype.readPixels;
                     target.prototype.readPixels = maskNative(function() {
                         origReadPixels.apply(this, arguments);
-                        const pixels = arguments[6]; // Uint8Array Buffer
+                        const pixels = arguments[6];
                         if (pixels && pixels instanceof Uint8Array && pixels.length > 0) {
                             for (let i = 0; i < pixels.length; i += 16) {
                                 pixels[i] = Math.min(255, Math.max(0, pixels[i] + shift.r));
@@ -335,7 +358,6 @@ public class TrackingUtils {
                 spoofWebGL(window.WebGLRenderingContext);
                 spoofWebGL(window.WebGL2RenderingContext);
 
-                // 4. AudioBuffer-Fix
                 if (window.AudioBuffer) {
                     const origGetChannelData = AudioBuffer.prototype.getChannelData;
                     AudioBuffer.prototype.getChannelData = maskNative(function() {
@@ -350,7 +372,6 @@ public class TrackingUtils {
                     }, 'getChannelData');
                 }
 
-                // 5. Screen (Layout-sicher: nur leicht gerundet statt hart überschrieben)
                 const roundTo10 = val => Math.round(val / 10) * 10;
                 const origWidth = window.screen.width;
                 const origHeight = window.screen.height;
@@ -360,7 +381,6 @@ public class TrackingUtils {
                     try { Object.defineProperty(window.screen, k, { get: () => v }); } catch (e) {}
                 });
 
-                // 6. Hardware, realistische Battery-API & Privacy-Header
                 try { Object.defineProperty(navigator, 'deviceMemory', { get: () => 4 }); } catch (e) {}
                 try { Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 4 }); } catch (e) {}
 
@@ -387,7 +407,6 @@ public class TrackingUtils {
             })();
         """;
 
-        // Bei jedem Laden der Einstellungen/Profile aufrufen
         public static void updateWebViewProtection(@NonNull WebView view, boolean enabled) {
             if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
                 return;
@@ -405,7 +424,6 @@ public class TrackingUtils {
             }
         }
 
-        // Fallback für ältere WebView-Versionen (in onPageStarted aufrufen)
         public static void injectFallback(@NonNull WebView view, boolean enabled) {
             if (enabled && !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
                 view.evaluateJavascript(FP_PROTECTION_JS, null);

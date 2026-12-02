@@ -1,46 +1,31 @@
-„FOSS Browser“ ist ein völlig freier (wie in Freiheit) Open-Source-Android-Browser: datenschutzfreundlich, mit einer modernen Benutzeroberfläche. - Ihre Privatsphäre - Ihre Daten.
-<b>Projektseite mit weiteren Informationen: https://codeberg.org/Gaukler_Faun/FOSS_Browser</b>
+<b>FOSS Browser</b> ist ein schlanker, datenschutzfreundlicher Android-Browser auf Basis der Android-WebView-Komponente. Er legt den Fokus auf Datenschutz, granulare Kontrolle pro Webseite und mühelose Einhand-Bedienung – ganz ohne den Ballast schwerfälliger eigener Rendering-Engines.
 
+<b>🛡️ Datenschutz &amp; Sicherheit</b><br>
+Lege ein globales Standard-Profil mit fast 20 Datenschutz- und Inhaltsregeln fest und speichere eigene Profile für einzelne Domains. Ein farbcodiertes <b>Schild-Symbol</b> in der Leiste zeigt dir sofort, ob das Standard-Profil, temporäre Tab-Ausnahmen oder dauerhaft gespeicherte Domain-Regeln aktiv sind.
+<ul>
+<li><b>Integrierter AdBlocker:</b> Aktualisiert sich automatisch im Hintergrund über kuratierte Hosts-Listen (wie HaGeZi und Steven Black) oder eigene Blocklist-URLs.</li>
+<li><b>Cookie- &amp; Banner-Kontrolle:</b> Blockiert Drittanbieter-Cookies, lehnt Cookie-Banner automatisch ab und blendet störende „App installieren“-Hinweise aus.</li>
+<li><b>Anti-Tracking &amp; Fingerprinting:</b> Entfernt Tracking-Parameter (z. B. <i>?utm_...</i>, <i>?fbclid=...</i>) aus URLs, aktiviert Fingerprinting-Schutz und steuert JavaScript sowie Bilder pro Seite.</li>
+<li><b>Eigene User-Agents:</b> Wechsle bequem zwischen Mobil- und Desktop-Ansicht oder hinterlege eigene User-Agent-Strings für beide Modi.</li>
+<li><b>Datenkontrolle:</b> Löscht Browserdaten (Verlauf, Cookies, Cache, DOM-Storage) auf Wunsch automatisch beim Beenden und deaktiviert optional Android Autofill.</li>
+<li><b>Freie Suche &amp; Weiterleitungen:</b> Wähle aus datenschutzfreundlichen Suchmaschinen, definiere eigene Such-URLs und richte automatische URL-Weiterleitungen ein.</li>
+<li><b>Keine Telemetrie:</b> Sammelt und teilt keinerlei Nutzerdaten.</li>
+</ul>
 
--------------------------------------------------
-<b>Benutzeroberfläche</b>
--------------------------------------------------
+<b>🎨 Oberfläche &amp; Einhand-Bedienung</b><br>
+Mit Material You passt sich der FOSS Browser nahtlos an das helle/dunkle Systemdesign und die dynamischen Farben ab Android 12+ an. Alle Bedienelemente sitzen am unteren Bildschirmrand für eine bequeme Steuerung mit einer Hand.
+<ul>
+<li><b>Smarte &amp; anpassbare Leiste:</b> Blendet sich beim Scrollen automatisch aus, lässt sich per langem Druck verbergen und erlaubt das Anpassen der Menüpunkte.</li>
+<li><b>Flexible Start- &amp; Leseoptionen:</b> Passe die Schriftgröße an, wähle deinen Startbildschirm (Favoriten-URL, Übersicht oder letzte Tabs) und halte das Display beim Lesen oder Streamen aktiv.</li>
+<li><b>Tab- &amp; Sitzungsverwaltung:</b> Öffnet externe Links lautlos in Hintergrund-Tabs, lädt Tabs beim Wechsel auf Wunsch neu, stellt Sitzungen nach Neustarts wieder her und bietet den verspielten Katzen-Modus 😺.</li>
+<li><b>Offline-Speicherung &amp; Teilen:</b> Speichere Webseiten als PDF oder komplett offline und sende Links direkt an einen eigenen Posting-Endpunkt (z. B. Mastodon, Linkding oder Wallabag).</li>
+</ul>
 
-FOSS Browser verwendet die neuesten Material You Design-Bibliotheken. Der Tag-/Nachtmodus des Systems und ein auf Hintergrundbildern basierendes Thema sind nur zwei Merkmale dieser neuen Bibliothek. Die Benutzeroberfläche ist für die Einhand-Bedienung optimiert. Alle UI-Elemente befinden sich am unteren Rand des Bildschirms.
+<b>🔖 Lesezeichen-Filter</b><br>
+Organisiere große Lesezeichen-Sammlungen mit farbcodierten Filtern und eigenen Namen (z. B. Nachrichten, Arbeit, Einkaufen). Ein langer Druck auf das Lesezeichen-Symbol öffnet direkt deine gefilterten Favoriten.
 
-Weitere Funktionen:
+<b>👆 Eigene Gestensteuerung</b><br>
+Steuere den Browser ohne Umwege über Menüs, indem du den Werkzeugleisten-Buttons fast 20 verschiedene Aktionen für 4-Wege-Wischgesten und langes Drücken zuweist (z. B. Tab-Wechsel, Neu laden, Vor/Zurück oder Einstellungs-Dialog öffnen).
 
-- Bildschirm eingeschaltet lassen.
-- Links im Hintergrund öffnen.
-- Tabs beim Neustart wiederherstellen.
-
--------------------------------------------------
-<b>Privatsphäre</b>
--------------------------------------------------
-
-FOSS Browser verwendet Profile, um Ihre Privatsphäre zu schützen. Für jedes Profil können Sie den Schutz aktivieren oder deaktivieren: AdBlock, JavaScript, Cookies, Fingerabdruckschutz und vieles mehr. Profile können auch für Domänen gespeichert werden ("github.com" ⇒ Vertrauenswürdige Website). Diese gespeicherten Domains überschreiben immer das aktuelle Profil. So wird z.B. "github.com" immer mit dem vertrauenswürdigen Profil geöffnet, auch wenn Sie im geschützten Modus surfen. Weitere Datenschutzfunktionen:
-
-- Eingebauter AdBlock, der automatisch aktualisiert wird. Sie können entscheiden, welche Inhalte blockiert werden sollen. AdBlock-Hosts werden von Steven Black - AbBlock-Hosts übernommen: https://github.com/StevenBlack/hosts.
-- Drittanbieter-Cookies können nicht deaktiviert werden.
-- Aktivieren oder deaktivieren Sie Android-Autofill.
-- Löschen der Browserdaten (beim Beenden der App).
-- Wählen Sie zwischen verschiedenen Suchmaschinen (oder legen Sie eine benutzerdefinierte Suchmaschine fest).
-- FOSS Browser selbst sammelt keine Daten
-
--------------------------------------------------
-<b>Lesezeicen-Filter</b>
--------------------------------------------------
-
-Organisieren Sie Ihre Lesezeichen mit Filtern. Sie können für jeden Filter einen eigenen Namen festlegen. Drücken Sie lange auf das Lesezeichensymbol in der Symbolleiste, um schnellen Zugriff auf Ihre bevorzugten Lesezeichen zu erhalten.
-
--------------------------------------------------
-<b>Gesten</b>
--------------------------------------------------
-
-Sie können der Symbolleiste und den Schaltflächen der Symbolleiste fast zwanzig verschiedene Gesten zuweisen. Jede in vier Richtungen. Sie können auch Ereignisse auslösen, indem Sie die Schaltflächen der Symbolleiste lange drücken. Sie können also bis zu zehn verschiedene Gesten zur Steuerung von FOSS Browser verwenden. Unterstützt werden z.B.: letzte Webseite laden, Tab wechseln, neu laden, Lesezeichen öffnen, ... und viele mehr.
-
--------------------------------------------------
-<b>Sicherungen</b>
--------------------------------------------------
-
-Sichern Sie alle Ihre wichtigen Daten (Lesezeichen, Verlauf, vertrauenswürdige Websites usw.) auf Ihrer SD-Karte. Sie können auch die Einstellungen von FOSS Browser sichern. Backups können sogar bei einer Neuinstallation oder auf einem anderen Gerät wiederhergestellt werden (wenn Sie die Backup-Dateien auf das neue Gerät kopieren).
+<b>💾 Lokale Backups</b><br>
+Exportiere und importiere alle Lesezeichen, den Verlauf, gespeicherte Domain-Profile und App-Einstellungen lokal – ideal für den Umzug auf ein neues Gerät oder eine Neuinstallation.

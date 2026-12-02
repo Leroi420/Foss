@@ -1,1 +1,1 @@
-"FOSS Browser" ist ein komplett freier (wie in Freiheit) Android-Browser.
+Datenschutz-Browser mit AdBlock, Domain-Regeln, Gesten & Einhand-Bedienung

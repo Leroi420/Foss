@@ -1,1 +1,1 @@
-A fully free (as in freedom) open source browser for Android.
+Privacy-first WebView browser with AdBlock, per-site rules & one-handed UI
