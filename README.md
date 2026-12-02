@@ -61,9 +61,8 @@ Export and restore all your bookmarks, browsing history, saved domain profiles, 
 ---
 
 <p align="center">
-
-[<img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="50"/>](https://f-droid.org)
-&nbsp;&nbsp;
-[<img src="https://www.paypalobjects.com/de_DE/DE/i/btn/btn_donateCC_LG.gif" alt="Donate" height="50"/>](https://paypal.com)
-
+  <a href="https://f-droid.org/de/packages/de.baumann.browser/"><img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="50"/></a>
+  &nbsp;&nbsp;
+  <a href="https://www.paypalobjects.com/de_DE/DE/i/btn/btn_donateCC_LG.gif"><img src="https://www.paypalobjects.com/de_DE/DE/i/btn/btn_donateCC_LG.gif" alt="Donate" height="50"/></a>
 </p>
+
