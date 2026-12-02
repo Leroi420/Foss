@@ -1,6 +1,5 @@
 <p align="center">
-<img src="https://codeberg.org/Gaukler_Faun/FOSS_Browser/raw/branch/master/fastlane/metadata/android/en-US/images/featuresGraphic.png" alt="FOSS Browser banner on a cream background. Left: Text reading "FOSS Browser – free and open source software", underlined by a thin line and "your privacy | your data". Right: Circular olive-green logo featuring a keyhole silhouette.
-" width="600"/>
+<img src="https://codeberg.org/Gaukler_Faun/FOSS_Browser/raw/branch/master/fastlane/metadata/android/en-US/images/featuresGraphic.png" alt="FOSS Browser banner on a cream background. Left: Text reading FOSS Browser - free and open source software, underlined by a thin line and your privacy | your data. Right: Circular olive-green logo featuring a keyhole silhouette." width="600"/>
 </p>
 
 
