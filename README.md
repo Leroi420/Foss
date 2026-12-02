@@ -3,13 +3,14 @@
 </p>
 
 <p align="center">
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/README.md"><strong>Readme</strong></a> &nbsp;•&nbsp;
   <a href="../../wiki"><strong>Wiki</strong></a> &nbsp;•&nbsp;
-  <a href="../../releases"><strong>Releases</strong></a> &nbsp;•&nbsp;
-  <a href="CHANGELOG.md"><strong>Changelog</strong></a> &nbsp;•&nbsp;
-  <a href="../../issues"><strong>Issues</strong></a> &nbsp;•&nbsp;
-  <a href="SCREENSHOTS.md"><strong>Screenshots</strong></a> &nbsp;•&nbsp;
-  <a href="PRIVACY.md"><strong>Privacy</strong></a> &nbsp;•&nbsp;
-  <a href="LICENSE.md"><strong>License</strong></a>
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/releases"><strong>Releases</strong></a> &nbsp;•&nbsp;
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/CHANGELOG.md"><strong>Changelog</strong></a> &nbsp;•&nbsp;
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/issues"><strong>Issues</strong></a> &nbsp;•&nbsp;
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/SCREENSHOTS.md"><strong>Screenshots</strong></a> &nbsp;•&nbsp;
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/PRIVACY.md"><strong>Privacy</strong></a> &nbsp;•&nbsp;
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/LICENSE.md"><strong>License</strong></a>
 </p>
 
 <br>
@@ -27,7 +28,7 @@ FOSS Browser lets you configure a global **Standard Profile** and save custom ru
 * **Anti-Tracking:** Strip tracking parameters (e.g., `?utm_...`, `?fbclid=...`) from URLs and enable browser fingerprint protection.
 * **Data Control:** Automatically wipe browsing data (history, cookies, cache, DOM storage) on app exit, and optionally disable Android Autofill.
 * **Search Freedom:** Choose from privacy-friendly search engines or define custom search URLs and automatic URL redirects.
-* **Zero Telemetry:** FOSS Browser does not collect or share any user data. Read the full [Privacy Policy](PRIVACY.md).
+* **Zero Telemetry:** FOSS Browser does not collect or share any user data. Read the full [Privacy Policy](https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/PRIVACY.md).
 
 ---
 
