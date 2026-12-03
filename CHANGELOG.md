@@ -1009,3 +1009,16 @@ for more information.
 - new: sort lists by title and date (v1.5)
 - fixed: navigation settings (v1.2)
 - fixed: screenshot (v1.3)
+
+----
+
+<p align="center">
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/README.md"><strong>Readme</strong></a> &nbsp;•&nbsp;
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/wiki"><strong>Wiki</strong></a> &nbsp;•&nbsp;
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/releases"><strong>Releases</strong></a> &nbsp;•&nbsp;
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/CHANGELOG.md"><strong>Changelog</strong></a> &nbsp;•&nbsp;
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/issues"><strong>Issues</strong></a> &nbsp;•&nbsp;
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/SCREENSHOTS.md"><strong>Screenshots</strong></a> &nbsp;•&nbsp;
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/PRIVACY.md"><strong>Privacy</strong></a> &nbsp;•&nbsp;
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/LICENSE.md"><strong>License</strong></a>
+</p>
