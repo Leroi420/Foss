@@ -1,61 +1,36 @@
-## Privacy Policy
+# Privacy Policy
 
-This is the developer's policy with respect to data collection, use of data collected and the security of the collected data when you utilize the services of Our software and the choices you have associated with that data. By utilizing the software you accept to adhere to the terms and conditions of this Policy statement. This Policy applies solely to our software(FOSS Browser) and the developer is not responsible for the content or privacy practices on any third party app not operated by the developer to which this software links or that links to this software. <hr>
+**Short version: FOSS Browser collects zero data. Everything stays on your device.**
 
-## Information Collection And Use
+### 1. Data Collection & Third Parties
+* **No Tracking:** FOSS Browser does not collect, store, or transmit any personal data, usage statistics, or crash reports to the developer.
+* **No Third-Party SDKs:** The app functions completely independently without analytics, ads, or external service providers.
+* **Websites:** This policy applies only to the browser itself. Websites you visit may collect their own data according to their respective privacy policies.
 
-FOSS Browser software requires certain functionalities and permissions to be enabled to ensure smooth operation when it's services are utilized, however, none of these technicalities explicitly allow or give the developer access to your personal or private information.
+### 2. App Permissions
+To provide specific features, FOSS Browser requests the following Android permissions. All runtime permissions can be granted or revoked at any time in your system settings:
 
-For the software to function efficiently the following permissions are required:
+* **Internet (`INTERNET`):** Required to load websites.
+* **Notifications (`POST_NOTIFICATIONS`):** Used to display download progress or website notifications.
+* **Location (`ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION`):** Disabled by default. Used locally when a website requests your approximate or precise location (e.g., for maps).
+* **Camera (`CAMERA`):** Optional (`required="false"`). Used only when you explicitly allow a website to access your camera (e.g., for WebRTC video calls or QR code scanners).
+* **Microphone & Audio (`RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`):** Used only when you explicitly allow a website to access your microphone or manage audio routing during WebRTC voice/video calls.
 
-- location (disabled by default)
-- camera (WebRTC support: for example video conferences)
-- microphone (WebRTC support: for example audio conferences)
-- storage (to make and restore backups)
-- sensors (detect screen orientation/UI mode)
-- internet access (Yeah, it's internet browser)
+### 3. Security & Disclaimer
+FOSS Browser is provided in good faith without warranty. While the app does not collect your data, no internet transmission or electronic storage is 100% secure.
 
-These permissions can be disabled if you don't require the service they provide. <hr>
+### 4. Updates & Contact
+This policy may be updated alongside new app versions. If you have questions regarding privacy, please open an issue on the [official Codeberg repository](https://codeberg.org/Gaukler_Faun/FOSS_Browser/issues).
 
-### Types of Data Collected
+----
 
-#### Personal Data
-
-FOSS browser has the capabilities of collecting your location details to access your approximate location(network-based) and even your precise location(GPS and network-based). This is only possible if you enable location permission. The developer doesn't have access to this information, it is only utilized within the premise of the software.
-
-#### Usage Data
-
-FOSS Browser doesn't collect any data. FOSS Browser isn't responsible for any data collected by opened websites. 
-    
-## Security Of Data
-
-The security of your data is important but no method of transmission over the internet or electronic storage is 100% secure, therefore the developer doesn't guarantee its absolute security. <hr>
-
-## Service Providers
-
-FOSS browser does not require the services of third parties. It is designed to function independently as a browser needing only the permissions as stated earlier above to function efficiently. Links from other third-party service providers can however, be opened using FOSS browser. <hr>
- 
-## Changes To This Privacy Policy
-
-This privacy policy may be updated from time to time as the functionalities of the software are further developed and improved and may likely contain disparities that will nullify this current policy. <hr>
-      
-## Disclaimer    
-
-FOSS browser is developed in good faith for general use. The developer will not in any way be liable or shouldn't be held accountable for any losses and/or damages in connection with the use of the software. <hr>
-
-## About
-
-FOSS browser is an open source browser developed for the Android operating system. It is light and has an easy to understand UI. 
-
-Some features of FOSS browser include;
-
-- search on site
-- open links in the background
-- Web search (from marked text context menu)
-- open links in other apps (for example YouTube)
-
-Please spread the word and share this app with anyone you think could benefit from it.  <hr>
-
-## Contact 
-
-FOSS Browser would certainly improve with contributions from the open source community. Feel free to make contributions and suggestions to this project either by opening an issue or implementing opening pull requests of those suggestions and improvements. For further inquiry regarding this privacy policy or any other issue relating to the development or within the circumference of FOSS browser, please contact the developer directly via email or by opening an [issue](https://codeberg.org/Gaukler_Faun/FOSS_Browser/issues) on the app's official repository here on Codeberg. Please also check if the issue you want to open hasn't been previously open.
+<p align="center">
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/README.md"><strong>Readme</strong></a> &nbsp;•&nbsp;
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/wiki"><strong>Wiki</strong></a> &nbsp;•&nbsp;
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/releases"><strong>Releases</strong></a> &nbsp;•&nbsp;
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/CHANGELOG.md"><strong>Changelog</strong></a> &nbsp;•&nbsp;
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/issues"><strong>Issues</strong></a> &nbsp;•&nbsp;
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/SCREENSHOTS.md"><strong>Screenshots</strong></a> &nbsp;•&nbsp;
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/PRIVACY.md"><strong>Privacy</strong></a> &nbsp;•&nbsp;
+  <a href="https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/LICENSE.md"><strong>License</strong></a>
+</p>
