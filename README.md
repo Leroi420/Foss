@@ -15,18 +15,17 @@
 
 <br>
 
-# FOSS Browser
-
 *A lightweight, privacy-focused Android browser built on the Android WebView component. **FOSS Browser** prioritizes data protection, granular per-site control, and effortless one-handed usability—without the bloat of heavy custom rendering engines.*
 
 Software that respects your privacy and autonomy shouldn't be a black box. Because this project is Free and Open Source Software (**AGPL-3.0**), it guarantees you the **Four Essential Freedoms**:
 
-* **Freedom 0 – Run:** You are free to run this browser for any purpose, on any device, without restrictions.
-* **Freedom 1 – Study & Change:** You have full access to the source code to inspect how it works, audit its privacy, and adapt it to your needs.
-* **Freedom 2 – Redistribute:** You are free to share exact copies of this browser with friends, family, or anyone else.
-* **Freedom 3 – Improve & Share:** You can modify the code, build new features, and distribute your improved versions to benefit the entire community.
+- 🚀 *Freedom 0 – Run:* You are free to run this browser for any purpose.
+- 🔍 *Freedom 1 – Study & Change:* You have full access to the source code to study and modify it.
+- 📦 *Freedom 2 – Redistribute:* You are free to share exact copies with others.
+- 🛠️ *Freedom 3 – Improve & Share:* You can modify the code and distribute your improved versions.
 
 *(Anyone who modifies the code and offers it over a network must also share their changes with the community - ensuring this software stays free forever.)*
+
 
 ----
 
