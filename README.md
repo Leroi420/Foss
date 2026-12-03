@@ -33,7 +33,7 @@ Software that respects your privacy and autonomy shouldn't be a black box. Becau
 
 
 
-### 🛡️ Privacy & Security
+### Privacy & Security
 
 FOSS Browser lets you configure a global **Standard Profile** and save custom rule sets for individual domains—allowing you to toggle JavaScript, cookies, AdBlock, fingerprint protection, and hardware permissions on a per-site basis.
 
@@ -46,7 +46,7 @@ FOSS Browser lets you configure a global **Standard Profile** and save custom ru
 
 ---
 
-### 🎨 UI & One-Handed Handling
+### UI & One-Handed Handling
 
 Designed with **Material You**, FOSS Browser seamlessly adapts to your system's Day/Night theme and Android 12+ dynamic wallpaper colors. All controls are placed at the bottom of the screen for comfortable one-handed navigation.
 
@@ -57,19 +57,19 @@ Designed with **Material You**, FOSS Browser seamlessly adapts to your system's 
 
 ---
 
-### 🔖 Bookmark Filters
+### Bookmark Filters
 
 Organize large bookmark collections using color-coded filters with custom names (e.g., *News*, *Work*, *Shopping*). **Long-press** the bookmark icon in the toolbar for instant access to your filtered favorites.
 
 ---
 
-### 👆 Custom Gestures
+### Custom Gestures
 
 Control the browser without reaching for menus by assigning nearly 20 different actions to **4-way swipe gestures** and **long-press shortcuts** on the toolbar buttons (such as switching tabs, reloading, navigating back/forward, or opening bookmarks).
 
 ---
 
-### 💾 Local Backups
+### Local Backups
 
 Export and restore all your bookmarks, browsing history, saved domain profiles, and app preferences locally—making it easy to migrate your setup to a new device or fresh installation.
 
