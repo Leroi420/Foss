@@ -15,9 +15,11 @@
 
 <br>
 
-> **FOSS Browser** is a lightweight, privacy-focused Android browser built on the Android WebView component. It prioritizes data protection, granular per-site control, and effortless one-handed usability—without the bloat of heavy custom rendering engines.
+_**FOSS Browser** is a lightweight, privacy-focused Android browser built on the Android WebView component. It prioritizes data protection, granular per-site control, and effortless one-handed usability - without the bloat of heavy custom rendering engines._
 
----
+----
+
+
 
 ### 🛡️ Privacy & Security
 
