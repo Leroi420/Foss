@@ -4,10 +4,10 @@ This browser is **Free and Open Source Software (FOSS)**, licensed under the **G
 
 Software that respects your privacy and autonomy shouldn't be a black box. Under this license, you are guaranteed the **Four Essential Freedoms**:
 
-* **Freedom 0 – Run:** You are free to run this browser for any purpose, on any device, without restrictions.
-* **Freedom 1 – Study & Change:** You have full access to the source code to inspect how it works, audit its privacy, and adapt it to your needs.
-* **Freedom 2 – Redistribute:** You are free to share exact copies of this browser with friends, family, or anyone else.
-* **Freedom 3 – Improve & Share:** You can modify the code, build new features, and distribute your improved versions to benefit the entire community.
+* _Freedom 0 – Run:_ You are free to run this browser for any purpose, on any device, without restrictions.
+* _Freedom 1 – Study & Change:_ You have full access to the source code to inspect how it works, audit its privacy, and adapt it to your needs.
+* _Freedom 2 – Redistribute:_ You are free to share exact copies of this browser with friends, family, or anyone else.
+* _Freedom 3 – Improve & Share:_ You can modify the code, build new features, and distribute your improved versions to benefit the entire community.
 
 *(Because this project uses the **AGPL-3.0**, anyone who modifies the code and offers it over a network must also share their changes with the community - ensuring this software stays free forever.)*
 
