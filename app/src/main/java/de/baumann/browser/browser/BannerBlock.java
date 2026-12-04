@@ -26,7 +26,8 @@ public final class BannerBlock {
 
     private static final String TAG = "BannerBlock";
     private static final String FILE_NAME = "banners.txt";
-    private static final String RULES_URL = "https://githubusercontent.com";
+    private static final String RULES_URL = "https://raw.githubusercontent.com/mozilla/cookie-banner-rules-list/main/cookie-banner-rules-list.json";
+
     private static final int BUFFER_SIZE = 8192;
     private static final long ONE_DAY_MS = 24 * 60 * 60 * 1000L;
     private static final long THREE_DAYS_MS = 3 * ONE_DAY_MS;
@@ -133,6 +134,7 @@ public final class BannerBlock {
                 "  if (!curDom) return;\n" +
                 "  var config = JSON.parse(" + JSONObject.quote(safeConfig) + ");\n" +
                 "  var match = (item) => !item.domains || item.domains.length === 0 || item.domains.some(d => curDom.endsWith('.' + d) || curDom === d);\n" +
+                "  if (config.some(item => item.id === 'disabled' && item.domains && item.domains.some(d => curDom.endsWith('.' + d) || curDom === d))) return;\n" +
                 "  config.forEach(item => {\n" +
                 "    if (match(item) && item.cookies && Array.isArray(item.cookies.optOut)) {\n" +
                 "      item.cookies.optOut.forEach(c => {\n" +
@@ -152,6 +154,7 @@ public final class BannerBlock {
                 "  var curDom = window.location.hostname.replace(/^www\\./, '');\n" +
                 "  if (!curDom) return;\n" +
                 "  var config = JSON.parse(" + JSONObject.quote(safeConfig) + ");\n" +
+                "  var isDisabledDomain = config.some(item => item.id === 'disabled' && item.domains && item.domains.some(d => curDom.endsWith('.' + d) || curDom === d));\n" +
                 "  var match = (item) => !item.domains || item.domains.length === 0 || item.domains.some(d => curDom.endsWith('.' + d) || curDom === d);\n" +
                 "\n" +
                 "  function queryAllDeep(selector, root) {\n" +
@@ -183,12 +186,18 @@ public final class BannerBlock {
                 "  var rejectRegex = /^(alle ablehnen|ablehnen|alles ablehnen|nur notwendige( cookies)?|nur erforderliche( cookies)?|reject all|decline all|deny all|reject|decline|only essential|essential only|necessary only)$/i;\n" +
                 "\n" +
                 "  function handleCookieBanners() {\n" +
+                "    if (isDisabledDomain) return true;\n" +
                 "    for (var i = 0; i < config.length; i++) {\n" +
                 "      var item = config[i];\n" +
-                "      if (match(item) && item.click && item.click.presence && item.click.optOut) {\n" +
-                "        if (queryAllDeep(item.click.presence).length > 0) {\n" +
-                "          var targets = queryAllDeep(item.click.optOut);\n" +
-                "          if (targets.length > 0) { targets.forEach(el => el.click()); return true; }\n" +
+                "      if (item.id !== 'disabled' && match(item) && item.click) {\n" +
+                "        if (item.click.hide) {\n" +
+                "          queryAllDeep(item.click.hide).forEach(el => el.style.setProperty('display', 'none', 'important'));\n" +
+                "        }\n" +
+                "        if (item.click.presence && item.click.optOut) {\n" +
+                "          if (queryAllDeep(item.click.presence).length > 0) {\n" +
+                "            var targets = queryAllDeep(item.click.optOut);\n" +
+                "            if (targets.length > 0) { targets.forEach(el => el.click()); return true; }\n" +
+                "          }\n" +
                 "        }\n" +
                 "      }\n" +
                 "    }\n" +
@@ -200,6 +209,7 @@ public final class BannerBlock {
                 "    }\n" +
                 "    var containers = queryAllDeep('[id*=\"cookie\" i], [class*=\"cookie\" i], [id*=\"consent\" i], [class*=\"consent\" i], [id*=\"cmp\" i], [id*=\"gdpr\" i], [id*=\"usercentrics\" i], [role=\"dialog\"]');\n" +
                 "    for (var c = 0; c < containers.length; c++) {\n" +
+                "      if (containers[c].getAttribute('role') === 'dialog' && !/cookie|consent|datenschutz|privacy|gdpr|dsgvo/i.test(containers[c].innerText || '')) continue;\n" +
                 "      var clickables = queryAllDeep('button, a[role=\"button\"], input[type=\"button\"]', containers[c]);\n" +
                 "      for (var k = 0; k < clickables.length; k++) {\n" +
                 "        var txt = (clickables[k].innerText || clickables[k].value || '').trim().replace(/\\s+/g, ' ');\n" +
@@ -301,7 +311,7 @@ public final class BannerBlock {
                 "\n" +
                 "  setTimeout(function() {\n" +
                 "    observer.disconnect();\n" +
-                "  }, 6000);\n" +
+                "  }, 8000);\n" +
                 "})();";
     }
 }
