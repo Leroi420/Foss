@@ -180,7 +180,7 @@ public final class BannerBlock {
                 "    '.cm-btn-danger', '.klaro .cn-decline'\n" +
                 "  ];\n" +
                 "\n" +
-                "  var rejectRegex = /^(alle ablehnen|ablehnen|alles ablehnen|nur notwendige( cookies)?|nur erforderliche( cookies)?|auswahl speichern|reject all|decline all|deny all|reject|decline|only essential|essential only|necessary only)$/i;\n" +
+                "  var rejectRegex = /^(alle ablehnen|ablehnen|alles ablehnen|nur notwendige( cookies)?|nur erforderliche( cookies)?|reject all|decline all|deny all|reject|decline|only essential|essential only|necessary only)$/i;\n" +
                 "\n" +
                 "  function handleCookieBanners() {\n" +
                 "    for (var i = 0; i < config.length; i++) {\n" +
@@ -211,13 +211,17 @@ public final class BannerBlock {
                 "    }\n" +
                 "    return false;\n" +
                 "  }\n" +
+                "\n" +
                 "  function hideAppInstallPrompts() {\n" +
                 "    var hiddenAny = false;\n" +
-                "    // 1. Store- und Deep-Links (auch wenn Container direkt im body liegt)\n" +
-                "    var storeLinks = queryAllDeep('a[href*=\"://google.com\"], a[href*=\"://apple.com\"], a[href^=\"intent://\"], a[href*=\"onelink.me\"], a[href*=\"app.link\"], a[href*=\"adjust.com\"]');\n" +
+                "    // 1. Nur echte App-Store- und Deep-Links erfassen\n" +
+                "    var storeLinks = queryAllDeep('a[href*=\"https://google.com\"], a[href*=\"https://apple.com\"], a[href*=\"https://apple.com\"], a[href^=\"intent://\"], a[href*=\"onelink.me\"], a[href*=\"app.link\"], a[href*=\"adjust.com\"]');\n" +
                 "    storeLinks.forEach(link => {\n" +
-                "      var box = link.closest('div, section, aside, header, nav');\n" +
+                "      // Niemals innerhalb von Hauptmenüs (nav/header) agieren\n" +
+                "      if (link.closest('nav, header')) return;\n" +
+                "      var box = link.closest('div, section, aside');\n" +
                 "      while (box && box !== document.body && box !== document.documentElement && box.offsetHeight < 180 && box.innerText.length < 250) {\n" +
+                "        if (box.querySelector('nav, header')) break;\n" +
                 "        var style = window.getComputedStyle(box);\n" +
                 "        var rect = box.getBoundingClientRect();\n" +
                 "        if (style.position === 'fixed' || style.position === 'sticky' || rect.top < 120 || rect.bottom > window.innerHeight - 20) {\n" +
@@ -228,24 +232,31 @@ public final class BannerBlock {
                 "        box = box.parentElement;\n" +
                 "      }\n" +
                 "    });\n" +
-                "    // 2. Schmale fixierte Smart-Banner oben/unten mit Schließen-Symbol (sprachunabhängig)\n" +
-                "    var allBoxes = queryAllDeep('div, section, aside, header');\n" +
+                "\n" +
+                "    // 2. Schmale fixierte Smart-Banner (ohne header/nav und nur mit sichtbarem Close-Button)\n" +
+                "    var allBoxes = queryAllDeep('div, section, aside');\n" +
                 "    for (var i = 0; i < allBoxes.length; i++) {\n" +
                 "      var el = allBoxes[i];\n" +
+                "      if (el.closest('nav, header') || el.querySelector('nav, header')) continue;\n" +
                 "      if (el.offsetHeight < 35 || el.offsetHeight > 115 || el.offsetWidth < window.innerWidth * 0.85) continue;\n" +
                 "      var st = window.getComputedStyle(el);\n" +
                 "      if (st.position !== 'fixed' && st.position !== 'sticky') continue;\n" +
                 "      var rc = el.getBoundingClientRect();\n" +
                 "      var atEdge = (rc.top <= 10) || (Math.abs(window.innerHeight - rc.bottom) <= 10);\n" +
                 "      if (!atEdge) continue;\n" +
+                "\n" +
                 "      var hasIcon = el.querySelector('img, svg') !== null;\n" +
                 "      var hasAction = el.querySelector('a, button') !== null;\n" +
                 "      var txt = (el.innerText || '').trim();\n" +
-                "      if (hasIcon && hasAction && txt.length > 5 && txt.length < 160 && (txt.includes('×') || txt.includes('✕') || el.querySelector('[aria-label*=\"close\" i], [aria-label*=\"schließen\" i], [class*=\"close\" i]'))) {\n" +
+                "      var closeEl = el.querySelector('[aria-label*=\"close\" i], [aria-label*=\"schließen\" i], [class*=\"close\" i]');\n" +
+                "      var hasVisibleClose = txt.includes('×') || txt.includes('✕') || (closeEl !== null && closeEl.offsetParent !== null);\n" +
+                "\n" +
+                "      if (hasIcon && hasAction && txt.length > 5 && txt.length < 160 && hasVisibleClose) {\n" +
                 "        el.style.setProperty('display', 'none', 'important');\n" +
                 "        hiddenAny = true;\n" +
                 "      }\n" +
                 "    }\n" +
+                "\n" +
                 "    // 3. Bekannte Plattform-Komponenten\n" +
                 "    var universalAppSelectors = [\n" +
                 "      '.smartbanner', '#smartbanner', '.smart-banner', '[class*=\"smartbanner\" i]', '[id*=\"smartbanner\" i]',\n" +
@@ -258,6 +269,7 @@ public final class BannerBlock {
                 "        hiddenAny = true;\n" +
                 "      });\n" +
                 "    });\n" +
+                "\n" +
                 "    if (hiddenAny && document.body) {\n" +
                 "      document.body.style.setProperty('overflow', 'auto', 'important');\n" +
                 "      document.documentElement.style.setProperty('overflow', 'auto', 'important');\n" +
