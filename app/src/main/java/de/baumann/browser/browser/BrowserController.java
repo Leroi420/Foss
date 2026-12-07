@@ -6,7 +6,7 @@ import android.view.View;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.button.MaterialButton;
 
 import java.util.List;
 
@@ -24,8 +24,8 @@ public interface BrowserController {
     void hideSearch();
     void reloadWebview();
     void onHideCustomView();
-    void showDialogFastToggle(String title, String url, FloatingActionButton floatingActionButton);
-    void setProfileIcon (FloatingActionButton floatingActionButton, String url);
+    void showDialogFastToggle(String title, String url, MaterialButton floatingActionButton);
+    void setProfileIcon (MaterialButton floatingActionButton, String url);
     void showOverflow(Dialog dialog, int hideMenu, String title, String url, final AdapterRecord adapterRecord, List<Record> recordList, int location);
     void updateOmniBox();
     void saveOpenedTabs();

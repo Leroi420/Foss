@@ -61,7 +61,6 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
@@ -91,9 +90,9 @@ import androidx.webkit.WebViewFeature;
 import com.google.android.material.badge.BadgeDrawable;
 import com.google.android.material.badge.BadgeUtils;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.progressindicator.CircularProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
@@ -180,8 +179,8 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
     private RelativeLayout searchOnSiteLayout;
 
     // Tasten (Buttons) & Zubehör
-    private ImageButton fab_overview;
-    private FloatingActionButton fab_menu;
+    private MaterialButton fab_overview;
+    private MaterialButton fab_menu;
     private BadgeDrawable badgeDrawable;
 
     // Dialoge
@@ -860,7 +859,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             final int itemId = menuItem.getItemId();
             // REITER A: Offene Tabs (Page 0)
             if (itemId == R.id.page_0) {
-                fab_overview.setImageResource(R.drawable.icon_tab);
+                fab_overview.setIconResource(R.drawable.icon_tab);
                 overViewTab = getString(R.string.album_title_tab);
                 intPage.set(R.id.page_0);
                 recyclerViewTabs.setAdapter(adapterTabRecycling);
@@ -874,7 +873,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                 try {
                     action.open(true);
                     final boolean isBookmarked = action.checkUrl(ninjaWebView.getUrl(), RecordUnit.TABLE_BOOKMARK);
-                    fab_overview.setImageResource(isBookmarked ? R.drawable.icon_bookmark_added : R.drawable.icon_bookmark);
+                    fab_overview.setIconResource(isBookmarked ? R.drawable.icon_bookmark_added : R.drawable.icon_bookmark);
                 } catch (final Exception e) {
                     Log.e(TAG, "Bookmark action error: " + e);
                 } finally {
@@ -909,7 +908,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
 
             // REITER C: Verlauf / Chronik (Page 3)
             else if (itemId == R.id.page_3) {
-                fab_overview.setImageResource(R.drawable.icon_history);
+                fab_overview.setIconResource(R.drawable.icon_history);
                 overViewTab = getString(R.string.album_title_history);
                 intPage.set(R.id.page_3);
 
@@ -1025,7 +1024,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         appBar_title = findViewById(R.id.appBar_title);
         contentView = findViewById(android.R.id.content);
         appBar_buttons = findViewById(R.id.appBar_buttons);
-        final FloatingActionButton fab_showAppBar = findViewById(R.id.fab_showAppBar);
+        final MaterialButton fab_showAppBar = findViewById(R.id.fab_showAppBar);
 
         fab_showAppBar.setOnClickListener(v1 -> {
             sp.edit().putBoolean("hideToolbar", false).apply();
@@ -1197,7 +1196,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             try {
                 action.open(true);
                 final boolean isBookmarked = action.checkUrl(url, RecordUnit.TABLE_BOOKMARK);
-                fab_overview.setImageResource(isBookmarked ? R.drawable.icon_bookmark_added : R.drawable.icon_bookmark);
+                fab_overview.setIconResource(isBookmarked ? R.drawable.icon_bookmark_added : R.drawable.icon_bookmark);
             } catch (final Exception e) {
                 Log.e("BrowserActivity", "Bookmark-Check Error: " + e.getMessage());
             } finally {
@@ -1755,7 +1754,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         snackbar.show();
     }
 
-    private void setupProfileCheckbox(final CheckBox checkBox, final String suffix, final boolean defaultValue, final String profile, final String url, final FloatingActionButton buttonProfile) {
+    private void setupProfileCheckbox(final CheckBox checkBox, final String suffix, final boolean defaultValue, final String profile, final String url, final MaterialButton buttonProfile) {
         final String finalKey = listStandard.isWhite(url) ? profile : NinjaWebView.getProfile();
         checkBox.setChecked(sp.getBoolean(finalKey + suffix, defaultValue));
         checkBox.setOnClickListener(v -> {
@@ -1768,7 +1767,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         });
     }
 
-    public void showDialogFastToggle(final String title, final String url, final FloatingActionButton floatingActionButton) {
+    public void showDialogFastToggle(final String title, final String url, final MaterialButton floatingActionButton) {
         // 1. Frühzeitiger Abbruch bei ungültiger URL (Null-Safety)
         if (null == url) {
             CatToast.show(context, getString(R.string.app_error), 2);
@@ -1797,7 +1796,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         dialogFastToggle.show();
 
         // 3. UI-Elemente zuweisen & Basis-Sichtbarkeiten
-        final FloatingActionButton buttonProfile = dialogView.findViewById(R.id.buttonProfile);
+        final MaterialButton buttonProfile = dialogView.findViewById(R.id.buttonProfile);
         final Button ib_save = dialogView.findViewById(R.id.ib_save);
         final Button ib_delete = dialogView.findViewById(R.id.ib_delete);
         final ImageView icon_standard = dialogView.findViewById(R.id.icon_standard);
@@ -2010,21 +2009,21 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         }
     }
     
-    public void setProfileIcon (final FloatingActionButton floatingActionButton, final String url) {
+    public void setProfileIcon (final MaterialButton floatingActionButton, final String url) {
 
         final String profile = sp.getString("profile", "profileStandard");
 
         if ("profileStandard".equals(profile)) {
-            floatingActionButton.setImageResource(R.drawable.icon_profile_standard);
-            fab_menu.setImageResource(R.drawable.icon_profile_standard);
+            floatingActionButton.setIconResource(R.drawable.icon_profile_standard);
+            fab_menu.setIconResource(R.drawable.icon_profile_standard);
         } else {
-            floatingActionButton.setImageResource(R.drawable.icon_profile_changed);
-            fab_menu.setImageResource(R.drawable.icon_profile_changed);
+            floatingActionButton.setIconResource(R.drawable.icon_profile_changed);
+            fab_menu.setIconResource(R.drawable.icon_profile_changed);
         }
         listStandard = new ProfileList(context);
         if (listStandard.isWhite(url)) {
-            floatingActionButton.getDrawable().mutate().setTint(HelperUtils.AppColors.colorSecondary);
-            fab_menu.getDrawable().mutate().setTint(HelperUtils.AppColors.colorSecondary);
+            floatingActionButton.setIconTint(ColorStateList.valueOf(HelperUtils.AppColors.colorSecondary));
+            fab_menu.setIconTint(ColorStateList.valueOf(HelperUtils.AppColors.colorSecondary));
         }
     }
 

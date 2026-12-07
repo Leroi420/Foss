@@ -75,10 +75,10 @@ import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.List;
@@ -393,7 +393,7 @@ public class HelperUtils {
         TextView overflowURL = rootLayout.findViewById(R.id.overflowURL);
         TextView overflowMessage = rootLayout.findViewById(R.id.overflowMessage);
         TextView menuTitle = rootLayout.findViewById(R.id.overflowTitle);
-        FloatingActionButton buttonProfile = rootLayout.findViewById(R.id.buttonProfile);
+        MaterialButton buttonProfile = rootLayout.findViewById(R.id.buttonProfile);
 
         int httpIndex = (url != null) ? url.indexOf("http") : -1;
         String onlyURL = (httpIndex >= 0) ? url.substring(httpIndex) : url;

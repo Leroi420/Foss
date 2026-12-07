@@ -15,19 +15,27 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/fab_showAppBar"
             style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="@dimen/button_size"
+            android:layout_height="@dimen/button_size"
             android:layout_gravity="center"
             android:importantForAccessibility="no"
-            android:src="@drawable/icon_show"
+            android:insetLeft="0dp"
+            android:insetTop="0dp"
+            android:insetRight="0dp"
+            android:insetBottom="0dp"
+            app:icon="@drawable/icon_show"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="@dimen/icon_size"
+            app:iconTint="?attr/colorOnSurface"
             android:backgroundTint="?attr/colorSurfaceContainerHigh"
-            app:tint="?attr/colorOnSurface"
-            app:maxImageSize="@dimen/icon_size"
-            app:fabCustomSize="@dimen/button_size"
+            app:strokeColor="?attr/colorSecondaryContainer"
+            app:strokeWidth="1dp"
             tools:ignore="ContentDescription"/>
+
 
     </LinearLayout>
 
@@ -135,33 +143,48 @@
         android:orientation="horizontal"
         tools2:ignore="RelativeOverlap">
 
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/fab_overview"
             style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="@dimen/button_size"
+            android:layout_height="@dimen/button_size"
             android:layout_gravity="center"
+            android:layout_marginEnd="@dimen/spacing_small"
             android:importantForAccessibility="no"
-            android:src="@drawable/icon_bookmark"
+            android:insetLeft="0dp"
+            android:insetTop="0dp"
+            android:insetRight="0dp"
+            android:insetBottom="0dp"
+            app:icon="@drawable/icon_bookmark"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="@dimen/icon_size"
+            app:iconTint="?attr/colorOnSurface"
             android:backgroundTint="?attr/colorSurfaceContainerHigh"
-            app:tint="?attr/colorOnSurface"
-            app:maxImageSize="@dimen/icon_size"
-            app:fabCustomSize="@dimen/button_size"
-            tools:ignore="ContentDescription" />
+            app:strokeColor="?attr/colorSecondaryContainer"
+            app:strokeWidth="1dp"
+            tools:ignore="ContentDescription"/>
 
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/fab_menu"
             style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="@dimen/button_size"
+            android:layout_height="@dimen/button_size"
             android:layout_gravity="center"
             android:importantForAccessibility="no"
-            android:src="@drawable/icon_profile_standard"
+            android:insetLeft="0dp"
+            android:insetTop="0dp"
+            android:insetRight="0dp"
+            android:insetBottom="0dp"
+            app:icon="@drawable/icon_profile_standard"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="@dimen/icon_size"
+            app:iconTint="?attr/colorOnSurface"
             android:backgroundTint="?attr/colorSurfaceContainerHigh"
-            app:tint="?attr/colorOnSurface"
-            app:maxImageSize="@dimen/icon_size"
-            app:fabCustomSize="@dimen/button_size"
-            tools:ignore="ContentDescription" />
+            app:strokeColor="?attr/colorSecondaryContainer"
+            app:strokeWidth="1dp"
+            tools:ignore="ContentDescription"/>
 
     </LinearLayout>
 
