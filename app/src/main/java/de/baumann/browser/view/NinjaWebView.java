@@ -59,6 +59,24 @@ import de.baumann.browser.unit.TrackingUtils;
 
 public class NinjaWebView extends WebView implements AlbumController {
 
+    private boolean readerMode;
+    private String readerOriginalUrl;
+
+
+    public boolean isReaderMode() {
+        return readerMode;
+    }
+
+    public void setReaderMode(boolean readerMode, String originalUrl) {
+        this.readerMode = readerMode;
+        this.readerOriginalUrl = readerMode ? originalUrl : null;
+    }
+
+    public String getReaderOriginalUrl() {
+        return readerOriginalUrl;
+    }
+
+
     private static String profile;
     private static SharedPreferences sp;
     private static BrowserController browserController;
@@ -101,7 +119,7 @@ public class NinjaWebView extends WebView implements AlbumController {
     public NinjaWebView(Context context) {
         super(context);
         sp = PreferenceManager.getDefaultSharedPreferences(context);
-        String currentProfile = sp.getString("profile", "standard");
+        String currentProfile = sp.getString("profile", "profileStandard");
         this.context = context;
         this.foreground = false;
         this.fingerPrintProtection = sp.getBoolean(currentProfile + "_fingerPrintProtection", true);
@@ -189,6 +207,7 @@ public class NinjaWebView extends WebView implements AlbumController {
             Log.i(TAG, "Error loading cookies: " + e);
         }
 
+
         this.addJavascriptInterface(new WebAppInterface(context), "AndroidInterface");
         profile = profileOriginal;
     }
@@ -271,6 +290,7 @@ public class NinjaWebView extends WebView implements AlbumController {
                 .putBoolean("profileStandard_dom", true)
                 .putBoolean("profileStandard_night", true)
                 .putBoolean("profileStandard_desktop", false)
+                .putBoolean("profileStandard_readerUI", false)
                 .apply();
     }
 
@@ -293,7 +313,8 @@ public class NinjaWebView extends WebView implements AlbumController {
                 .putBoolean("profileChanged_microphone", sp.getBoolean("profileStandard_microphone", false))
                 .putBoolean("profileChanged_dom", sp.getBoolean("profileStandard_dom", true))
                 .putBoolean("profileChanged_night", sp.getBoolean("profileStandard_night", true))
-                .putBoolean("profileChanged_desktop", sp.getBoolean("profileStandard_desktop", false))
+                .putBoolean("profileChanged_desktop", sp.getBoolean("profileStandard_desktop", false)).putBoolean("profileChanged_location", sp.getBoolean("profileStandard_location", false))
+                .putBoolean("profileChanged_readerUI", sp.getBoolean("profileStandard_readerUI", false))
                 .apply();
     }
 
@@ -329,6 +350,8 @@ public class NinjaWebView extends WebView implements AlbumController {
 
     @Override
     public synchronized void reload() {
+
+        this.setReaderMode(false, null);
         String currentUrl = this.getUrl();
 
         if (currentUrl != null) {
@@ -387,6 +410,9 @@ public class NinjaWebView extends WebView implements AlbumController {
 
     @Override
     public synchronized void loadUrl(@NonNull String url) {
+
+        this.setReaderMode(false, null);
+
         InputMethodManager imm = (InputMethodManager) this.context.getSystemService(Context.INPUT_METHOD_SERVICE);
         if (imm != null) {
             imm.hideSoftInputFromWindow(this.getWindowToken(), 0);
@@ -420,6 +446,7 @@ public class NinjaWebView extends WebView implements AlbumController {
         // 3. Seite einmalig sauber initialisieren und laden
         String wrappedUrl = BrowserUnit.queryWrapper(context, urlToLoad);
         initPreferences(wrappedUrl);
+
         super.loadUrl(wrappedUrl, getRequestHeaders());
     }
 

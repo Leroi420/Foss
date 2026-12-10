@@ -25,7 +25,7 @@ import java.util.Locale;
 
 import de.baumann.browser.R;
 import de.baumann.browser.database.Record;
-import de.baumann.browser.unit.FaviconLoader;
+import de.baumann.browser.database.FaviconLoader;
 import de.baumann.browser.unit.HelperUtils;
 
 public class AdapterSearch extends RecyclerView.Adapter<AdapterSearch.SearchViewHolder> implements Filterable {

@@ -131,6 +131,7 @@ import de.baumann.browser.database.RecordUnit;
 import de.baumann.browser.unit.CustomItemsUtils;
 import de.baumann.browser.unit.HelperUtils;
 import de.baumann.browser.unit.MenuHelper;
+import de.baumann.browser.unit.ReaderModeHelper;
 import de.baumann.browser.unit.TrackingUtils;
 import de.baumann.browser.view.AdapterTabs;
 import de.baumann.browser.view.CatToast;
@@ -165,6 +166,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
     private BottomNavigationView bottom_navigation;
     private CircularProgressIndicator progressBar;
     private RecyclerView recyclerViewTabs;
+    private CheckBox checkbox_reader;
 
     // Listen & Adapter
 
@@ -1767,7 +1769,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         });
     }
 
-    public void showDialogFastToggle(final String title, final String url, final MaterialButton floatingActionButton) {
+    public void showDialogFastToggle(final String title, final String url, final MaterialButton floatingActionButton, boolean show) {
         // 1. Frühzeitiger Abbruch bei ungültiger URL (Null-Safety)
         if (null == url) {
             CatToast.show(context, getString(R.string.app_error), 2);
@@ -1793,7 +1795,8 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
 
         builderFastToggle.setView(dialogView);
         final AlertDialog dialogFastToggle = builderFastToggle.create();dialogFastToggle.setOnDismissListener(dialogInterface -> setProfileIcon(floatingActionButton, url));
-        dialogFastToggle.show();
+
+        if (show) dialogFastToggle.show();
 
         // 3. UI-Elemente zuweisen & Basis-Sichtbarkeiten
         final MaterialButton buttonProfile = dialogView.findViewById(R.id.buttonProfile);
@@ -1883,6 +1886,24 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         final CheckBox checkbox_saveData = dialogView.findViewById(R.id.checkbox_saveData);
         final CheckBox checkbox_location = dialogView.findViewById(R.id.checkbox_location);
         final CheckBox checkbox_drm = dialogView.findViewById(R.id.checkbox_drm);
+        checkbox_reader = dialogView.findViewById(R.id.checkbox_reader);
+        checkbox_reader.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            // 1. Profil-Logik wie in setupProfileCheckbox ausführen
+            if (!listStandard.isWhite(url) && "profileStandard".equals(NinjaWebView.getProfile())) {
+                ninjaWebView.setProfileChanged();
+                setProfileIcon(buttonProfile, url);
+            }
+            final String currentKey = listStandard.isWhite(url) ? profile : NinjaWebView.getProfile();
+            sp.edit().putBoolean(currentKey + "_readerUI", isChecked).apply();
+
+            // 2. Sofort umschalten
+            if (isChecked) {
+                ReaderModeHelper.enableReaderMode(ninjaWebView, ninjaWebView.getUrl());
+            } else if (ninjaWebView.isReaderMode()) {
+                ninjaWebView.setReaderMode(false, null);
+                ninjaWebView.reload();
+            }
+        });
 
         setupProfileCheckbox(checkbox_image, "_images", false, profile, url, buttonProfile);
         setupProfileCheckbox(checkbox_java, "_javascript", false, profile, url, buttonProfile);
@@ -1902,6 +1923,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         setupProfileCheckbox(checkbox_saveData, "_saveData", true, profile, url, buttonProfile);
         setupProfileCheckbox(checkbox_history, "_saveHistory", true, profile, url, buttonProfile);
         setupProfileCheckbox(checkbox_drm, "_drm", true, profile, url, buttonProfile);
+        setupProfileCheckbox(checkbox_reader, "_readerUI", false, profile, url, buttonProfile);
 
         // 8. Night Mode Layout Logik
         final RelativeLayout layout_nightView = dialogView.findViewById(R.id.layout_nightView);
@@ -1937,6 +1959,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                     .putBoolean(domain + "_night", checkbox_nightView.isChecked())
                     .putBoolean(domain + "_desktop", checkbox_desktop.isChecked())
                     .putBoolean(domain + "_drm", checkbox_drm.isChecked())
+                    .putBoolean(domain + "_readerUI", checkbox_reader.isChecked())
                     .apply();
 
             if (sp.getBoolean("sp_standard_always", true)) {
@@ -2341,7 +2364,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                 showDialogFilter();
                 break;
             case "19":
-                showDialogFastToggle(ninjaWebView.getTitle(), ninjaWebView.getUrl(), fab_menu);
+                showDialogFastToggle(ninjaWebView.getTitle(), ninjaWebView.getUrl(), fab_menu, true);
                 break;
             case "22":
                 sp.edit().putBoolean("sp_screenOn", !sp.getBoolean("sp_screenOn", false)).apply();
@@ -2376,6 +2399,10 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                 break;
             case "32":
                 DialogWebsiteInfo.show(activity, ninjaWebView, null, ninjaWebView.getTitle(), url);
+                break;
+            case "33":
+                showDialogFastToggle(ninjaWebView.getTitle(), ninjaWebView.getUrl(), fab_menu, false);
+                checkbox_reader.toggle();
                 break;
         }
     }

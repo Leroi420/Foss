@@ -37,7 +37,7 @@ import java.util.concurrent.Executors;
 public class AdBlock {
     private static final String TAG = "AdBlock";
     private static final String FILE_NAME = "hosts.txt";
-    private static final String DEFAULT_HOSTS_URL = "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/domains/light.txt";
+    private static final String DEFAULT_HOSTS_URL = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/multi.txt";
 
     private static volatile Set<String> hosts = new HashSet<>();
     private static volatile boolean isLoading;

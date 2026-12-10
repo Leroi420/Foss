@@ -1,4 +1,4 @@
-package de.baumann.browser.unit;
+package de.baumann.browser.database;
 
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -12,7 +12,6 @@ import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 import de.baumann.browser.R;
-import de.baumann.browser.database.FaviconHelper;
 
 public class FaviconLoader {
     private static final int[] CAT_ICONS = {

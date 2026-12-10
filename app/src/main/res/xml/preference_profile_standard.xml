@@ -30,6 +30,12 @@
 
         <CheckBoxPreference
             android:defaultValue="false"
+            android:icon="@drawable/icon_book"
+            android:key="profileStandard_readerUI"
+            android:title="@string/setting_reader" />
+
+        <CheckBoxPreference
+            android:defaultValue="false"
             android:icon="@drawable/icon_desktop"
             android:key="profileStandard_desktop"
             android:title="@string/menu_desktopView" />
