@@ -281,13 +281,17 @@ public class NinjaWebViewClient extends WebViewClient {
                 }
                 // 2. Tracking-Parameter & Redirects beim Link-Klick bereinigen
                 String cleanUrl = TrackingUtils.cleanIfEnabled(ninjaWebView, url);
-                // Nur eingreifen, wenn die URL wirklich bereinigt wurde
                 if (!cleanUrl.equals(url)) {
                     ninjaWebView.loadUrl(cleanUrl);
                     return true;
                 }
+                // 3. Bei normalen GET-Links die eigenen Request-Header (inkl. leerem X-Requested-With) mitgeben
+                if ("GET".equalsIgnoreCase(request.getMethod())) {
+                    view.loadUrl(url, ninjaWebView.getRequestHeaders());
+                    return true;
+                }
             }
-            // Unveränderte Links lädt die WebView direkt selbst
+            // POST-Requests oder Iframes lädt die WebView direkt selbst
             return false;
         }
 

@@ -322,7 +322,7 @@ public class NinjaWebView extends WebView implements AlbumController {
         HashMap<String, String> requestHeaders = new HashMap<>();
         requestHeaders.put("DNT", "1");
         requestHeaders.put("Sec-GPC", "1");
-        requestHeaders.put("X-Requested-With", "com.duckduckgo.mobile.android");
+        requestHeaders.put("X-Requested-With", "");
 
         // Referer auf Basis-Domain beschneiden (verrät keine Pfade oder Suchbegriffe an fremde Seiten)
         String currentUrl = this.getUrl();
@@ -340,6 +340,7 @@ public class NinjaWebView extends WebView implements AlbumController {
         if (sp.getBoolean(profile + "_saveData", true)) {
             requestHeaders.put("Save-Data", "on");
         }
+
         return requestHeaders;
     }
 
