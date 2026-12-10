@@ -36,7 +36,7 @@ FOSS Browser lets you configure a global **Standard Profile** and save custom ru
 * **Built-in AdBlock:** Automatically updates in the background using curated hosts lists (such as Steven Black and HaGeZi) or your own custom blocklist URLs.
 * **Cookie & Banner Control:** Block third-party cookies, automatically reject cookie consent banners, and hide intrusive "Install our app" prompts.
 * **Anti-Tracking:** Strip tracking parameters (e.g., `?utm_...`, `?fbclid=...`) from URLs and enable browser fingerprint protection.
-* **Data Control:** Automatically wipe browsing data (history, cookies, cache, DOM storage) on app exit, and optionally disable Android Autofill.
+* **Data Control:** Automatically wipe browsing data (history, cookies, cache, DOM storage) on app exit.
 * **Search Freedom:** Choose from privacy-friendly search engines or define custom search URLs and automatic URL redirects.
 * **Zero Telemetry:** FOSS Browser does not collect or share any user data. Read the full [Privacy Policy](https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/PRIVACY.md).
 
