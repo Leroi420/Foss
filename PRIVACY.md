@@ -10,8 +10,9 @@
 ### 2. App Permissions
 To provide specific features, FOSS Browser requests the following Android permissions. All runtime permissions can be granted or revoked at any time in your system settings:
 
-* **Internet (`INTERNET`):** Required to load websites.
-* **Notifications (`POST_NOTIFICATIONS`):** Used to open websites in background.
+* **Internet & Local Network (`INTERNET`, `ACCESS_LOCAL_NETWORK`):** Required to load websites and local network resources.
+* **Notifications (`POST_NOTIFICATIONS`):** Used to open websites in the background and display playback controls for background media playback.
+* **Background Media Playback & Wake Lock (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `WAKE_LOCK`):** Used locally to keep audio streams playing reliably when the browser is minimized or the screen is turned off.
 * **Location (`ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION`):** Disabled by default. Used locally when a website requests your approximate or precise location (e.g., for maps).
 * **Camera (`CAMERA`):** Optional (`required="false"`). Used only when you explicitly allow a website to access your camera (e.g., for WebRTC video calls or QR code scanners).
 * **Microphone & Audio (`RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`):** Used only when you explicitly allow a website to access your microphone or manage audio routing during WebRTC voice/video calls.
