@@ -99,5 +99,5 @@ Explore the Wiki<br><br>
 <p align="center">
   <a href="https://f-droid.org/de/packages/de.baumann.browser/"><img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="50"/></a>
   &nbsp;&nbsp;
-  <a href="paypal.me/GauklerFaun"><img src="https://www.paypalobjects.com/de_DE/DE/i/btn/btn_donateCC_LG.gif" alt="Donate" height="50"/></a>
+  <a href="https://paypal.me/GauklerFaun"><img src="https://www.paypalobjects.com/de_DE/DE/i/btn/btn_donateCC_LG.gif" alt="Donate" height="50"/></a>
 </p>
