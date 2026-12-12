@@ -24,7 +24,7 @@ public interface BrowserController {
     void hideSearch();
     void reloadWebview();
     void onHideCustomView();
-    void showDialogFastToggle(String title, String url, MaterialButton floatingActionButton, boolean show);
+    void showDialogFastToggle(String title, String url, MaterialButton floatingActionButton);
     void setProfileIcon (MaterialButton floatingActionButton, String url);
     void showOverflow(Dialog dialog, int hideMenu, String title, String url, final AdapterRecord adapterRecord, List<Record> recordList, int location);
     void updateOmniBox();

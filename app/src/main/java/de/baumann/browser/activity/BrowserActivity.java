@@ -131,7 +131,7 @@ import de.baumann.browser.database.RecordUnit;
 import de.baumann.browser.unit.CustomItemsUtils;
 import de.baumann.browser.unit.HelperUtils;
 import de.baumann.browser.unit.MenuHelper;
-import de.baumann.browser.unit.ReaderModeHelper;
+import de.baumann.browser.unit.ReaderUtils;
 import de.baumann.browser.unit.TrackingUtils;
 import de.baumann.browser.view.AdapterTabs;
 import de.baumann.browser.view.CatToast;
@@ -166,7 +166,6 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
     private BottomNavigationView bottom_navigation;
     private CircularProgressIndicator progressBar;
     private RecyclerView recyclerViewTabs;
-    private CheckBox checkbox_reader;
 
     // Listen & Adapter
 
@@ -259,6 +258,57 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
     public void requestMicrophonePermission(final PermissionCallback callback) {
         boolean allowed = ninjaWebView != null && ninjaWebView.micro;
         checkAndRequestPermission(allowed, getString(R.string.permission_mic), PermissionUtils.PermissionType.MICROPHONE, microphoneLauncher, callback);
+    }
+
+    private final ActivityResultLauncher<String> localNetworkLauncher = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), isGranted -> handleSystemResult(isGranted, "Lokales Netzwerk"));
+
+    public void requestLocalNetworkPermission(final PermissionCallback callback) {
+        if (android.os.Build.VERSION.SDK_INT < 37) {
+            callback.onPermissionResult(true);
+            return;
+        }
+        checkAndRequestPermission(
+                true,
+                "Lokales Netzwerk",
+                PermissionUtils.PermissionType.LOCAL_NETWORK,
+                localNetworkLauncher,
+                callback
+        );
+    }
+
+    public static boolean isLocalNetworkUrl(String urlString) {
+        if (urlString == null || urlString.isEmpty()) return false;
+        try {
+            Uri uri = Uri.parse(urlString);
+            String host = uri.getHost();
+            if (host == null) return false;
+            host = host.toLowerCase(java.util.Locale.US);
+
+            if (host.equals("localhost")
+                    || host.equals("127.0.0.1")
+                    || host.equals("::1")
+                    || host.endsWith(".local")
+                    || host.endsWith(".lan")
+                    || host.endsWith(".home")
+                    || host.endsWith(".box")
+                    || host.endsWith(".hole")
+                    || host.endsWith(".ip")) {
+                return true;
+            }
+
+            if (host.startsWith("192.168.") || host.startsWith("10.")) {
+                return true;
+            }
+            if (host.startsWith("172.")) {
+                String[] parts = host.split("\\.");
+                if (parts.length >= 2) {
+                    int secondOctet = Integer.parseInt(parts[1]);
+                    return secondOctet >= 16 && secondOctet <= 31;
+                }
+            }
+        } catch (Exception ignored) {}
+        return false;
     }
 
     private void handleSystemResult(final boolean isGranted, final String name) {
@@ -487,6 +537,15 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         }
 
         if (ninjaWebView.canGoBack()) {
+            android.webkit.WebBackForwardList history = ninjaWebView.copyBackForwardList();
+            int prevIndex = history.getCurrentIndex() - 1;
+            if (prevIndex >= 0) {
+                String prevUrl = history.getItemAtIndex(prevIndex).getUrl();
+                if (ninjaWebView.getWebViewClient() instanceof NinjaWebViewClient client
+                        && client.isReaderUiEnabledForUrl(ninjaWebView.getContext(), prevUrl)) {
+                    ReaderUtils.hideWebViewForReader(ninjaWebView, prevUrl);
+                }
+            }
             ninjaWebView.goBack();
             return;
         }
@@ -1769,7 +1828,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         });
     }
 
-    public void showDialogFastToggle(final String title, final String url, final MaterialButton floatingActionButton, boolean show) {
+    public void showDialogFastToggle(final String title, final String url, final MaterialButton floatingActionButton) {
         // 1. Frühzeitiger Abbruch bei ungültiger URL (Null-Safety)
         if (null == url) {
             CatToast.show(context, getString(R.string.app_error), 2);
@@ -1795,8 +1854,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
 
         builderFastToggle.setView(dialogView);
         final AlertDialog dialogFastToggle = builderFastToggle.create();dialogFastToggle.setOnDismissListener(dialogInterface -> setProfileIcon(floatingActionButton, url));
-
-        if (show) dialogFastToggle.show();
+        dialogFastToggle.show();
 
         // 3. UI-Elemente zuweisen & Basis-Sichtbarkeiten
         final MaterialButton buttonProfile = dialogView.findViewById(R.id.buttonProfile);
@@ -1860,6 +1918,13 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             triggerRebirth(context);
         });
 
+        final CheckBox checkbox_audioBackground = dialogView.findViewById(R.id.checkbox_audioBackground);
+        checkbox_audioBackground.setChecked(sp.getBoolean("sp_audio", false));
+        checkbox_audioBackground.setOnClickListener(v -> {
+            sp.edit().putBoolean("sp_audio", checkbox_audioBackground.isChecked()).apply();
+            dialogFastToggle.cancel();
+        });
+
         final CheckBox checkbox_links = dialogView.findViewById(R.id.checkbox_links);
         checkbox_links.setChecked(sp.getBoolean("sp_tabBackground", false));
         checkbox_links.setOnClickListener(v -> sp.edit().putBoolean("sp_tabBackground", checkbox_links.isChecked()).apply());
@@ -1886,24 +1951,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         final CheckBox checkbox_saveData = dialogView.findViewById(R.id.checkbox_saveData);
         final CheckBox checkbox_location = dialogView.findViewById(R.id.checkbox_location);
         final CheckBox checkbox_drm = dialogView.findViewById(R.id.checkbox_drm);
-        checkbox_reader = dialogView.findViewById(R.id.checkbox_reader);
-        checkbox_reader.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            // 1. Profil-Logik wie in setupProfileCheckbox ausführen
-            if (!listStandard.isWhite(url) && "profileStandard".equals(NinjaWebView.getProfile())) {
-                ninjaWebView.setProfileChanged();
-                setProfileIcon(buttonProfile, url);
-            }
-            final String currentKey = listStandard.isWhite(url) ? profile : NinjaWebView.getProfile();
-            sp.edit().putBoolean(currentKey + "_readerUI", isChecked).apply();
-
-            // 2. Sofort umschalten
-            if (isChecked) {
-                ReaderModeHelper.enableReaderMode(ninjaWebView, ninjaWebView.getUrl());
-            } else if (ninjaWebView.isReaderMode()) {
-                ninjaWebView.setReaderMode(false, null);
-                ninjaWebView.reload();
-            }
-        });
+        final CheckBox checkbox_reader = dialogView.findViewById(R.id.checkbox_reader);
 
         setupProfileCheckbox(checkbox_image, "_images", false, profile, url, buttonProfile);
         setupProfileCheckbox(checkbox_java, "_javascript", false, profile, url, buttonProfile);
@@ -2364,7 +2412,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                 showDialogFilter();
                 break;
             case "19":
-                showDialogFastToggle(ninjaWebView.getTitle(), ninjaWebView.getUrl(), fab_menu, true);
+                showDialogFastToggle(ninjaWebView.getTitle(), ninjaWebView.getUrl(), fab_menu);
                 break;
             case "22":
                 sp.edit().putBoolean("sp_screenOn", !sp.getBoolean("sp_screenOn", false)).apply();
@@ -2399,10 +2447,6 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                 break;
             case "32":
                 DialogWebsiteInfo.show(activity, ninjaWebView, null, ninjaWebView.getTitle(), url);
-                break;
-            case "33":
-                showDialogFastToggle(ninjaWebView.getTitle(), ninjaWebView.getUrl(), fab_menu, false);
-                checkbox_reader.toggle();
                 break;
         }
     }

@@ -15,63 +15,58 @@
 
 <br>
 
-*A lightweight, privacy-focused Android browser built on the Android WebView component. **FOSS Browser** prioritizes data protection, granular per-site control, and effortless one-handed usability—without the bloat of heavy custom rendering engines.*
+<br>
 
-Software that respects your privacy and autonomy shouldn't be a black box. Because this project is Free and Open Source Software (**AGPL-3.0**), it guarantees you the **Four Essential Freedoms**:
-
-- 🚀 *Freedom 0 – Run:* You are free to run this browser for any purpose.
-- 🔍 *Freedom 1 – Study & Change:* You have full access to the source code to study and modify it.
-- 📦 *Freedom 2 – Redistribute:* You are free to share exact copies with others.
-- 🛠️ *Freedom 3 – Improve & Share:* You can modify the code and distribute your improved versions.
-
-*(Anyone who modifies the code and offers it over a network must also share their changes with the community - ensuring this software stays free forever.)*
-
-
-----
-
-### Privacy & Security
-
-FOSS Browser lets you configure a global **Standard Profile** and save custom rule sets for individual domains—allowing you to toggle JavaScript, cookies, AdBlock, fingerprint protection, and hardware permissions on a per-site basis.
-
-* **Built-in AdBlock:** Automatically updates in the background using curated hosts lists (such as Steven Black and HaGeZi) or your own custom blocklist URLs.
-* **Cookie & Banner Control:** Block third-party cookies, automatically reject cookie consent banners, and hide intrusive "Install our app" prompts.
-* **Anti-Tracking:** Strip tracking parameters (e.g., `?utm_...`, `?fbclid=...`) from URLs and enable browser fingerprint protection.
-* **Data Control:** Automatically wipe browsing data (history, cookies, cache, DOM storage) on app exit, and optionally disable Android Autofill.
-* **Search Freedom:** Choose from privacy-friendly search engines or define custom search URLs and automatic URL redirects.
-* **Zero Telemetry:** FOSS Browser does not collect or share any user data. Read the full [Privacy Policy](https://codeberg.org/Gaukler_Faun/FOSS_Browser/src/branch/master/PRIVACY.md).
+> **A lightweight, privacy-focused Android browser built on the Android WebView.**  
+> **FOSS Browser** combines granular per-site privacy controls, a hardened Reader & Overview mode, background media playback, and effortless one-handed navigation - without the bloat of heavy custom rendering engines.
 
 ---
 
-### UI & One-Handed Handling
+### Why Free & Open Source?
 
-Designed with **Material You**, FOSS Browser seamlessly adapts to your system's Day/Night theme and Android 12+ dynamic wallpaper colors. All controls are placed at the bottom of the screen for comfortable one-handed navigation.
+Software that respects your privacy shouldn't be a black box. Licensed under **AGPL-3.0**, FOSS Browser guarantees the **Four Essential Freedoms**:
 
-* **Smart Toolbar:** Auto-hides while scrolling and can be manually hidden with a long-press.
-* **Keep Screen On:** Prevent the display from dimming while reading articles or listening to web streams.
-* **Background Tabs:** Open links from external apps silently in background tabs.
-* **Session Management:** Automatically restore open tabs after system restarts, and even enable a playful **Cat Mode** 😺.
-
----
-
-### Bookmark Filters
-
-Organize large bookmark collections using color-coded filters with custom names (e.g., *News*, *Work*, *Shopping*). **Long-press** the bookmark icon in the toolbar for instant access to your filtered favorites.
+- 🚀 **Run:** Use the browser freely for any purpose.
+- 🔍 **Study & Change:** Inspect and modify the full source code anytime.
+- 📦 **Redistribute:** Share exact copies with friends or the community.
+- 🛠️ **Improve & Share:** Distribute your own modified versions (and keep them open for everyone).
 
 ---
 
-### Custom Gestures
+### Key Features
 
-Control the browser without reaching for menus by assigning nearly 20 different actions to **4-way swipe gestures** and **long-press shortcuts** on the toolbar buttons (such as switching tabs, reloading, navigating back/forward, or opening bookmarks).
+#### 🛡️ Privacy & Per-Site Control
+Configure a global **Standard Profile** and save custom rule sets for individual domains - toggling JavaScript, cookies, AdBlock, fingerprint protection, and hardware permissions per site.
 
----
+* **Built-in AdBlock:** Auto-updates in the background with curated hosts lists (e.g., Steven Black, HaGeZi) or your own custom blocklists.
+* **Cookie & Banner Blocking:** Block third-party cookies, auto-reject consent banners, and hide intrusive *"Install our app"* prompts.
+* **Anti-Tracking:** Strip tracking parameters (`?utm_...`, `?fbclid=...`), send `Sec-GPC: 1` (Global Privacy Control), suppress `X-Requested-With`, and enable fingerprint protection.
+* **Clean Exit:** Automatically wipe history, cookies, cache, and DOM storage when closing the app, and optionally disable Android Autofill.
+* **Zero Telemetry:** No analytics, no tracking, no data collection. Read the full [Privacy Policy](https://codeberg.org).
 
-### Local Backups
+#### 📖 Distraction-Free Reader & Overview Mode
+Turn cluttered news sites and blogs into a calm, fast reading experience that adapts to your system theme.
 
-Export and restore all your bookmarks, browsing history, saved domain profiles, and app preferences locally—making it easy to migrate your setup to a new device or fresh installation.
+* **Clean Article View:** Extracts the main article via Mozilla Readability, strips ads and teaser blocks, deduplicates images, and displays the site's favicon, domain, and estimated reading time.
+* **Homepage Overview:** Automatically detects article feeds on homepages and renders clean preview cards with thumbnails and summaries.
+* **Hardened by Design:** Enforces a strict Content-Security-Policy (CSP) that blocks all scripts inside the reader, with quick buttons to reload or jump back to the original site.
+
+#### 🎧 Background Media Playback
+* **Keep Listening:** Audio and media streams continue playing in the background or with the screen turned off via a dedicated foreground service.
+* **Media Notification:** Stop playback anytime directly from your notification shade.
+
+#### 📱 One-Handed UI & Power Tools
+Designed with **Material You**, FOSS Browser adapts to your Day/Night theme and Android 12+ dynamic wallpaper colors - with all controls placed right at the bottom of your screen.
+
+* **Smart Toolbar & Gestures:** Auto-hides while scrolling and supports nearly 20 customizable actions via **4-way swipe gestures** and **long-press shortcuts**.
+* **Bookmark Filters:** Organize large bookmark lists with color-coded custom labels (e.g., *News*, *Work*, *Shopping*) and open them via long-press on the bookmark icon.
+* **Tab & Session Control:** Open external links silently in background tabs, restore sessions after reboot, keep the screen awake while reading, or enable the playful **Cat Mode** 😺.
+* **Local Backups:** Export and restore bookmarks, history, saved domain profiles, and settings offline whenever you switch devices.
 
 ---
 
 <p align="center">
+Explore the Wiki<br><br>
   <strong>UI</strong></a> &nbsp;•&nbsp;
   <a href="/Gaukler_Faun/FOSS_Browser/wiki/Main-screen"><strong>Main screen</strong></a> &nbsp;•&nbsp;
   <a href="/Gaukler_Faun/FOSS_Browser/wiki/Overview"><strong>Overview</strong></a> &nbsp;•&nbsp;
@@ -104,5 +99,5 @@ Export and restore all your bookmarks, browsing history, saved domain profiles, 
 <p align="center">
   <a href="https://f-droid.org/de/packages/de.baumann.browser/"><img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="50"/></a>
   &nbsp;&nbsp;
-  <a href="https://www.paypalobjects.com/de_DE/DE/i/btn/btn_donateCC_LG.gif"><img src="https://www.paypalobjects.com/de_DE/DE/i/btn/btn_donateCC_LG.gif" alt="Donate" height="50"/></a>
+  <a href="paypal.me/GauklerFaun"><img src="https://www.paypalobjects.com/de_DE/DE/i/btn/btn_donateCC_LG.gif" alt="Donate" height="50"/></a>
 </p>

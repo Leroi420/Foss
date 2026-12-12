@@ -1,13 +1,16 @@
 package de.baumann.browser.browser;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.net.http.SslError;
+import android.os.Build;
 import android.os.Message;
 import android.text.InputType;
 import android.view.Gravity;
@@ -28,6 +31,8 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -39,11 +44,12 @@ import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import de.baumann.browser.R;
+import de.baumann.browser.activity.BrowserActivity;
 import de.baumann.browser.database.Record;
 import de.baumann.browser.database.RecordAction;
 import de.baumann.browser.database.RecordUnit;
 import de.baumann.browser.unit.HelperUtils;
-import de.baumann.browser.unit.ReaderModeHelper;
+import de.baumann.browser.unit.ReaderUtils;
 import de.baumann.browser.unit.TrackingUtils;
 import de.baumann.browser.view.CatToast;
 import de.baumann.browser.view.NinjaWebView;
@@ -61,6 +67,7 @@ public class NinjaWebViewClient extends WebViewClient {
     private TextView errorMessage;
     private TextView errorCode;
     private boolean hasError;
+    private boolean hasRequestedNotificationPermission;
 
     public boolean hasError() {
         return hasError;
@@ -84,47 +91,35 @@ public class NinjaWebViewClient extends WebViewClient {
         return true;
     }
 
-    private boolean readerTriggeredForCurrentLoad;
-
-    private void showReaderMaskIfNeeded(WebView view, String url) {
-        if (!(view instanceof NinjaWebView webView) || url == null) return;
-
-        ProfileList profileList = new ProfileList(view.getContext());
+    public boolean isReaderUiEnabledForUrl(android.content.Context context, String url) {
+        if (url == null) return false;
+        ProfileList profileList = new ProfileList(context);
         String activeProfile = sp.getString("profile", "profileStandard");
         if (profileList.isWhite(url)) {
             activeProfile = HelperUtils.domain(url);
         }
-
-        if (sp.getBoolean(activeProfile + "_readerUI", false) && !webView.isReaderMode()) {
-            int bgColor = HelperUtils.AppColors.colorSurface;
-            android.graphics.drawable.ColorDrawable mask = new android.graphics.drawable.ColorDrawable(bgColor);
-            mask.setBounds(0, 0, webView.getWidth(), webView.getHeight());
-            webView.getOverlay().clear();
-            webView.getOverlay().add(mask);
-        }
+        return sp.getBoolean(activeProfile + "_readerUI", false);
     }
 
     @Override
     public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
         super.doUpdateVisitedHistory(view, url, isReload);
-        if (view instanceof NinjaWebView webView && url != null) {
-            if (!url.equals(webView.getReaderOriginalUrl())) {
-                webView.setReaderMode(false, null);
-            }
-            showReaderMaskIfNeeded(view, url);
+        if (view instanceof NinjaWebView webView && isReaderUiEnabledForUrl(view.getContext(), url)) {
+            ReaderUtils.hideWebViewForReader(webView, url);
+        } else if (view instanceof NinjaWebView webView) {
+            webView.setAlpha(1f);
         }
     }
 
     @Override
     public void onPageStarted(WebView view, String url, Bitmap favicon) {
-        view.getOverlay().clear();
-        readerTriggeredForCurrentLoad = false;
 
-        if (url != null && !url.equals(ninjaWebView.getReaderOriginalUrl())) {
-            ninjaWebView.setReaderMode(false, null);
+        if (view instanceof NinjaWebView webView && isReaderUiEnabledForUrl(view.getContext(), url)) {
+            ReaderUtils.hideWebViewForReader(webView, url);
+        } else if (view instanceof NinjaWebView webView) {
+            webView.setAlpha(1f);
         }
-        // Sofort beim Start (auch bei Zurück-Navigation) abdecken!
-        showReaderMaskIfNeeded(view, url);
+
 
         hideNativeErrorOverlay(view);
         TrackingUtils.FingerprintProtector.injectFallback(view, ninjaWebView.isFingerPrintProtection());
@@ -174,18 +169,12 @@ public class NinjaWebViewClient extends WebViewClient {
         BrowserController controller = NinjaWebView.getBrowserController();
         controller.saveOpenedTabs();
 
-        // Sicherheitsnetz: Nur auslösen, wenn onPageCommitVisible es noch nicht angestoßen hat
+        // Sicherheitsnetz: Auch auslösen, wenn ein langer Artikel den frühen Reader-Mode beim Nachladen überschrieben hat
         if (view instanceof NinjaWebView webView) {
-            ProfileList profileList = new ProfileList(view.getContext());
-
-            String activeProfile = sp.getString("profile", "profileStandard");
-            if (profileList.isWhite(url)) {
-                activeProfile = HelperUtils.domain(url);
-            }
-
-            if (sp.getBoolean(activeProfile + "_readerUI", false) && !webView.isReaderMode() && !readerTriggeredForCurrentLoad) {
-                readerTriggeredForCurrentLoad = true;
-                ReaderModeHelper.enableReaderMode(webView, url);
+            if (isReaderUiEnabledForUrl(view.getContext(), url)) {
+                ReaderUtils.enableReaderMode(webView, url);
+            } else {
+                webView.setAlpha(1f);
             }
         }
     }
@@ -196,75 +185,12 @@ public class NinjaWebViewClient extends WebViewClient {
         if (view instanceof NinjaWebView webView) {
             webView.applyCustomSelectionStyle();
 
-            ProfileList profileList = new ProfileList(view.getContext());
-            String activeProfile = sp.getString("profile", "profileStandard");
-            if (profileList.isWhite(url)) {
-                activeProfile = HelperUtils.domain(url);
-            }
-
-            if (sp.getBoolean(activeProfile + "_readerUI", false) && !webView.isReaderMode()) {
-                int bgColor = (webView.getContext().getResources().getConfiguration().uiMode
-                        & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
-                        == android.content.res.Configuration.UI_MODE_NIGHT_YES
-                        ? android.graphics.Color.parseColor("#1A1915")
-                        : android.graphics.Color.parseColor("#F5F2E6");
-
-                android.graphics.drawable.ColorDrawable mask = new android.graphics.drawable.ColorDrawable(bgColor);
-                mask.setBounds(0, 0, webView.getWidth(), webView.getHeight());
-                webView.getOverlay().clear();
-                webView.getOverlay().add(mask);
-
-                final long startTime = android.os.SystemClock.uptimeMillis();
-
-                Runnable tryAndWaitReader = new Runnable() {
-                    @Override
-                    public void run() {
-                        if (!url.equals(webView.getUrl())) {
-                            webView.getOverlay().clear();
-                            return;
-                        }
-
-                        // Genau einmal auslösen (kein Mehrfach-Spam während Readability noch arbeitet)
-                        if (!webView.isReaderMode() && !readerTriggeredForCurrentLoad) {
-                            readerTriggeredForCurrentLoad = true;
-                            ReaderModeHelper.enableReaderMode(webView, url);
-                        }
-
-                        webView.evaluateJavascript(
-                                "(function() { return document.querySelector('.article-header') !== null; })()",
-                                result -> {
-                                    boolean domReady = "true".equals(result);
-                                    boolean isTimeout = (android.os.SystemClock.uptimeMillis() - startTime) > 2000;
-
-                                    if (domReady || isTimeout) {
-                                        android.animation.ValueAnimator fade = android.animation.ValueAnimator.ofInt(255, 0);
-                                        fade.setDuration(180);
-                                        fade.addUpdateListener(anim -> {
-                                            mask.setAlpha((int) anim.getAnimatedValue());
-                                            webView.invalidate();
-                                        });
-                                        fade.addListener(new android.animation.AnimatorListenerAdapter() {
-                                            @Override
-                                            public void onAnimationEnd(android.animation.Animator animation) {
-                                                webView.getOverlay().clear();
-                                            }
-                                        });
-                                        fade.start();
-                                    } else {
-                                        view.postDelayed(this, 60);
-                                    }
-                                }
-                        );
-                    }
-                };
-
-                view.postDelayed(tryAndWaitReader, 120);
-            } else {
-                webView.getOverlay().clear();
+            // Falls der Reader für diese URL nicht aktiv ist, sicherstellen, dass die WebView sichtbar ist:
+            if (!isReaderUiEnabledForUrl(view.getContext(), url) && webView.getAlpha() < 1f) {
+                webView.setAlpha(1f);
             }
         }
     }
-
 
     @Override
     public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -319,17 +245,79 @@ public class NinjaWebViewClient extends WebViewClient {
         return true;
     }
 
+    private long lastMediaStartTime;
+
+    private boolean isAudioStreamUrl(String lowerUrl) {
+        if (lowerUrl.contains(".mp3") || lowerUrl.contains(".m3u8") ||
+                lowerUrl.contains(".aac") || lowerUrl.contains(".ogg") ||
+                lowerUrl.contains(".opus") || lowerUrl.contains(".m4a") ||
+                lowerUrl.contains(".mp4")) {
+            return true;
+        }
+        return lowerUrl.contains("streamabc.net") || lowerUrl.contains("addradio.de") ||
+                lowerUrl.contains("laut.fm") || lowerUrl.contains("icecast") ||
+                lowerUrl.contains("shoutcast") || lowerUrl.contains("/mp3-") ||
+                lowerUrl.contains("/aac-") || lowerUrl.contains("/livestream");
+    }
+
     @Override
     public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-        if (ninjaWebView.isAdBlock() && adBlock.isAd(request.getUrl().toString())) {
+        String url = request.getUrl().toString();
+
+        if (ninjaWebView.isAdBlock() && adBlock.isAd(url)) {
             return new WebResourceResponse(
                     "text/plain",
                     "UTF-8",
                     new ByteArrayInputStream(new byte[0])
             );
         }
+
+        if (sp.getBoolean("sp_audio", false) && isAudioStreamUrl(url.toLowerCase())) {
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasRequestedNotificationPermission) {
+                if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+                    Activity activity = HelperUtils.getActivity(context);
+                    if (activity != null && !activity.isFinishing()) {
+                        hasRequestedNotificationPermission = true;
+                        view.post(() -> ActivityCompat.requestPermissions(
+                                activity,
+                                new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                                1043
+                        ));
+                    }
+                }
+            }
+
+            long now = System.currentTimeMillis();
+            if (now - lastMediaStartTime > 2000) {
+                lastMediaStartTime = now;
+                view.post(() -> {
+                    String pageTitle = view.getTitle();
+                    if (pageTitle == null || pageTitle.trim().isEmpty()) {
+                        pageTitle = context.getString(R.string.app_name);
+                    }
+                    Intent intent = new Intent(context, de.baumann.browser.unit.MediaPlaybackService.class);
+                    intent.setAction(de.baumann.browser.unit.MediaPlaybackService.ACTION_PLAY);
+                    intent.putExtra(de.baumann.browser.unit.MediaPlaybackService.EXTRA_URL, url);
+                    intent.putExtra(de.baumann.browser.unit.MediaPlaybackService.EXTRA_TITLE, pageTitle);
+                    androidx.core.content.ContextCompat.startForegroundService(context, intent);
+                });
+            }
+
+            view.post(() -> view.evaluateJavascript(
+                    "if (!window._muteInterval) {" +
+                            "  window._muteInterval = setInterval(function() {" +
+                            "    document.querySelectorAll('audio,video').forEach(e => { e.muted = true; });" +
+                            "  }, 500);" +
+                            "}",
+                    null
+            ));
+        }
+
         return super.shouldInterceptRequest(view, request);
     }
+
 
     @Override
     public void onFormResubmission(WebView view, @NonNull final Message doNotResend, @NonNull final Message resend) {
@@ -493,6 +481,17 @@ public class NinjaWebViewClient extends WebViewClient {
         String desc = (error != null && error.getDescription() != null)
                 ? error.getDescription().toString()
                 : "ERR_UNKNOWN";
+
+        if (desc.contains("ERR_LOCAL_NETWORK_PERMISSION_MISSING") && context instanceof BrowserActivity) {
+            ((BrowserActivity) context).requestLocalNetworkPermission(isGranted -> {
+                if (isGranted) {
+                    view.loadUrl(url);
+                } else {
+                    showNativeErrorOverlay(view, url, desc);
+                }
+            });
+            return;
+        }
 
         showNativeErrorOverlay(view, url, desc);
     }

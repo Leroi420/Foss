@@ -8,7 +8,6 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
-import android.net.Uri;
 import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.util.Log;
@@ -43,6 +42,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import de.baumann.browser.R;
+import de.baumann.browser.activity.BrowserActivity;
 import de.baumann.browser.browser.AlbumController;
 import de.baumann.browser.browser.BrowserController;
 import de.baumann.browser.browser.ProfileList;
@@ -59,24 +59,8 @@ import de.baumann.browser.unit.TrackingUtils;
 
 public class NinjaWebView extends WebView implements AlbumController {
 
-    private boolean readerMode;
-    private String readerOriginalUrl;
 
-
-    public boolean isReaderMode() {
-        return readerMode;
-    }
-
-    public void setReaderMode(boolean readerMode, String originalUrl) {
-        this.readerMode = readerMode;
-        this.readerOriginalUrl = readerMode ? originalUrl : null;
-    }
-
-    public String getReaderOriginalUrl() {
-        return readerOriginalUrl;
-    }
-
-
+    public void setReaderMode() {}
     private static String profile;
     private static SharedPreferences sp;
     private static BrowserController browserController;
@@ -145,10 +129,11 @@ public class NinjaWebView extends WebView implements AlbumController {
         setDownloadListener(downloadListener);
     }
 
+
     @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
     public synchronized void initPreferences(String url) {
 
-        this.setRendererPriorityPolicy(RENDERER_PRIORITY_IMPORTANT, true);
+        setRendererPriorityPolicy(RENDERER_PRIORITY_IMPORTANT, true);
         // Aktualisiert den Fingerprinting-Schutz bei jedem Laden der Einstellungen/Profile
         TrackingUtils.FingerprintProtector.updateWebViewProtection(this, isFingerPrintProtection());
         // Der DRM-Workaround wird einmalig eingerichtet und bleibt immer aktiv
@@ -206,7 +191,6 @@ public class NinjaWebView extends WebView implements AlbumController {
         } catch (Exception e) {
             Log.i(TAG, "Error loading cookies: " + e);
         }
-
 
         this.addJavascriptInterface(new WebAppInterface(context), "AndroidInterface");
         profile = profileOriginal;
@@ -319,22 +303,10 @@ public class NinjaWebView extends WebView implements AlbumController {
     }
 
     public synchronized HashMap<String, String> getRequestHeaders() {
+
         HashMap<String, String> requestHeaders = new HashMap<>();
-        requestHeaders.put("DNT", "1");
         requestHeaders.put("Sec-GPC", "1");
         requestHeaders.put("X-Requested-With", "");
-
-        // Referer auf Basis-Domain beschneiden (verrät keine Pfade oder Suchbegriffe an fremde Seiten)
-        String currentUrl = this.getUrl();
-        if (currentUrl != null && (currentUrl.startsWith("http://") || currentUrl.startsWith("https://"))) {
-            try {
-                Uri uri = Uri.parse(currentUrl);
-                if (uri.getScheme() != null && uri.getHost() != null) {
-                    requestHeaders.put("Referer", uri.getScheme() + "://" + uri.getHost() + "/");
-                }
-            } catch (Exception ignored) {
-            }
-        }
 
         profile = sp.getString("profile", "profileStandard");
         if (sp.getBoolean(profile + "_saveData", true)) {
@@ -352,7 +324,7 @@ public class NinjaWebView extends WebView implements AlbumController {
     @Override
     public synchronized void reload() {
 
-        this.setReaderMode(false, null);
+        this.setReaderMode();
         String currentUrl = this.getUrl();
 
         if (currentUrl != null) {
@@ -412,7 +384,7 @@ public class NinjaWebView extends WebView implements AlbumController {
     @Override
     public synchronized void loadUrl(@NonNull String url) {
 
-        this.setReaderMode(false, null);
+        this.setReaderMode();
 
         InputMethodManager imm = (InputMethodManager) this.context.getSystemService(Context.INPUT_METHOD_SERVICE);
         if (imm != null) {
@@ -447,6 +419,16 @@ public class NinjaWebView extends WebView implements AlbumController {
         // 3. Seite einmalig sauber initialisieren und laden
         String wrappedUrl = BrowserUnit.queryWrapper(context, urlToLoad);
         initPreferences(wrappedUrl);
+
+        // 4. Android 17+ (API 37): Berechtigung für lokales Netzwerk prüfen
+        if (BrowserActivity.isLocalNetworkUrl(wrappedUrl) && context instanceof BrowserActivity) {
+            ((BrowserActivity) context).requestLocalNetworkPermission(isGranted -> {
+                if (isGranted) {
+                    super.loadUrl(wrappedUrl, getRequestHeaders());
+                }
+            });
+            return;
+        }
 
         super.loadUrl(wrappedUrl, getRequestHeaders());
     }

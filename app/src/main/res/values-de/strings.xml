@@ -185,4 +185,11 @@
     <string name="title_appDatabase">Datenbank</string>
     <string name="setting_overView_onStart">Übersicht beim Start zeigen</string>
     <string name="cat_mode_enabled">Katzen-Modus aktivieren 😻</string>
+
+    <string name="setting_reader">Lesemodus</string>
+    <string name="setting_reader_orig">Originalseite</string>
+    <string name="setting_reader_error">Kein Artikel gefunden.</string>
+    <string name="notification_player">Wischen zum Beenden</string>
+    <string name="settings_player">Audio im Hintergrund</string>
+
 </resources>

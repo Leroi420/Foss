@@ -1,9 +1,12 @@
 ### v 26 (WIP)
 
+- New: Brand-new Reader Mode with homepage overview cards, favicon & reading time badge, strict CSP, and Material styling
+- New: Background media playback with screen-off support and notification controls
+- Cleanup: Removed deprecated DNT header (Sec-GPC remains active)
 - fix: use outlined buttons in app bar for better accessibility and visibility
 - fix: remove the line X-Requested-With to increase anonymity #1303
 - fix: Broken Themed Icon #1304
-- new: reader mode
+
 
 ### v 25 Dorothy Day
 

@@ -669,6 +669,17 @@
                 <CheckBox
                     android:ellipsize="end"
                     android:maxLines="1"
+                    android:id="@+id/checkbox_audioBackground"
+                    android:layoutDirection="rtl"
+                    android:layout_marginStart="@dimen/spacing_small"
+                    android:layout_marginEnd="@dimen/spacing_large"
+                    android:text="@string/settings_player"
+                    android:layout_width="match_parent"
+                    android:layout_height="?android:attr/listPreferredItemHeightSmall" />
+
+                <CheckBox
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:id="@+id/checkbox_links"
                     android:layoutDirection="rtl"
                     android:layout_marginStart="@dimen/spacing_small"

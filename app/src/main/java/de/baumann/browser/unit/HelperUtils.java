@@ -427,7 +427,7 @@ public class HelperUtils {
 
             buttonProfile.setOnClickListener(v -> {
                 if (show) {
-                    controller.showDialogFastToggle(domain, onlyURL, buttonProfile, true);
+                    controller.showDialogFastToggle(domain, onlyURL, buttonProfile);
                     dismissDialog(dialog);
                 } else {
                     CatToast.show(activity, "It is how it is.", 4);
