@@ -1023,6 +1023,7 @@ for more information.
 ---
 
 <p align="center">
+Explore the Wiki<br><br>
   <strong>UI</strong></a> &nbsp;•&nbsp;
   <a href="/Gaukler_Faun/FOSS_Browser/wiki/Main-screen"><strong>Main screen</strong></a> &nbsp;•&nbsp;
   <a href="/Gaukler_Faun/FOSS_Browser/wiki/Overview"><strong>Overview</strong></a> &nbsp;•&nbsp;
@@ -1052,8 +1053,9 @@ for more information.
   <a href="/Gaukler_Faun/FOSS_Browser/src/branch/master/LICENSE.md"><strong>License</strong></a>
 </p>
 
+
 <p align="center">
-  <a href="https://f-droid.org/de/packages/de.baumann.browser/"><img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="50"/></a>
+  <a href="https://f-droid.org/de/packages/de.baumann.browser/" target="_blank" rel="noopener noreferrer"><img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="50"/></a>
   &nbsp;&nbsp;
-  <a href="https://www.paypalobjects.com/de_DE/DE/i/btn/btn_donateCC_LG.gif"><img src="https://www.paypalobjects.com/de_DE/DE/i/btn/btn_donateCC_LG.gif" alt="Donate" height="50"/></a>
+  <a href="https://paypal.me/GauklerFaun" target="_blank" rel="noopener noreferrer"><img src="https://www.paypalobjects.com/de_DE/DE/i/btn/btn_donateCC_LG.gif" alt="Donate" height="50"/></a>
 </p>
