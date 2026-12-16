@@ -47,9 +47,10 @@ Configure a global **Standard Profile** and save custom rule sets for individual
 #### 📖 Distraction-Free Reader Mode
 Turn cluttered news sites and blogs into a calm, fast reading experience that adapts to your system theme.
 
-* **Clean Article View:** Extracts the main article via Mozilla Readability (with automatic retry on delayed loads), strips ads and teaser blocks, deduplicates images, respects the app's Material theme, and displays the site's favicon, domain, and estimated reading time.
+* **Clean Article View:** Extracts the main article via Mozilla Readability (with automatic retry on delayed loads), strips ads and teaser blocks, deduplicates images, adapts to your app's Material theme, and displays the domain, section, author, publication date, and estimated reading time.
 * **Homepage Overview Mode:** Automatically converts root domains and landing pages into a distraction-free card feed with article previews, thumbnails, and article counts.
-* **Hardened by Design:** Enforces a strict Content-Security-Policy (CSP) that blocks all scripts inside the reader, paired with quick buttons to reload or jump back to the original site.
+* **Hardened & Accessible (WCAG 2.1 AA):** Enforces a strict Content-Security-Policy (CSP) blocking external scripts and trackers, flags stripped interactive embeds with a highlighted `ⓘ` badge next to the domain, and includes semantic screen-reader landmarks, localized ARIA labels, and native long-press tooltip toasts.
+
 
 #### 🎧 Background Media Playback
 Keep audio streams and web media playing smoothly in the background, even when switching apps or turning off the screen.
