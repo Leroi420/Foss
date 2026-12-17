@@ -35,6 +35,18 @@ Software that respects your privacy shouldn't be a black box. Licensed under **A
 
 ### Key Features
 
+### ♿ Accessibility & Languages
+
+FOSS Browser is designed to be inclusive, comfortable to read, and accessible to everyone:
+
+* **Screen Reader with Navigation Support (WCAG 2.1 AA) and Visual Comfort:** Uses semantic HTML landmarks, localized ARIA labels, screen-reader-only metadata descriptions, generous touch targets, visible focus indicators, and native long-press tooltip toasts across the Reader Mode. Automatically adapts to your system's Material light or dark theme, supports `prefers-reduced-motion` to disable animations, and offers a built-in Night Mode for websites.
+* **28 Supported Languages:** Available in a wide range of languages (including RTL support for Arabic, Persian, and Hebrew). Missing a language or spotted a translation issue? Please [open an issue](https://codeberg.org/Gaukler_Faun/FOSS_Browser/issues) so we can add or improve it!
+
+<p align="center">
+  🇬🇧 English · 🇸🇦 العربية · 🖖 tlhIngan Hol · 🇨🇿 Čeština · 🇩🇪 Deutsch · 🇬🇷 Ελληνικά · 🌍 Esperanto · 🇪🇸 Español · 🇪🇪 Eesti · 🇮🇷 فارسی · 🇫🇷 Français · 🇮🇱 עברית · 🇭🇺 Magyar · 🇮🇩 Bahasa Indonesia · 🇮🇹 Italiano · 🇯🇵 日本語 · 🇳🇱 Nederlands · 🇵🇱 Polski · 🇵🇹 Português · 🇷🇴 Română · 🇷🇺 Русский · 🇭🇷 Srpskohrvatski · 🇷🇸 Српски · 🇸🇪 Svenska · 🇹🇷 Türkçe · 🇺🇦 Українська · 🇻🇳 Tiếng Việt · 🇨🇳 简体中文 · 🇹🇼 繁體中文
+</p>
+
+
 #### 🛡️ Privacy & Per-Site Control
 Configure a global **Standard Profile** and save custom rule sets for individual domains - toggling JavaScript, cookies, AdBlock, fingerprint protection, and hardware permissions per site.
 
