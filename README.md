@@ -83,33 +83,34 @@ Designed with **Material You**, FOSS Browser adapts to your Day/Night theme and 
 <p align="center">
 Explore the Wiki<br><br>
   <strong>UI</strong></a> &nbsp;•&nbsp;
+  <a href="/Gaukler_Faun/FOSS_Browser/wiki/Context-menu"><strong>Context menu</strong></a> &nbsp;•&nbsp;
+  <a href="/Gaukler_Faun/FOSS_Browser/wiki/Filter-Dialog"><strong>Filter-Dialog</strong></a> &nbsp;•&nbsp;
   <a href="/Gaukler_Faun/FOSS_Browser/wiki/Main-screen"><strong>Main screen</strong></a> &nbsp;•&nbsp;
   <a href="/Gaukler_Faun/FOSS_Browser/wiki/Overview"><strong>Overview</strong></a> &nbsp;•&nbsp;
-  <a href="/Gaukler_Faun/FOSS_Browser/wiki/Context-menu"><strong>Context menu</strong></a> &nbsp;•&nbsp;
-  <a href="/Gaukler_Faun/FOSS_Browser/wiki/Settings-Dialog.-"><strong>Settings-Dialog</strong></a> &nbsp;•&nbsp;
-  <a href="/Gaukler_Faun/FOSS_Browser/wiki/Filter-Dialog"><strong>Filter-Dialog</strong></a> &nbsp;•&nbsp;
-  <a href="/Gaukler_Faun/FOSS_Browser/wiki/Search-Dialog.-"><strong>Search-Dialog</strong></a>
+  <a href="/Gaukler_Faun/FOSS_Browser/wiki/Search-Dialog.-"><strong>Search-Dialog</strong></a> &nbsp;•&nbsp;
+  <a href="/Gaukler_Faun/FOSS_Browser/wiki/Settings-Dialog.-"><strong>Settings-Dialog</strong></a>
   <br><br>
   <strong>Settings</strong></a> &nbsp;•&nbsp;
-  <a href="/Gaukler_Faun/FOSS_Browser/wiki/Browser-settings"><strong>Browser</strong></a> &nbsp;•&nbsp;
-  <a href="/Gaukler_Faun/FOSS_Browser/wiki/Edit-standard-profile"><strong>Standard profile</strong></a> &nbsp;•&nbsp;
-  <a href="/Gaukler_Faun/FOSS_Browser/wiki/Saved-websites"><strong>Saved websites</strong></a> &nbsp;•&nbsp;
-  <a href="/Gaukler_Faun/FOSS_Browser/wiki/Delete"><strong>Delete</strong></a> &nbsp;•&nbsp;
+  <a href="/Gaukler_Faun/FOSS_Browser/wiki/Backup"><strong>Backup</strong></a> &nbsp;•&nbsp;
   <a href="/Gaukler_Faun/FOSS_Browser/wiki/Bookmark-filter"><strong>Bookmark filter</strong></a> &nbsp;•&nbsp;
-  <a href="/Gaukler_Faun/FOSS_Browser/wiki/Menu"><strong>Menu</strong></a> &nbsp;•&nbsp;
+  <a href="/Gaukler_Faun/FOSS_Browser/wiki/Browser-settings"><strong>Browser</strong></a> &nbsp;•&nbsp;
+  <a href="/Gaukler_Faun/FOSS_Browser/wiki/Delete"><strong>Delete</strong></a> &nbsp;•&nbsp;
   <a href="/Gaukler_Faun/FOSS_Browser/wiki/Gestures"><strong>Gestures</strong></a> &nbsp;•&nbsp;
-  <a href="/Gaukler_Faun/FOSS_Browser/wiki/Backup"><strong>Backup</strong></a>
+  <a href="/Gaukler_Faun/FOSS_Browser/wiki/Menu"><strong>Menu</strong></a> &nbsp;•&nbsp;
+  <a href="/Gaukler_Faun/FOSS_Browser/wiki/Saved-websites"><strong>Saved websites</strong></a> &nbsp;•&nbsp;
+  <a href="/Gaukler_Faun/FOSS_Browser/wiki/Edit-standard-profile"><strong>Standard profile</strong></a>
   <br><br>
   <strong>Links</strong></a> &nbsp;•&nbsp;
-  <a href="/Gaukler_Faun/FOSS_Browser/src/branch/master/README.md"><strong>README</strong></a> &nbsp;•&nbsp;
-  <a href="/Gaukler_Faun/FOSS_Browser/wiki"><strong>Wiki</strong></a> &nbsp;•&nbsp;
-  <a href="/Gaukler_Faun/FOSS_Browser/src/branch/master/SCREENSHOTS.md"><strong>Screenshots</strong></a> &nbsp;•&nbsp;
-  <a href="/Gaukler_Faun/FOSS_Browser/releases"><strong>Releases</strong></a> &nbsp;•&nbsp;
   <a href="/Gaukler_Faun/FOSS_Browser/src/branch/master/CHANGELOG.md"><strong>Changelog</strong></a> &nbsp;•&nbsp;
   <a href="/Gaukler_Faun/FOSS_Browser/issues"><strong>Issues</strong></a> &nbsp;•&nbsp;
+  <a href="/Gaukler_Faun/FOSS_Browser/src/branch/master/LICENSE.md"><strong>License</strong></a> &nbsp;•&nbsp;
   <a href="/Gaukler_Faun/FOSS_Browser/src/branch/master/PRIVACY.md"><strong>Privacy</strong></a> &nbsp;•&nbsp;
-  <a href="/Gaukler_Faun/FOSS_Browser/src/branch/master/LICENSE.md"><strong>License</strong></a>
+  <a href="/Gaukler_Faun/FOSS_Browser/src/branch/master/README.md"><strong>README</strong></a> &nbsp;•&nbsp;
+  <a href="/Gaukler_Faun/FOSS_Browser/releases"><strong>Releases</strong></a> &nbsp;•&nbsp;
+  <a href="/Gaukler_Faun/FOSS_Browser/src/branch/master/SCREENSHOTS.md"><strong>Screenshots</strong></a> &nbsp;•&nbsp;
+  <a href="/Gaukler_Faun/FOSS_Browser/wiki"><strong>Wiki</strong></a>
 </p>
+
 
 
 <p align="center">
