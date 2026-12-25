@@ -43,11 +43,13 @@ Configure a global **Standard Profile** and save custom rule sets for individual
 * **Zero Telemetry:** No analytics, no tracking, no data collection. Read the full [Privacy Policy](/Gaukler_Faun/FOSS_Browser/src/branch/master/PRIVACY.md).
 
 #### 📖 Distraction-Free Reader Mode
-Turn cluttered news sites and blogs into a calm, fast reading experience that adapts to your system theme.
+Turn cluttered news sites, blogs, and encyclopedias into a calm, fast reading experience that works even with JavaScript disabled.
 
-* **Clean Article View:** Extracts the main article via Mozilla Readability (with automatic retry on delayed loads), strips ads and teaser blocks, deduplicates images, adapts to your app's Material theme, and displays the domain, full lead/subhead teaser, word count, publication and update dates, and author.
+* **Clean Article & Wiki View:** Extracts articles via Mozilla Readability alongside dedicated parsers for MediaWiki/Wikipedia, JSON-LD, and image galleries - stripping ads, comment sections, promo boxes, and duplicate images while preserving quotes, captions, and metadata (domain, lead teaser, word count, dates, and author).
+* **Auto-Generated Table of Contents:** Automatically creates a collapsible, localized Table of Contents for long-form articles and wikis across 18 languages for effortless chapter jumping.
 * **Homepage Overview Mode:** Automatically converts root domains and landing pages into a distraction-free card feed with article previews, thumbnails, and article counts.
-* **Hardened & Accessible (WCAG 2.1 AA):** Enforces a strict Content-Security-Policy (CSP) blocking external scripts and trackers, flags paywalled articles (`🔒`) or stripped interactive embeds (`ⓘ`) next to the domain for one-tap access to the original page, and includes semantic landmarks, screen-reader-only metadata labels, localized ARIA descriptions, and native long-press tooltip toasts.
+* **Hardened & Accessible (WCAG 2.1 AA):** Strips all inline event handlers (`on*`) and dangerous URI schemes before rendering, enforces a strict Content-Security-Policy (CSP) blocking external scripts and trackers, flags paywalled articles (`🔒`) or stripped interactive embeds (`ⓘ`) for one-tap access to the original page, and includes semantic landmarks, localized ARIA descriptions, and native long-press tooltip toasts.
+
 
 #### 🎧 Background Media Playback
 Keep audio streams and web media playing smoothly in the background, even when switching apps or turning off the screen.
