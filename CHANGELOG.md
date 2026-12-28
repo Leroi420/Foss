@@ -1,6 +1,8 @@
-## Tab lifecycle work in progress (feature branch only)
+## Tab lifecycle (unreleased)
 
-- Add tested inactivity time-boundary policy. Tab suspension and expiry are not yet integrated.
+- Close tabs after 48 hours of inactivity on resume or a foreground deadline; preserve cookies and website storage.
+- Suspend eligible inactive tabs after 15 minutes and restore their WebView navigation state on selection, with conservative exclusions for interactive pages and media.
+- Persist last-use timestamps when tab restoration is enabled and migrate existing saved sessions.
 
 ## Engineering instructions (unreleased)
 

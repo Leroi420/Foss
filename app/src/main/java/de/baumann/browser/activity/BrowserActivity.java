@@ -47,6 +47,7 @@ import android.text.TextWatcher;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -112,6 +113,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedList;
+import java.util.IdentityHashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -124,6 +127,9 @@ import de.baumann.browser.browser.AlbumController;
 import de.baumann.browser.browser.BannerBlock;
 import de.baumann.browser.browser.BrowserContainer;
 import de.baumann.browser.browser.BrowserController;
+import de.baumann.browser.browser.TabLifecyclePolicy;
+import de.baumann.browser.browser.SuspendedTab;
+import de.baumann.browser.browser.TabSessionCodec;
 import de.baumann.browser.browser.ProfileList;
 import de.baumann.browser.browser.NinjaDownloadListener;
 import de.baumann.browser.browser.NinjaWebViewClient;
@@ -160,6 +166,12 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
     // ==========================================
     // UI VIEWS & LAYOUTS
     // ==========================================
+    private final Handler tabHandler = new Handler(Looper.getMainLooper());
+    private final Map<AlbumController, Long> tabLastUsed = new IdentityHashMap<>();
+    private boolean tabLifecycleForeground;
+    private boolean restoringTabs;
+    private boolean automaticTabSelection;
+    private final Runnable tabMaintenance = this::maintainTabs;
     private final Handler suggestionHandler = new Handler(Looper.getMainLooper());
     private final ExecutorService suggestionExecutor = Executors.newSingleThreadExecutor();
     private Runnable pendingSuggestion;
@@ -483,22 +495,17 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             sp.edit().putBoolean("wasClosedCleanly", false).apply();
         }
 
-        // 7. Tabs aus den SharedPreferences wiederherstellen (dein bestehender Code bleibt gleich!)
         if (shouldKeepTabs()) {
             final String saveDefaultProfile = sp.getString("profile", "profileStandard");
-            final List<String> savedTabs = loadOpenedTabs();
-
-            if (!savedTabs.isEmpty()) {
-                final String appName = getString(R.string.app_name);
-                for (String url : savedTabs) {
-                    addAlbum(appName, url, BrowserContainer.size() < 1);
-                }
+            restoringTabs = true;
+            for (TabSessionCodec.Entry tab : loadOpenedTabs()) {
+                if (TabLifecyclePolicy.isExpired(tab.lastUsed, System.currentTimeMillis())) continue;
+                NinjaWebView view = setWebView(getString(R.string.app_name), tab.url, BrowserContainer.size() < 1, null);
+                tabLastUsed.put(view, tab.lastUsed);
             }
-
-            sp.edit()
-                    .putString("profile", saveDefaultProfile)
-                    .putBoolean("restoreOnRestart", false)
-                    .apply();
+            restoringTabs = false;
+            saveOpenedTabs();
+            sp.edit().putString("profile", saveDefaultProfile).putBoolean("restoreOnRestart", false).apply();
         }
 
         // 8. Zurück-Taste (OnBackPressed) Handler für moderne Geräte
@@ -517,24 +524,8 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                 || sp.getBoolean("restoreOnRestart", false));
     }
 
-    private List<String> loadOpenedTabs() {
-        List<String> tabs = new ArrayList<>();
-        String raw = sp.getString("openTabs", null);
-        if (raw == null || raw.isEmpty()) return tabs;
-
-        try {
-            JSONArray jsonArray = new JSONArray(raw);
-            for (int i = 0; i < jsonArray.length(); i++) {
-                String url = jsonArray.optString(i);
-                if (!url.isEmpty()) {
-                    tabs.add(url);
-                }
-            }
-        } catch (JSONException e) {
-            // Fallback, falls ein Nutzer noch das alte "‚‗‚"-Format gespeichert hat
-            Collections.addAll(tabs, TextUtils.split(raw, "‚‗‚"));
-        }
-        return tabs;
+    private List<TabSessionCodec.Entry> loadOpenedTabs() {
+        return TabSessionCodec.decode(sp.getString("openTabs", null), System.currentTimeMillis());
     }
 
     // Hier lebt exakt deine Logik, zentral an einem Ort
@@ -573,6 +564,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
     @SuppressLint("GestureBackNavigation")
     @Override
     public boolean dispatchKeyEvent(final android.view.KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_DOWN && currentAlbumController != null) markTabUsed(currentAlbumController);
         if (KeyEvent.KEYCODE_BACK == event.getKeyCode()) {
             if (KeyEvent.ACTION_UP == event.getAction()) {
                 // Führe die Browser-Logik aus
@@ -595,6 +587,8 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
     @Override
     public void onResume() {
         super.onResume();
+        tabLifecycleForeground = true;
+        maintainTabs();
         if (1 == sp.getInt("restart_changed", 1)) {
             triggerRebirth(context);
         }
@@ -612,7 +606,16 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
     }
 
     @Override
+    protected void onPause() {
+        saveOpenedTabs();
+        super.onPause();
+    }
+
+    @Override
     protected void onStop() {
+        tabLifecycleForeground = false;
+        tabHandler.removeCallbacks(tabMaintenance);
+        saveOpenedTabs();
         cancelSuggestions();
         CookieManager.getInstance().flush();
         super.onStop();
@@ -620,6 +623,8 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
 
     @Override
     public void onDestroy() {
+        tabLifecycleForeground = false;
+        tabHandler.removeCallbacks(tabMaintenance);
         cancelSuggestions();
         suggestionExecutor.shutdownNow();
         Context appContext = getApplicationContext();
@@ -630,12 +635,9 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         NotificationManager nm = (NotificationManager) appContext.getSystemService(NOTIFICATION_SERVICE);
         if (nm != null) nm.cancel(1);
 
-        for (int i = 0; i < BrowserContainer.size(); i++) {
-            if (BrowserContainer.get(i) instanceof NinjaWebView webView) {
-                webView.destroy();
-            }
-        }
+        contentFrame.removeAllViews();
         BrowserContainer.clear();
+        tabLastUsed.clear();
 
         if (!shouldKeepTabs() || sp.getInt("restart_changed", 1) == 1) {
             sp.edit().remove("openTabs").apply();
@@ -654,6 +656,11 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
     @Override
     public synchronized void showAlbum(final AlbumController controller) {
         if (controller == null) return;
+        if (controller instanceof SuspendedTab suspended) {
+            setWebView(suspended.getAlbumTitle(), suspended.getAlbumUrl(), true, suspended);
+            return;
+        }
+        if (!restoringTabs && !automaticTabSelection) markTabUsed(controller);
 
         // 1. Tab-Status umschalten
         if (currentAlbumController != null) currentAlbumController.deactivate();
@@ -709,6 +716,11 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         try {
             updateOmniBox();
         } catch (final Exception ignored) {}
+        if (!restoringTabs) saveOpenedTabs();
+        if (tabLifecycleForeground && !restoringTabs) {
+            tabHandler.removeCallbacks(tabMaintenance);
+            tabHandler.post(tabMaintenance);
+        }
     }
 
     private void detachFromParent(View view) {
@@ -741,7 +753,15 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             }
 
             int index = BrowserContainer.indexOf(controller);
+            if (controller == currentAlbumController) {
+                currentAlbumController.deactivate();
+                currentAlbumController = null;
+            }
+            if (controller instanceof View) detachFromParent((View) controller);
             BrowserContainer.remove(controller);
+            replaceTabReferences(controller, null);
+            tabLastUsed.remove(controller);
+            scheduleTabMaintenance();
 
             if (index != -1 && adapterTabRecycling != null) {
                 adapterTabRecycling.notifyItemRemoved(index);
@@ -2308,30 +2328,118 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
     }
 
     public void saveOpenedTabs() {
+        if (restoringTabs) return;
         if (!shouldKeepTabs()) {
             sp.edit().remove("openTabs").apply();
             return;
         }
+        List<TabSessionCodec.Entry> active = new ArrayList<>();
+        List<TabSessionCodec.Entry> others = new ArrayList<>();
+        for (AlbumController tab : BrowserContainer.list()) {
+            String url = tab instanceof NinjaWebView ? ((NinjaWebView) tab).getUrl() : tab.getAlbumUrl();
+            if (url == null || url.isEmpty()) continue;
+            TabSessionCodec.Entry entry = new TabSessionCodec.Entry(url, tabLastUsed.getOrDefault(tab, System.currentTimeMillis()));
+            if (tab == currentAlbumController) active.add(entry); else others.add(entry);
+        }
+        active.addAll(others);
+        sp.edit().putString("openTabs", TabSessionCodec.encode(active)).apply();
+    }
 
-        JSONArray jsonArray = new JSONArray();
-        for (int i = 0; i < BrowserContainer.size(); i++) {
-            if (BrowserContainer.get(i) instanceof NinjaWebView webView) {
-                String url = webView.getUrl();
-                if (url == null || url.isEmpty()) continue;
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN && currentAlbumController != null) {
+            markTabUsed(currentAlbumController);
+        }
+        return super.dispatchTouchEvent(event);
+    }
 
-                if (currentAlbumController == webView) {
-                    JSONArray updated = new JSONArray();
-                    updated.put(url);
-                    for (int j = 0; j < jsonArray.length(); j++) {
-                        updated.put(jsonArray.optString(j));
-                    }
-                    jsonArray = updated;
-                } else {
-                    jsonArray.put(url);
+    private void markTabUsed(AlbumController tab) {
+        if (tab == null) return;
+        tabLastUsed.put(tab, System.currentTimeMillis());
+        scheduleTabMaintenance();
+    }
+
+    private void scheduleTabMaintenance() {
+        tabHandler.removeCallbacks(tabMaintenance);
+        if (!tabLifecycleForeground || BrowserContainer.size() == 0) return;
+        long now = System.currentTimeMillis();
+        long delay = TabLifecyclePolicy.CLOSE_AFTER_MS;
+        for (AlbumController tab : BrowserContainer.list()) {
+            long last = tabLastUsed.getOrDefault(tab, now);
+            delay = Math.min(delay, TabLifecyclePolicy.nextCheckDelay(last, now,
+                    tab == currentAlbumController, tab instanceof NinjaWebView));
+        }
+        tabHandler.postDelayed(tabMaintenance, Math.max(1, delay));
+    }
+
+    private void maintainTabs() {
+        if (!tabLifecycleForeground) return;
+        long now = System.currentTimeMillis();
+        boolean activeExpired = false;
+        for (AlbumController tab : new ArrayList<>(BrowserContainer.list())) {
+            long last = tabLastUsed.getOrDefault(tab, now);
+            if (TabLifecyclePolicy.isExpired(last, now)) {
+                if (tab == currentAlbumController) {
+                    activeExpired = true;
+                    currentAlbumController = null;
+                    contentFrame.removeAllViews();
                 }
+                if (tab instanceof View) detachFromParent((View) tab);
+                BrowserContainer.remove(tab);
+                replaceTabReferences(tab, null);
+                tabLastUsed.remove(tab);
+            } else if (tab instanceof NinjaWebView view && TabLifecyclePolicy.shouldSuspend(last, now, tab == currentAlbumController)) {
+                trySuspendTab(view, last);
             }
         }
-        sp.edit().putString("openTabs", jsonArray.toString()).apply();
+        if (activeExpired) {
+            if (BrowserContainer.size() > 0) {
+                automaticTabSelection = true;
+                try { showAlbum(BrowserContainer.get(0)); }
+                finally { automaticTabSelection = false; }
+            } else {
+                addAlbum(getString(R.string.app_name), Objects.requireNonNullElse(sp.getString("favoriteURL", "https://codeberg.org"), "https://codeberg.org"), true);
+            }
+        }
+        if (adapterTabRecycling != null) adapterTabRecycling.notifyDataSetChanged();
+        updateTabBadges();
+        saveOpenedTabs();
+        scheduleTabMaintenance();
+    }
+
+    private void replaceTabReferences(AlbumController oldTab, AlbumController replacement) {
+        for (AlbumController tab : BrowserContainer.list()) {
+            if (tab instanceof NinjaWebView live && live.getPredecessor() == oldTab) live.setPredecessor(replacement);
+            else if (tab instanceof SuspendedTab suspended && suspended.getPredecessor() == oldTab) suspended.setPredecessor(replacement);
+        }
+    }
+
+    private void trySuspendTab(NinjaWebView view, long expectedLastUsed) {
+        String url = view.getUrl();
+        if (url == null || !(url.startsWith("https://") || url.startsWith("http://"))
+                || !view.isSuspendSafeNavigation() || view.getProgress() < 100) return;
+        android.media.AudioManager audio = (android.media.AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        if (audio != null && audio.isMusicActive()) return;
+        // Leave potentially interactive pages alive: WebView cannot save form, script or media state reliably.
+        view.evaluateJavascript("(function(){return document.scripts.length === 0 && !document.querySelector('input,textarea,select,form,video,audio,iframe,[contenteditable],canvas,object,embed');})()", result -> {
+            if (!"true".equals(result) || !tabLifecycleForeground || view == currentAlbumController
+                    || !Objects.equals(tabLastUsed.get(view), expectedLastUsed) || !Objects.equals(url, view.getUrl())
+                    || !view.isSuspendSafeNavigation() || view.getProgress() < 100 || BrowserContainer.indexOf(view) < 0) return;
+            android.media.AudioManager currentAudio = (android.media.AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (currentAudio != null && currentAudio.isMusicActive()) return;
+            Bundle state = new Bundle();
+            if (view.saveState(state) == null) return;
+            SuspendedTab suspended = new SuspendedTab(view.getAlbumTitle(), view.getUrl(), state, view.getPredecessor());
+            if (!BrowserContainer.replace(view, suspended)) return;
+            replaceTabReferences(view, suspended);
+            tabLastUsed.remove(view);
+            tabLastUsed.put(suspended, expectedLastUsed);
+            detachFromParent(view);
+            view.destroy();
+            if (adapterTabRecycling != null) adapterTabRecycling.notifyDataSetChanged();
+            saveOpenedTabs();
+            scheduleTabMaintenance();
+        });
     }
 
     private void setCustomFullscreen(final boolean fullscreen) {
@@ -2725,7 +2833,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         return stringBuilder.toString();
     }
 
-    private void setWebView(final String title, String url, boolean foreground) {
+    private NinjaWebView setWebView(final String title, String url, boolean foreground, SuspendedTab suspended) {
 
         final NinjaWebView newWebView = new NinjaWebView(context);
 
@@ -2847,12 +2955,28 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         }
         newWebView.setAlbumTitle(title, url);
 
-        if (url.isEmpty()) newWebView.loadUrl("about:blank");
-        else newWebView.loadUrl(url);
+        if (suspended == null) {
+            if (url.isEmpty()) newWebView.loadUrl("about:blank");
+            else newWebView.loadUrl(url);
+        } else {
+            newWebView.initPreferences(url);
+            if (newWebView.restoreState(suspended.getState()) == null) newWebView.loadUrl(url);
+            else newWebView.reload();
+        }
 
         // 5. Tab in den BrowserContainer und die RecyclerView einreihen
         int insertIndex;
-        if (null != currentAlbumController) {
+        if (suspended != null) {
+            insertIndex = BrowserContainer.indexOf(suspended);
+            newWebView.setPredecessor(suspended.getPredecessor());
+            if (!BrowserContainer.replace(suspended, newWebView)) {
+                newWebView.destroy();
+                return null;
+            }
+            replaceTabReferences(suspended, newWebView);
+            tabLastUsed.put(newWebView, tabLastUsed.getOrDefault(suspended, System.currentTimeMillis()));
+            tabLastUsed.remove(suspended);
+        } else if (null != currentAlbumController) {
             newWebView.setPredecessor(currentAlbumController);
             insertIndex = BrowserContainer.indexOf(currentAlbumController) + 1;
             BrowserContainer.add(newWebView, insertIndex);
@@ -2862,9 +2986,12 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         }
 
         if (adapterTabRecycling != null && insertIndex != -1) {
-            adapterTabRecycling.notifyItemInserted(insertIndex);
+            if (suspended == null) adapterTabRecycling.notifyItemInserted(insertIndex);
+            else adapterTabRecycling.notifyItemChanged(insertIndex);
         }
 
+        if (suspended == null) tabLastUsed.put(newWebView, System.currentTimeMillis());
+        scheduleTabMaintenance();
         // 6. Vordergrund vs. Hintergrund behandeln
         if (!foreground) {
             newWebView.deactivate();
@@ -2875,10 +3002,11 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
             }
             showAlbum(newWebView);
         }
+        return newWebView;
     }
 
     private synchronized void addAlbum(final String title, String url, boolean foreground) {
-        setWebView(title, url, foreground);
+        setWebView(title, url, foreground, null);
     }
 
     private void triggerRebirth(final Context context) {

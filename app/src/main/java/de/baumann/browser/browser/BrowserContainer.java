@@ -39,6 +39,13 @@ public class BrowserContainer {
         list.remove(controller);
     }
 
+    public static boolean replace(AlbumController oldTab, AlbumController newTab) {
+        int index = list.indexOf(oldTab);
+        if (index < 0 || newTab == null) return false;
+        list.set(index, newTab);
+        return true;
+    }
+
     public static int indexOf(AlbumController controller) {
         return list.indexOf(controller);
     }

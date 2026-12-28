@@ -113,6 +113,7 @@ public class NinjaWebViewClient extends WebViewClient {
 
     @Override
     public void onPageStarted(WebView view, String url, Bitmap favicon) {
+        ninjaWebView.noteMainFrameStarted(url);
 
         if (view instanceof NinjaWebView webView && isReaderUiEnabledForUrl(view.getContext(), url)) {
             ReaderUtils.hideWebViewForReader(webView, url);

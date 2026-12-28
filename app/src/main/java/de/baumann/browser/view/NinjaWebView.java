@@ -78,6 +78,15 @@ public class NinjaWebView extends WebView implements AlbumController {
     private String currentAlbumUrl = "";
     private boolean foreground;
     private boolean isDocumentStartScriptAdded;
+    private String pendingSuspendSafeUrl;
+    private boolean suspendSafeNavigation;
+
+    public void noteMainFrameStarted(String url) {
+        suspendSafeNavigation = pendingSuspendSafeUrl != null && pendingSuspendSafeUrl.equals(url);
+        pendingSuspendSafeUrl = null;
+    }
+
+    public boolean isSuspendSafeNavigation() { return suspendSafeNavigation; }
 
     public boolean fingerPrintProtection;
     public boolean history;
@@ -419,6 +428,8 @@ public class NinjaWebView extends WebView implements AlbumController {
 
         // 3. Seite einmalig sauber initialisieren und laden
         String wrappedUrl = BrowserUnit.queryWrapper(context, urlToLoad);
+        pendingSuspendSafeUrl = wrappedUrl;
+        suspendSafeNavigation = false;
         initPreferences(wrappedUrl);
 
         // 4. Android 17+ (API 37): Berechtigung für lokales Netzwerk prüfen

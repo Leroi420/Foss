@@ -17,6 +17,15 @@ public class TabLifecyclePolicyTest {
         assertTrue(TabLifecyclePolicy.isExpired(START, START + TabLifecyclePolicy.CLOSE_AFTER_MS));
     }
 
+    @Test public void deadlinesAvoidPollingAndStillExpireUnsuspendedTabs() {
+        assertEquals(TabLifecyclePolicy.SUSPEND_AFTER_MS, TabLifecyclePolicy.nextCheckDelay(START, START, false, true));
+        assertEquals(TabLifecyclePolicy.CLOSE_AFTER_MS, TabLifecyclePolicy.nextCheckDelay(START, START, true, true));
+        assertEquals(TabLifecyclePolicy.CLOSE_AFTER_MS - TabLifecyclePolicy.SUSPEND_AFTER_MS,
+                TabLifecyclePolicy.nextCheckDelay(START, START + TabLifecyclePolicy.SUSPEND_AFTER_MS, false, true));
+        assertEquals(1, TabLifecyclePolicy.nextCheckDelay(START, START + TabLifecyclePolicy.CLOSE_AFTER_MS, false, true));
+        assertEquals(TabLifecyclePolicy.CLOSE_AFTER_MS, TabLifecyclePolicy.nextCheckDelay(START, START, false, false));
+    }
+
     @Test public void unknownAndBackwardsClockAreSafe() {
         assertFalse(TabLifecyclePolicy.isExpired(0, START));
         assertFalse(TabLifecyclePolicy.shouldSuspend(0, START, false));
