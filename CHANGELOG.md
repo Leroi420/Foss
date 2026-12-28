@@ -1,3 +1,7 @@
+## Personal fork foundation (unreleased)
+
+- Add engineering instructions, Android build CI, and setup and signing guidance. Browser functionality is unchanged.
+
 ### v 26 (WIP)
 
 - New: Brand-new Reader Mode with homepage overview cards, favicon & reading time badge, strict CSP, and Material styling
