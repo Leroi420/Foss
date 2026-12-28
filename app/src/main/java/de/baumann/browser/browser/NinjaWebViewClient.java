@@ -177,6 +177,7 @@ public class NinjaWebViewClient extends WebViewClient {
             } else {
                 webView.setAlpha(1f);
             }
+            controller.onTabPageFinished(webView);
         }
     }
 

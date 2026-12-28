@@ -4,6 +4,8 @@
 
 ## Tab lifecycle (unreleased)
 
+- Preserve loading tabs in saved sessions and retry suspension after a background page finishes loading.
+
 - Close tabs after 48 hours of inactivity on resume or a foreground deadline; preserve cookies and website storage.
 - Suspend eligible inactive tabs after 15 minutes and restore their WebView navigation state on selection, with conservative exclusions for interactive pages and media.
 - Persist last-use timestamps when tab restoration is enabled and migrate existing saved sessions.

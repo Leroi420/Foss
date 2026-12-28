@@ -16,6 +16,11 @@ public final class TabSessionCodec {
         public Entry(String url, long lastUsed) { this.url = url; this.lastUsed = lastUsed; }
     }
 
+    /** Use the tab's requested URL while its WebView has not yet committed a URL. */
+    public static String preferredUrl(String currentUrl, String pendingUrl) {
+        return currentUrl == null || currentUrl.isEmpty() ? pendingUrl : currentUrl;
+    }
+
     public static List<Entry> decode(String raw, long now) {
         List<Entry> entries = new ArrayList<>();
         if (raw == null || raw.isEmpty()) return entries;

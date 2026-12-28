@@ -6,6 +6,12 @@ import java.util.List;
 import static org.junit.Assert.*;
 
 public class TabSessionCodecTest {
+    @Test public void keepsPendingUrlWhenWebViewHasNotCommittedIt() {
+        assertEquals("https://pending.test", TabSessionCodec.preferredUrl(null, "https://pending.test"));
+        assertEquals("https://pending.test", TabSessionCodec.preferredUrl("", "https://pending.test"));
+        assertEquals("https://current.test", TabSessionCodec.preferredUrl("https://current.test", "https://pending.test"));
+    }
+
     @Test public void timestampsAndDuplicateUrlsRoundTrip() {
         List<TabSessionCodec.Entry> entries = Arrays.asList(
                 new TabSessionCodec.Entry("https://example.com/a?x=1", 100),

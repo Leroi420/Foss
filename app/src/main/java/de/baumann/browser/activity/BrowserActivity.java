@@ -2336,7 +2336,9 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         List<TabSessionCodec.Entry> active = new ArrayList<>();
         List<TabSessionCodec.Entry> others = new ArrayList<>();
         for (AlbumController tab : BrowserContainer.list()) {
-            String url = tab instanceof NinjaWebView ? ((NinjaWebView) tab).getUrl() : tab.getAlbumUrl();
+            String url = tab instanceof NinjaWebView
+                    ? TabSessionCodec.preferredUrl(((NinjaWebView) tab).getUrl(), tab.getAlbumUrl())
+                    : tab.getAlbumUrl();
             if (url == null || url.isEmpty()) continue;
             TabSessionCodec.Entry entry = new TabSessionCodec.Entry(url, tabLastUsed.getOrDefault(tab, System.currentTimeMillis()));
             if (tab == currentAlbumController) active.add(entry); else others.add(entry);
@@ -2405,6 +2407,17 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         updateTabBadges();
         saveOpenedTabs();
         scheduleTabMaintenance();
+    }
+
+    @Override
+    public void onTabPageFinished(NinjaWebView tab) {
+        Long lastUsed = tabLastUsed.get(tab);
+        if (tabLifecycleForeground && lastUsed != null
+                && TabLifecyclePolicy.shouldSuspend(lastUsed, System.currentTimeMillis(), tab == currentAlbumController)) {
+            // A prior suspension attempt may have happened while the page was still loading.
+            tabHandler.removeCallbacks(tabMaintenance);
+            tabHandler.postDelayed(tabMaintenance, 250);
+        }
     }
 
     private void replaceTabReferences(AlbumController oldTab, AlbumController replacement) {
@@ -2961,7 +2974,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         } else {
             newWebView.initPreferences(url);
             if (newWebView.restoreState(suspended.getState()) == null) newWebView.loadUrl(url);
-            else newWebView.reload();
+            else newWebView.reloadAfterTabRestore(url);
         }
 
         // 5. Tab in den BrowserContainer und die RecyclerView einreihen

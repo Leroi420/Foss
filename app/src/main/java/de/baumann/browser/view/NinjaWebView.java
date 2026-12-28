@@ -88,6 +88,13 @@ public class NinjaWebView extends WebView implements AlbumController {
 
     public boolean isSuspendSafeNavigation() { return suspendSafeNavigation; }
 
+    /** Reload only a tab that was previously saved from a known app-initiated navigation. */
+    public void reloadAfterTabRestore(String url) {
+        pendingSuspendSafeUrl = url;
+        suspendSafeNavigation = false;
+        reload();
+    }
+
     public boolean fingerPrintProtection;
     public boolean history;
     public boolean adBlock;

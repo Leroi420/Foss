@@ -12,6 +12,7 @@ import java.util.List;
 
 import de.baumann.browser.database.Record;
 import de.baumann.browser.view.AdapterRecord;
+import de.baumann.browser.view.NinjaWebView;
 
 public interface BrowserController {
     void updateProgress(int progress);
@@ -29,4 +30,5 @@ public interface BrowserController {
     void showOverflow(Dialog dialog, int hideMenu, String title, String url, final AdapterRecord adapterRecord, List<Record> recordList, int location);
     void updateOmniBox();
     void saveOpenedTabs();
+    void onTabPageFinished(NinjaWebView tab);
 }
