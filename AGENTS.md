@@ -14,3 +14,17 @@ After each completed feature or optimization:
 6. Report unresolved issues honestly. If authentication, tooling, or another blocker prevents a step, report it rather than claiming completion.
 
 Keep the application ID and release signing identity stable once established. Never commit signing material. Follow `docs/FOUNDATION.md` for the current status and release-signing requirements.
+
+## Autonomous development and error recovery
+
+- Continue working autonomously until the requested functionality is fully implemented. Do not stop at planning, partial implementation, helper functions or documentation.
+- When encountering an error, investigate its root cause, implement a fix and retry. When an approach fails, investigate alternative implementations.
+- Resolve build errors, dependency conflicts, compilation failures and failing tests independently wherever possible.
+- If one feature is blocked, continue implementing all independent features rather than stopping the entire task.
+- Do not treat unavailable physical Android devices as a reason to stop development. Use automated tests and emulators wherever available.
+- Make reasonable technical decisions independently, prioritising security, stability, performance and maintainability. Do not repeatedly ask for permission to make ordinary implementation decisions.
+- Continue iterating until the implementation and automated build succeed or a genuine external blocker prevents further progress.
+- Never bypass security protections, disable meaningful tests or conceal errors merely to achieve a successful build.
+- Only request user intervention when genuinely necessary, such as missing credentials, required permissions or an unavoidable external dependency.
+- Clearly document unresolved limitations and continue with all remaining achievable work.
+- After every completed feature, test, update documentation, commit, push to GitHub and verify GitHub Actions.

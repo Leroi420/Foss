@@ -1,3 +1,7 @@
+## Engineering instructions (unreleased)
+
+- Record autonomous development and error-recovery requirements.
+
 ## Personal browser search and sessions (unreleased)
 
 - Default to Google search with optional search suggestions and a Google search indicator.
