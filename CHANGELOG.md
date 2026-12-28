@@ -1,3 +1,7 @@
+## Tab lifecycle work in progress (feature branch only)
+
+- Add tested inactivity time-boundary policy. Tab suspension and expiry are not yet integrated.
+
 ## Personal fork foundation (unreleased)
 
 - Add engineering instructions, Android build CI, and setup and signing guidance. Browser functionality is unchanged.
