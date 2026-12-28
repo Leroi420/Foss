@@ -202,4 +202,8 @@
     <string name="settings_player">Audio in background</string>
 
 
+    <string name="google_suggestions_title">Google search suggestions</string>
+    <string name="google_suggestions_summary">Send search text to Google as you type. Turn off to stop suggestions.</string>
+    <string name="google_search_label">Search with Google</string>
+    <string name="auto_clear_site_data_notice">Automatic cleanup preserves cookies and website storage. Clear them manually if needed.</string>
 </resources>

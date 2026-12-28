@@ -81,6 +81,7 @@ public class BrowserUnit {
             SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
             String customSearchEngine = sp.getString("sp_search_engine_custom", "");
             String customSearches = sp.getString("sp_search_customSearches", "");
+            String googleQuery = query;
             query = query.replace("&", "%26");
             query = query.replace("#", "");
             //Override UserAgent if own UserAgent is defined
@@ -99,8 +100,9 @@ public class BrowserUnit {
                 //if new switch_text_preference has never been used initialize the switch
                 return customSearchEngine + query;
             } else {
-                final int i = Integer.parseInt(Objects.requireNonNull(sp.getString("sp_search_engine", "0")));
+                final int i = Integer.parseInt(Objects.requireNonNull(sp.getString("sp_search_engine", "11")));
                 return switch (i) {
+                    case 11 -> GoogleSuggestions.searchUrl(googleQuery);
                     case 0 -> "https://startpage.com/do/search?query=" + query;
                     case 1 -> "https://startpage.com/do/search?lui=deu&language=deutsch&query=" + query;
                     case 4 -> "https://duckduckgo.com/?q=" + query;

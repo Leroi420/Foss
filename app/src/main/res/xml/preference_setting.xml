@@ -109,11 +109,17 @@
 
         <ListPreference
             android:icon="@drawable/icon_search"
-            android:defaultValue="0"
+            android:defaultValue="11"
             android:entries="@array/setting_entries_search_engine"
             android:entryValues="@array/setting_values_search_engine"
             android:key="sp_search_engine"
             android:title="@string/setting_title_search_engine" />
+
+        <CheckBoxPreference
+            android:key="google_suggestions"
+            android:defaultValue="true"
+            android:title="@string/google_suggestions_title"
+            android:summary="@string/google_suggestions_summary" />
 
         <!-- OPTIMIERT: widgetLayout für saubere Checkbox-Injektion gesetzt -->
         <de.baumann.browser.preferences.EditTextSwitchPreference

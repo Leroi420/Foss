@@ -8,12 +8,20 @@
         android:id="@+id/list_search"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_above="@+id/search_textField"
+        android:layout_above="@+id/google_suggestions_list"
         android:layout_alignParentTop="true"
         android:layout_marginTop="@dimen/spacing_large"
         android:clipToPadding="false"
         android:fadeScrollbars="true"
         android:scrollbars="vertical" />
+
+    <LinearLayout
+        android:id="@+id/google_suggestions_list"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_above="@+id/search_textField"
+        android:orientation="vertical"
+        android:visibility="gone" />
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/search_textField"

@@ -105,6 +105,7 @@ public class NinjaWebView extends WebView implements AlbumController {
         sp = PreferenceManager.getDefaultSharedPreferences(context);
         String currentProfile = sp.getString("profile", "profileStandard");
         this.context = context;
+        setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_YES);
         this.foreground = false;
         this.fingerPrintProtection = sp.getBoolean(currentProfile + "_fingerPrintProtection", true);
         this.history = sp.getBoolean(currentProfile + "_history", true);
@@ -223,8 +224,8 @@ public class NinjaWebView extends WebView implements AlbumController {
             chromeMajor = matcher.group(1);
         }
 
-        // Vereinheitlichter Standard-UA mit aktueller Major-Version (ohne Gerätemodell & ohne "; wv")
-        String mobileUserAgent = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/" + chromeMajor + ".0.0.0 Mobile Safari/537.36";
+        // Use the real WebView user agent by default; desktop mode is an explicit site setting.
+        String mobileUserAgent = defaultAgent;
         String desktopUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/" + chromeMajor + ".0.0.0 Safari/537.36";
 
         String ownUserAgentMobile = sp.getString("sp_userAgent", "").trim();

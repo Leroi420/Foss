@@ -54,6 +54,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.ValueCallback;
+import android.webkit.CookieManager;
 import android.webkit.WebBackForwardList;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
@@ -114,6 +115,8 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import de.baumann.browser.R;
 import de.baumann.browser.browser.AdBlock;
@@ -130,6 +133,7 @@ import de.baumann.browser.database.RecordAction;
 import de.baumann.browser.database.RecordUnit;
 import de.baumann.browser.unit.CustomItemsUtils;
 import de.baumann.browser.unit.HelperUtils;
+import de.baumann.browser.unit.GoogleSuggestions;
 import de.baumann.browser.unit.MenuHelper;
 import de.baumann.browser.unit.ReaderUtils;
 import de.baumann.browser.unit.TrackingUtils;
@@ -156,6 +160,11 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
     // ==========================================
     // UI VIEWS & LAYOUTS
     // ==========================================
+    private final Handler suggestionHandler = new Handler(Looper.getMainLooper());
+    private final ExecutorService suggestionExecutor = Executors.newSingleThreadExecutor();
+    private Runnable pendingSuggestion;
+    private volatile int suggestionGeneration;
+    private LinearLayout suggestionList;
     private LinearLayout appBar;
     private LinearLayout appBar_buttons;
     private TextView appBar_title;
@@ -382,6 +391,12 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         activity = this;
         context = this;
         sp = PreferenceManager.getDefaultSharedPreferences(context);
+        if (!sp.getBoolean("personal_google_default_set", false)) {
+            sp.edit().putString("sp_search_engine", "11")
+                    .putBoolean("searchEngineSwitch", false)
+                    .remove("sp_search_customSearches")
+                    .putBoolean("personal_google_default_set", true).apply();
+        }
 
         BannerBlock.init(context);
         new AdBlock(context);
@@ -597,7 +612,16 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
     }
 
     @Override
+    protected void onStop() {
+        cancelSuggestions();
+        CookieManager.getInstance().flush();
+        super.onStop();
+    }
+
+    @Override
     public void onDestroy() {
+        cancelSuggestions();
+        suggestionExecutor.shutdownNow();
         Context appContext = getApplicationContext();
         DeleteUtils.checkAndExecuteAutoDelete(appContext);
 
@@ -1179,6 +1203,8 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         });
 
         TextInputLayout search_textField = dialogViewSearch.findViewById(R.id.search_textField);
+        suggestionList = dialogViewSearch.findViewById(R.id.google_suggestions_list);
+        dialogSearch.setOnDismissListener(dialog -> cancelSuggestions());
         search_input = dialogViewSearch.findViewById(R.id.search_input);
 
         search_textField.setStartIconOnClickListener(v -> {
@@ -1218,13 +1244,64 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                 if (null == s) return;
                 final ColorStateList tint = (!TextUtils.isEmpty(s)) ? colorActive : colorInactive;
                 search_textField.setStartIconTintList(tint);
-                search_textField.setEndIconTintList(tint);
-                adapterSearch.getFilter().filter(s);
+                boolean google = isGoogleSearchSelected();
+                search_textField.setEndIconDrawable(google ? R.drawable.icon_google : R.drawable.icon_search);
+                search_textField.setEndIconTintList(google ? null : tint);
+                search_textField.setEndIconContentDescription(google ? getString(R.string.google_search_label) : getString(R.string.setting_title_search_engine));
+                if (adapterSearch != null) adapterSearch.getFilter().filter(s);
+                scheduleSuggestions(s.toString());
             }
 
             @Override
             public void afterTextChanged(final Editable s) {}
         });
+    }
+
+    private boolean isGoogleSearchSelected() {
+        return !sp.getBoolean("searchEngineSwitch", false)
+                && sp.getString("sp_search_customSearches", "").isEmpty()
+                && "11".equals(sp.getString("sp_search_engine", "11"));
+    }
+
+    private void cancelSuggestions() {
+        suggestionGeneration++;
+        if (pendingSuggestion != null) suggestionHandler.removeCallbacks(pendingSuggestion);
+        pendingSuggestion = null;
+        if (suggestionList != null) {
+            suggestionList.removeAllViews();
+            suggestionList.setVisibility(View.GONE);
+        }
+    }
+
+    private void scheduleSuggestions(String value) {
+        cancelSuggestions();
+        String query = value.trim();
+        if (!dialogSearch.isShowing() || !search_input.hasFocus() || !isGoogleSearchSelected()
+                || !sp.getBoolean("google_suggestions", true) || !GoogleSuggestions.shouldRequest(query)) return;
+        int generation = suggestionGeneration;
+        pendingSuggestion = () -> suggestionExecutor.execute(() -> {
+            if (generation != suggestionGeneration) return;
+            List<String> results = GoogleSuggestions.fetch(query);
+            suggestionHandler.post(() -> {
+                if (isFinishing() || isDestroyed() || generation != suggestionGeneration
+                        || !dialogSearch.isShowing() || !query.equals(Objects.toString(search_input.getText(), "").trim())) return;
+                suggestionList.removeAllViews();
+                for (String result : results) {
+                    TextView row = new TextView(this);
+                    int padding = (int) (16 * getResources().getDisplayMetrics().density);
+                    row.setPadding(padding, padding / 2, padding, padding / 2);
+                    row.setText(result);
+                    row.setTextColor(HelperUtils.AppColors.colorOnSurface);
+                    row.setOnClickListener(v -> {
+                        ninjaWebView.loadUrl(GoogleSuggestions.searchUrl(result));
+                        hideSearch();
+                    });
+                    suggestionList.addView(row);
+                }
+                suggestionList.setVisibility(results.isEmpty() ? View.GONE : View.VISIBLE);
+            });
+        });
+        suggestionHandler.postDelayed(pendingSuggestion, 350);
     }
 
     // ==========================================

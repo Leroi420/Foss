@@ -146,10 +146,10 @@ public class DeleteUtils {
             executeDeletion(
                     context,
                     prefs.getBoolean("delete_cache", false),
-                    prefs.getBoolean("delete_cookies", false),
-                    prefs.getBoolean("delete_database", false),
+                    false, // Keep cookies during automatic cleanup.
+                    false, // Keep website databases and storage.
                     prefs.getBoolean("delete_settings", false),
-                    prefs.getBoolean("delete_other", false),
+                    false, // Keep WebView site storage.
                     prefs.getBoolean("delete_history", false)
             );
             Log.d("Autodelete", "Data cleared on start");
