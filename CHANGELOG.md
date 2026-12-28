@@ -1,3 +1,7 @@
+## Development workflow (unreleased)
+
+- Document resource-efficient development and proportional testing instructions.
+
 ## Tab lifecycle (unreleased)
 
 - Close tabs after 48 hours of inactivity on resume or a foreground deadline; preserve cookies and website storage.

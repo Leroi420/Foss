@@ -28,3 +28,23 @@ Keep the application ID and release signing identity stable once established. Ne
 - Only request user intervention when genuinely necessary, such as missing credentials, required permissions or an unavoidable external dependency.
 - Clearly document unresolved limitations and continue with all remaining achievable work.
 - After every completed feature, test, update documentation, commit, push to GitHub and verify GitHub Actions.
+
+## Usage and resource efficiency
+
+- Treat the user's Codex usage allowance as a limited resource. Prioritise implementation over excessive analysis, planning and testing.
+- Inspect only relevant source files instead of repeatedly analysing the entire repository. Reuse existing project knowledge and documentation.
+- Avoid unnecessary tool calls, repeated commands and verbose progress reports. Prefer straightforward, maintainable solutions over overengineering.
+
+## Proportional testing
+
+- Test only functionality directly affected by the current changes and relevant dependencies.
+- For minor visual changes, perform a compilation check and targeted validation. For ordinary features, run relevant targeted tests and one final build.
+- For security, authentication, cookies and critical browser lifecycle changes, perform appropriate additional testing.
+- Do not repeatedly run unchanged tests that have already passed or create excessive tests for trivial functionality. Avoid running the entire test suite after every minor modification.
+- Reuse GitHub Actions results instead of unnecessarily duplicating identical local checks. Reserve comprehensive regression testing for major releases or substantial architectural changes.
+- Never skip essential security or correctness checks merely to save usage.
+
+## GitHub workflow
+
+- After completing each feature, update relevant documentation and the changelog; commit and push tested changes to GitHub; verify the automated build succeeds; and produce an updated APK where appropriate.
+- Avoid unnecessary commits, builds and repeated verification cycles.
