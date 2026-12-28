@@ -42,6 +42,7 @@
         android:icon="@drawable/icon_close"
         android:defaultValue="false"
         android:key="auto_delete_exit"
+        android:summary="@string/auto_clear_site_data_notice"
         android:title="@string/clear_title_quit" />
 
 </PreferenceScreen>

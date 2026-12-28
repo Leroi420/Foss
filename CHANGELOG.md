@@ -1,3 +1,9 @@
+## Personal browser search and sessions (unreleased)
+
+- Default to Google search with optional search suggestions and a Google search indicator.
+- Preserve website cookies and storage during automatic exit cleanup; retain manual clearing. Enable standard WebView autofill and use the platform mobile user agent.
+- Document session, signing, suggestion privacy and physical-device testing limits.
+
 ## Personal fork foundation (unreleased)
 
 - Add engineering instructions, Android build CI, and setup and signing guidance. Browser functionality is unchanged.
